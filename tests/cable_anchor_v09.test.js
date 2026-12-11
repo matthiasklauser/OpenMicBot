@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict");
+const {resolve,evaluate}=require("../software/cable_anchor_v09.js");
+const w=[{frame:"world",point:[0,0,0]},{frame:"yaw",point:[0,0,10]}];
+const p={x:20,y:0,z:0,a:90};
+const r=resolve(w,p);
+assert.deepEqual(r[0],[0,0,0]);
+assert.ok(Math.abs(r[1][0]-30)<1e-9);
+assert.ok(Math.abs(r[1][2])<1e-9);
+assert.deepEqual(evaluate(w,p,25).warnings,["cable:insufficient_length"]);
+assert.deepEqual(evaluate(w,p,35).warnings,[]);
+assert.equal(evaluate(w,p,35).safe_motion_approved,false);
+assert.throws(()=>resolve([{frame:"bad",point:[0,0,0]},w[1]],p));
+assert.throws(()=>evaluate(w,p,0));
