@@ -1,66 +1,48 @@
-# OpenMicBot — Project management operating rules
+# OpenMicBot — Issues-first project management
 
-**Owner's decision (2026-12-11): the GitHub Project is OpenMicBot's single shared task board and default source of future development priorities.**
+**Decision:** GitHub Issues are the single active backlog and day-to-day planning system. No GitHub Projects board is required, and no separate project-card synchronization should be performed.
 
-The project has been created by its owner. The GitHub app connected to this chat **does not currently expose GitHub Projects v2 board read/write actions**; therefore no board cards or project fields are claimed to be populated yet.
+## Start here
 
-## Project URL and connection
+- [Open Issues](https://github.com/matthiasklauser/OpenMicBot/issues) — work to do
+- [Closed Issues](https://github.com/matthiasklauser/OpenMicBot/issues?q=is%3Aissue+is%3Aclosed) — completed or explicitly declined tasks
+- [Merged Pull Requests](https://github.com/matthiasklauser/OpenMicBot/pulls?q=is%3Apr+is%3Amerged) — code history and delivery milestones
+- [Issue #23](https://github.com/matthiasklauser/OpenMicBot/issues/23) — unified parametric geometry, proposed next offline software task
 
-**Project link:** *Pending the exact URL from the owner.*
+The owner created a GitHub Project but **chose not to use it**. Avoid maintaining the Project alongside Issues. The earlier `planning/project_portfolio.json` and `planning/PROJECT_BOARD.md` files are **archived onboarding snapshots**, not current task/status sources.
 
-**Repository:** [matthiasklauser/OpenMicBot](https://github.com/matthiasklauser/OpenMicBot)
+## Required Issue metadata
 
-**Bootstrap inventory:** [planning/project_portfolio.json](planning/project_portfolio.json) — 26 open Issues + 7 actual merged PRs. Not a live mirror. An overview is available at [planning/PROJECT_BOARD.md](planning/PROJECT_BOARD.md).
+Every new Issue should record:
+- **Area:** Mechanical, CAD, Simulation, UX, Software, Firmware, Safety, Cable, QA, Documentation, Audio, DAW or Future.
+- **Priority:** P0 (blocking or safety-critical), P1 (next actionable work), P2 (later), P3 (future).
+- **Target:** v0.9, v1.0, v1.1, Future or another named milestone when helpful.
+- **State:** normally GitHub Open/Closed; use *Blocked*, *Ready*, *In progress* or *Review* as context in the Issue body or labels. Do not equate merged reference code with physically complete hardware.
+- **Acceptance criteria:** actionable checkboxes and tests.
+- **Blocked by:** GitHub Issue links and missing measurements/hardware.
 
-## Suggested views
+The Issue template in `.github/ISSUE_TEMPLATE/development_task.yml` is the canonical intake form. Use GitHub labels for categorization when available; the Issue body is sufficient if a label has not been configured.
 
-- **Board:** grouped by `Workflow` with Backlog, Ready, In Progress, Review, Done and Blocked.
-- **Priority queue:** table sorted P0 → P1 → P2 → P3; filter completed work out.
-- **Roadmap:** group by `Target version` (v0.9, v1.0, v1.1, Future, Ongoing).
-- **Area:** group/filter by Mechanical, CAD, Simulation, UX, Safety, Software, Firmware, etc.
-- **History:** completed merged PRs, never superseded unmerged drafts.
+## Development loop
 
-Suggested custom single-select fields are `Workflow`, `Priority`, `Area`, and text `Target version`. GitHub Projects already includes a built-in `Status`; it can retain Todo/In Progress/Done while `Workflow` tracks Blocked/Ready/Review.
+1. Read and prioritize open Issues; do the highest-priority unblocked work.
+2. Create any newly discovered task as a GitHub Issue before doing it.
+3. Develop in a branch, document evidence/tests and link the Pull Request to its Issue.
+4. Run automated tests and review current-head CI.
+5. Merge when validated; close the Issue only if **all its acceptance criteria** are met.
+6. Put unresolved follow-up risks into existing or newly created Issues. Do not keep a parallel kanban JSON, checklist or Project board.
 
-## Initial import
+## Initial working order
 
-Use a GitHub CLI identity with GitHub Projects access:
+- **#23:** unify adjustable cabinet, mic/XLR, carriage and pivot proxy geometry into a shared Python/JavaScript/configuration contract.
+- **#22 and #9:** universal original-holder adjustment and coaxial yaw packaging (concept only until measurements).
+- **#25:** user-friendly offline saved profile handling.
+- **#29:** purely simulated motion-state emulator with explicit blocked hardware interface.
+- **#18/#19:** Y fall protection and E-stop/endstops, mandatory before physical operation.
+- Continue tracked requirements in existing Issues #1, #3, #4, #5, #6 and beyond.
 
-```bash
-gh auth status
-gh auth refresh -s project
-python3 scripts/sync_github_project.py \
-  --project-url 'https://github.com/users/matthiasklauser/projects/NUMBER'
-python3 scripts/sync_github_project.py \
-  --project-url 'https://github.com/users/matthiasklauser/projects/NUMBER' \
-  --apply --create-fields
-```
+## Historical implementation
 
-Replace `NUMBER` with the **actual project number**, or use the real organization-owned URL. The script runs a dry-run first, links the project to the repository, adds existing GitHub Issues and actual merged PRs, and sets available fields. It is designed to avoid duplicate cards. It never writes secrets, deletes branches or marks unfinished physical engineering as complete.
+Merged PRs **#2, #7, #8, #10, #11, #15, #16** implemented v0.2–v0.8 research tools, tests, parameter support and branding. Closed-unmerged PRs #12 and #14 were superseded by #15. Merged concept code is not proof of completed hardware.
 
-Verify the result in GitHub Projects and enable the built-in project **auto-add** workflow for `matthiasklauser/OpenMicBot` Issues and PRs. This native auto-add rule means newly created work is linked to the board even when an assistant is only allowed to create Issues. If the project is private, contributors also need appropriate project access.
-
-**Do not store a Personal Access Token in repository content or send it to the assistant.** A token with the GitHub CLI `project` scope is managed locally by GitHub authentication.
-
-## Daily development loop
-
-1. **Read the Project board**, select the highest-priority Ready item that has no unresolved blockers.
-2. **Link any new work to an Issue** before implementation. Define target behavior and completion tests.
-3. **Set Workflow to In Progress** and make the development branch/PR.
-4. **Review acceptance criteria, code and tests**, update PR links and set Review.
-5. **Merge green PR**; close Issue only when all acceptance criteria are met, then mark the Project card Done. Partial research remains In Progress or Blocked.
-6. New findings get their own Issues and dependency links; do not hide them in chat notes or static roadmaps.
-7. Keep conceptual and physical safety completion distinct. No simulation passes certify powered motion.
-
-The initial priority order is #17 (Project integration), #23 (unified geometry), #22 and #9 (original clips/coaxial pivot), #25 (profiles), #29 (offline controller emulator). Mechanically blocked tasks #1/#3/#5/#6/#18/#19 require verified parts and safety reviews.
-
-## Historical status conventions
-
-- **Done:** merged #2, #7, #8, #10, #11, #15, #16, covering concept-source development v0.2.5–v0.8.
-- **Not separate Done items:** closed-but-unmerged #12 and #14. Both were superseded by merged #15.
-- **Still open:** original physical engineering Issues #1, #3, #4, #5, #6, #9 and UX #13, plus new scope Issues #17–#35.
-- Merged code is not equivalent to a manufactured, dimensionally verified robot.
-
-## Why this repository also includes an inventory
-
-The inventory is a one-time migration seed and offline reference for project onboarding. Once GitHub Projects is live, **board fields win in case of conflict**. Update each Issue in GitHub, not both a spreadsheet and the Project. The only required permanent planning documents are project policy, technical roadmap and source code; the board is the execution tracker.
+Any historical Project importer exists only for provenance and is **not part of the current workflow**. Do not invoke it.
