@@ -17,12 +17,14 @@ jobs:
       - name: Validate geometry reference tests
         run: |
           node tests/geometry.test.js
+          node tests/mechanical_layout.test.js
+          node --check software/mechanical_layout.js
           node --check software/pivot_lab.js
       - name: Test XLR and enclosure clearance sampler
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py hardware/fusion360/OpenMicBotConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
@@ -63,6 +65,14 @@ jobs:
             openscad -o "/tmp/omb-cad/z-stage-$part.stl" -D "part=\"$part\"" hardware/cad/z_distance_stage.scad
             test -s "/tmp/omb-cad/z-stage-$part.stl"
           done
+      - name: Compile v0.3 XYZA portal previews (fast CSG)
+        run: |
+          for mic in SM57 MD421 e906; do
+            openscad -o "/tmp/omb-cad/xyza-$mic.csg" -D "microphone=\"$mic\"" hardware/cad/xyza_portal_layout.scad
+            test -s "/tmp/omb-cad/xyza-$mic.csg"
+          done
+          openscad -o /tmp/omb-cad/xyza-portal.csg -D 'part="portal"' hardware/cad/xyza_portal_layout.scad
+          test -s /tmp/omb-cad/xyza-portal.csg
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
       - name: Upload conceptual CAD STLs for inspection
