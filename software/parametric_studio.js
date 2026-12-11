@@ -105,9 +105,22 @@ $("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),mi
 $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBGeometryV09.sweep(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose);
  const warnings=r.warnings;
  $("result").textContent=warnings.length?"Sampled warnings: "+warnings.join(" · "):"No sampled exterior warnings. No motion approval."}catch(err){$("result").textContent=err.message}};
-$("save").onclick=()=>{const obj={schema:"openmicbot.rig_profile.v1",units:"mm",verified:false,hardware_enabled:false,profile:config,pose:pose,microphone:$("mic").value,connector:$("connector").value};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="openmicbot-custom-rig.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
-$("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.schema!=="openmicbot.rig_profile.v1"||payload.verified!==false||payload.hardware_enabled!==false)throw Error("Unrecognized or motion-enabled file");const errors=OMBConfig.validate(payload.profile);if(errors.length)throw Error(errors.join("; "));config=clone(payload.profile);pose=payload.pose&&keys.every(k=>Number.isFinite(payload.pose[k]))?clone(payload.pose):{...poseDefault};if(["SM57","MD421","e906"].includes(payload.microphone))$("mic").value=payload.microphone;
- if(["straight","right-angle"].includes(payload.connector))$("connector").value=payload.connector;
- suggestion=null;start=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw();$("result").textContent="Imported profile for offline inspection only."}catch(err){$("result").textContent="Import rejected: "+err.message}};
+$("save").onclick=()=>{const scene={...sceneForCurrent(),pose:clone(pose)};
+ const output=OMBSceneProfileV09.exported(scene,OMBConfig);
+ const url=URL.createObjectURL(new Blob([output],{type:"application/json"})),a=document.createElement("a");
+ a.href=url;a.download="openmicbot-scene-v09.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;
+ try{
+  const payload=JSON.parse(await file.text());
+  const migrated=OMBSceneProfileV09.normalize(payload,OMBConfig),scene=migrated.scene;
+  config=clone(scene.rig);pose=clone(scene.pose);
+  $("mic").value=scene.microphone;$("connector").value=scene.connector;
+  suggestion=null;start=null;$("sweep").disabled=true;$("apply").disabled=true;
+  renderControls();draw();
+  $("result").textContent=migrated.warnings.length?
+   migrated.warnings.join(" "):"Imported unverified scene for offline inspection only.";
+ }catch(err){$("result").textContent="Import rejected: "+err.message}
+};
 resetProfile("vertical_2x12");
 })();
