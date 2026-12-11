@@ -20,3 +20,106 @@ Disassembly, CAD, print settings, assembly, wiring, firmware recovery, calibrati
 
 ## Offline mechanical preview (v0.2)
 Set enclosure width, height, depth and speaker spacing. Choose microphone and XLR type. Adjust the manual capsule offset to visualize alignment error. The preview uses rectangular proxies and estimated connector/holder geometry. Warnings cover enclosure boundaries only, not internal mechanism or flexible cable collisions. Mark a start and check a sampled move with identical setup. Never use a clear result as permission to move physical hardware. Export presets for later use.
+
+## 10. Parametric pivot and bearing cassette (development preview)
+
+The project includes editable OpenSCAD sources:
+
+- `hardware/cad/openmicbot_universal_pivot.scad` — bearing plate, rotor,
+  slotted manual-adjustment rail and original-holder carriage.
+- `hardware/cad/pivot_bearing_cassette.scad` — separate two-bearing yaw
+  cassette with shaft and retaining-component placeholders.
+
+These are **concept models**. Do not mount a microphone, power a motor, or
+print these parts for operational service. The actual bearing/shaft selection,
+shaft-to-rotor torque connection, mic-clip retention, GT2 drive coupling and
+enclosure clearance remain unresolved.
+
+### Rendering and inspection
+
+Install an OpenSCAD version compatible with your operating system or inspect
+the CAD-generated STL artifacts attached to the GitHub Actions validation
+workflow (artifacts expire after seven days). Example commands:
+
+```bash
+openscad -o /tmp/pivot-concept.stl \
+  hardware/cad/openmicbot_universal_pivot.scad
+
+openscad -o /tmp/cassette-concept.stl \
+  hardware/cad/pivot_bearing_cassette.scad
+```
+
+The generated solids are review aids, not manufactured or validated parts.
+The Fusion 360 native assembly is still planned.
+
+### Reference clearance and load studies
+
+From the repository root:
+
+```bash
+python3 scripts/check_pivot_envelope.py \
+  --microphone md421 --connector straight \
+  --pivot-distance-mm 35
+
+python3 scripts/pivot_load_case.py \
+  --mass-kg 1 --offset-mm 180 \
+  --bearing-spacing-mm 28 --factor 3
+```
+
+These estimate enclosure boundary warnings and an idealized bearing-reaction
+couple, respectively. Their inputs are examples, not measured dimensions of
+this particular isolation cabinet. Neither program is a safety certification.
+
+### Before physical assembly
+
+Identify actual bearings, precision shaft, metal shaft collars, bearing
+preload/retention, clip threads, fastener engagement and the enclosure
+dimensions. Check the MD 421 original clip's retention and the e906's downward
+XLR connector. Design and test a physical limit stop, cable service loop,
+strain relief, anti-drop measures for vertical motion and a real emergency
+stop. Only then make an approved bill of materials, print set, cut list and
+full assembly procedure.
+
+## 11. Fusion and compact Z-stage preview (v0.2.5-dev)
+
+The new Fusion script and JSON configuration reside in `hardware/fusion360`.
+See `hardware/fusion360/README.md`. This creates **editable, separate,
+simplified component solids** in a new Fusion document when run inside the
+Autodesk Fusion API. It has not been tested inside Fusion; the JSON is a
+regeneration-time configuration, not a fully constrained native feature
+parameter set.
+
+The proposed perpendicular Z-distance axis is shown in
+`hardware/cad/z_distance_stage.scad` and described in
+`hardware/cad/Z_DISTANCE_STAGE.md`. It is only an envelope of reusable rods,
+a center screw, a side-mounted motor and carriage. Motor-to-screw belt drive,
+thrust bearings, couplings, moving bushings and printable fit tolerances
+have not been engineered.
+
+The internal collision sampler
+`scripts/pivot_internal_interference.py` detects collisions between
+simplified XLR/microphone boxes and the fixed pivot/motor bodies.
+**The current nominal e906 downward XLR proxy conflicts with the bearing
+cassette**. This must be resolved by a revised e906 mounting design and
+physical clip/connector verification, not by disabling the warning.
+See `hardware/cad/INTERNAL_COLLISIONS.md`.
+
+All geometry inputs in this release are defaults for engineering discussion,
+not measurements of your isolation box. Do not mount microphones, cut
+extrusions or energize the proposed mechanism using these files.
+
+## 12. Pivot Lab: offline mechanical review
+
+Open `software/pivot_lab.html` directly in a compatible browser.
+Change microphone, XLR type, yaw, manual slide, proposed e906 vertical lift,
+and conceptual enclosure depth. Export the review setup as JSON.
+
+The displayed 2D shapes and simple threshold warnings are not fed by a
+common verified collision solver, so apparent clearance does not mean the
+physical robot is safe. For technical sampling, see
+`scripts/pivot_internal_interference.py` and the separate Python cable
+preview. No motors or hardware commands are available in Pivot Lab.
+
+**e906 caution:** a 70 mm holder lift and right-angle XLR are still only
+an idea; do not make a printed spacer or buy an angle connector until the
+actual original clip, physical clearance and loads have been verified.

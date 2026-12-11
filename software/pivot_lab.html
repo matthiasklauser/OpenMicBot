@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMicBot Pivot Lab – Offline Review</title>
+<style>
+body{background:#151c23;color:#dfe9f0;font:15px system-ui,sans-serif;margin:20px auto;max-width:1040px;padding:0 12px}
+h1{margin-bottom:4px}small{color:#a7b6c1}section{display:flex;flex-wrap:wrap;gap:24px}
+canvas{max-width:100%;height:auto;background:#25323e;border-radius:10px}
+aside{min-width:250px;flex:1}main{flex:2;min-width:320px}
+label{display:block;margin:12px 0;font-weight:600}input[type=range]{width:100%;accent-color:#58b79f}
+select,button{padding:9px;border-radius:5px;border:1px solid #718999;background:#2e4050;color:white}
+output{float:right}#warning{padding:12px;border-radius:6px;margin:12px 0}
+.warn{border:1px solid #c78d74;color:#f6c1a8}.ok{border:1px solid #78988f;color:#c2d5ce}
+</style>
+<h1>OpenMicBot · Pivot Lab</h1>
+<p><small>Offline design review · v0.2.5-dev · Not a machine controller or verified collision model</small></p>
+<section><main><canvas id="scene" width="760" height="420" aria-label="Simplified microphone and pivot concept views"></canvas>
+<p id="warning" role="status"></p><button id="export">Export review configuration</button></main>
+<aside>
+<label>Microphone <select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select></label>
+<label>XLR plug <select id="xlr"><option>Right-angle</option><option>Straight</option></select></label>
+<label>Yaw <output id="yawValue"></output><input type="range" id="yaw" min="-60" max="60" value="0"></label>
+<label>Manual slide <output id="slideValue"></output><input type="range" id="slide" min="-40" max="40" value="0"></label>
+<label>Extra vertical holder lift <output id="liftValue"></output><input type="range" id="lift" min="0" max="110" value="70"></label>
+<label>Illustrative enclosure depth <output id="enclosureDepthValue"></output><input type="range" id="enclosureDepth" min="120" max="450" value="300"></label>
+<p><small>Nominal microphone dimensions; placeholder original holders, connectors and cable lines. Internal threshold messages are illustrative and are NOT synchronized with the Python collision sampler. Real cable deformation and swept-volume checks are missing.</small></p>
+</aside></section>
+<script src="pivot_lab.js"></script>
+</html>

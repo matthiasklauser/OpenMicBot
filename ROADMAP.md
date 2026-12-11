@@ -1,9 +1,18 @@
 # Roadmap
-- v0.1 Foundation: configuration, offline preview, diagnostic utility, initial manual.
-- v0.2 Parametric CAD: verify inventory, cabinet envelope, holder and connector geometry; build pivot and distance stage models.
-- v0.3 Virtual Studio: CAD-derived GLB models, cable envelopes, trajectory validation and presets.
-- v0.4 Firmware: identify board, establish recovery procedure, verify four axes and LCD support, bench test.
-- v0.5 Physical prototype: assemble, calibrate, verify anti-drop and emergency stop.
-- v0.6 Integration: serial synchronization, collision checks, recording lock.
-- v1.0 Studio release: validated repeatability, noise tests, complete documentation.
-Future: dual microphones, Raspberry Pi, Cubase MIDI, automated IR capture.
+
+The current development branch (`feature/parametric-pivot-v0.2.1`) is
+**v0.2.5-dev**, not a released or physically validated robot.
+
+1. **Foundation — implemented as an offline preview.** Basic configuration, manual, software geometry and read-only CR10 diagnostics.
+2. **Mechanics — in progress.** OpenSCAD pivot, bearing cassette, drive and Z stage. Fusion API concept generator exists but has not run inside Fusion. Mechanical joints, real mic clips, axial supports, hard stops and manufacturable tolerance stacks are not engineered.
+3. **Internal collision and cable routing — in progress.** Enclosure proxy, yaw sampling, XLR-to-cassette collision sampler. Nonphysical flexible-cable preview is experimental. Actual cable/strain-relief path and complete machine swept volume remain blockers.
+4. **Virtual Studio — prototype.** Offline software exists, but CAD-derived WebGL models, verified collision meshes, real position sync and recorder integration are future work.
+5. **Electronics and firmware — blocked on inventory.** CR10 Mini board revision, firmware recovery, four independent axes and endstop pins must be verified before powering or flashing.
+6. **Physical build — blocked.** No cut list, validated printed parts, emergency stop, anti-drop hardware or complete BOM.
+7. **Studio release — future.** Mac Catalina compatibility, repeatability, acoustic noise, Cubase workflow, documentation and safety review remain untested.
+
+Tracked work: #1 (pivot), #3 (cable), #4 (native Fusion assembly), #5 (Z stage).
+
+## Long term
+Two independent microphone positioning assemblies, Raspberry Pi, MIDI/Cubase
+integration, recorded IR sweeps and user-defined microphone profiles.

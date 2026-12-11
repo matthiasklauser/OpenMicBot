@@ -1,0 +1,85 @@
+{
+  "schema": "openmicbot.fusion_concept.v1",
+  "units": "mm",
+  "status": "unverified visual proxy only, no joints, no load-bearing design; 70 mm e906 offset is hypothetical and requires a bracket and connector clearance",
+  "bearing_cassette": {
+    "width": 75,
+    "depth": 75,
+    "height": 60
+  },
+  "shaft": {
+    "diameter": 8,
+    "length": 112,
+    "bottom_z": -10
+  },
+  "driven_pulley": {
+    "diameter": 40.2,
+    "height": 9,
+    "base_z": 64
+  },
+  "hub": {
+    "diameter": 32,
+    "height": 20,
+    "base_z": 76
+  },
+  "hub_flange": {
+    "diameter": 54,
+    "height": 6,
+    "base_z": 96
+  },
+  "rotor_plate": {
+    "diameter": 64,
+    "height": 7,
+    "base_z": 102
+  },
+  "adjustment_rail": {
+    "width": 42,
+    "length": 180,
+    "height": 8,
+    "base_z": 109
+  },
+  "holder_carriage": {
+    "width": 42,
+    "length": 54,
+    "height": 9,
+    "base_z": 117,
+    "slide_y": 0
+  },
+  "motor": {
+    "width": 42,
+    "depth": 42,
+    "height": 40,
+    "center_x": 85,
+    "bottom_z": 21
+  },
+  "motor_pulley": {
+    "diameter": 14.73,
+    "height": 9,
+    "base_z": 64,
+    "center_x": 85
+  },
+  "microphones": {
+    "SM57": {
+      "width": 32,
+      "depth": 157,
+      "height": 32,
+      "body_y": -18,
+      "body_z": 143
+    },
+    "MD421": {
+      "width": 49,
+      "depth": 215,
+      "height": 46,
+      "body_y": -18,
+      "body_z": 143
+    },
+    "e906": {
+      "width": 55,
+      "depth": 34,
+      "height": 134,
+      "body_y": -17,
+      "body_z": 146,
+      "lift_from_unmodified_preview_mm": 70
+    }
+  }
+}

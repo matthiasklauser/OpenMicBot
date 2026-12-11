@@ -1,0 +1,75 @@
+name: Validate foundation and pivot preview
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+concurrency:
+  group: openmicbot-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate geometry reference tests
+        run: |
+          node tests/geometry.test.js
+          node --check software/pivot_lab.js
+      - name: Test XLR and enclosure clearance sampler
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Validate Python syntax and JSON files
+        run: |
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py hardware/fusion360/OpenMicBotConcept.py
+          python - <<'PY'
+          import json, pathlib
+          for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
+            for p in root.rglob('*.json'):
+              json.loads(p.read_text())
+              print('Valid JSON:', p)
+          PY
+      - name: Install OpenSCAD
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends openscad
+      - name: Compile conceptual CAD components
+        run: |
+          mkdir -p /tmp/omb-cad
+          for part in housing rotor rail carriage assembly; do
+            openscad -o "/tmp/omb-cad/$part.stl" -D "part=\"$part\"" hardware/cad/openmicbot_universal_pivot.scad
+            test -s "/tmp/omb-cad/$part.stl"
+          done
+      - name: Render dual-bearing cassette and reference parts
+        run: |
+          for part in body lid bottom_retainer shaft_proxy collar_proxy pulley_proxy assembly; do
+            openscad -o "/tmp/omb-cad/cassette-$part.stl" -D "part=\"$part\"" hardware/cad/pivot_bearing_cassette.scad
+            test -s "/tmp/omb-cad/cassette-$part.stl"
+          done
+      - name: Render split-clamp shaft hub reference parts
+        run: |
+          for part in hub top_plate shaft screw_proxy assembly; do
+            openscad -o "/tmp/omb-cad/hub-$part.stl" -D "part=\"$part\"" hardware/cad/pivot_split_clamp_hub.scad
+            test -s "/tmp/omb-cad/hub-$part.stl"
+          done
+      - name: Compile integrated scene previews for all three microphones
+        run: |
+          for mic in SM57 MD421 e906; do
+            openscad -o "/tmp/omb-cad/integrated-$mic.csg" -D "mic=\"$mic\"" hardware/cad/pivot_integrated_preview.scad
+            test -s "/tmp/omb-cad/integrated-$mic.csg"
+          done
+      - name: Render compact perpendicular Z-distance stage
+        run: |
+          for part in base carriage rod_clamp assembly; do
+            openscad -o "/tmp/omb-cad/z-stage-$part.stl" -D "part=\"$part\"" hardware/cad/z_distance_stage.scad
+            test -s "/tmp/omb-cad/z-stage-$part.stl"
+          done
+      - name: Verify all generated CAD files exist
+        run: ls -lh /tmp/omb-cad/*.stl
+      - name: Upload conceptual CAD STLs for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: pivot-concept-stls-not-for-production
+          path: |
+            /tmp/omb-cad/*.stl
+            /tmp/omb-cad/*.csg
+          retention-days: 7
