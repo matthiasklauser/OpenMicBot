@@ -4,11 +4,7 @@ The current development baseline is **v0.8.0-dev** on `main`.
 All software/geometry development remains a conceptual preview,
 **not a released, manufactured or physically validated robot**.
 
-**Active development priorities and completion status are tracked in the
-[GitHub Project workflow](PROJECT_WORKFLOW.md) and its
-[open linked Issues](https://github.com/matthiasklauser/OpenMicBot/issues).
-This roadmap summarizes technical directions but is no longer the execution
-queue.**
+**Active tasks and priorities are tracked exclusively in [GitHub Issues](https://github.com/matthiasklauser/OpenMicBot/issues), according to the [Issues-first workflow](PROJECT_WORKFLOW.md). This roadmap summarizes technical directions only.**
 
 1. **Foundation — implemented as an offline preview.** Basic configuration, manual, software geometry and read-only CR10 diagnostics.
 2. **Mechanics — in progress.** OpenSCAD pivot, bearing cassette, drive and Z stage. Fusion API concept generator exists but has not run inside Fusion. Mechanical joints, real mic clips, axial supports, hard stops and manufacturable tolerance stacks are not engineered.
@@ -20,7 +16,7 @@ queue.**
 
 Tracked work: #1, #3, #4, #5, #6, #9 for mechanical/CAD blockers; #17 for
 GitHub Project onboarding; #23 for the unified parametric geometry kernel,
-plus the full plan in [planning/PROJECT_BOARD.md](planning/PROJECT_BOARD.md).
+plus the full plan in [open GitHub Issues](https://github.com/matthiasklauser/OpenMicBot/issues).
 
 ## Long term
 Two independent microphone positioning assemblies, Raspberry Pi, MIDI/Cubase
