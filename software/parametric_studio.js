@@ -184,6 +184,20 @@ $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start
   const c=OMBCableMotionV09.review(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose,{points:cablePreview.points,diameter:cablePreview.diameter,min_bend_radius:cablePreview.radius},OMBGeometryV09,OMBCableProxyV09);
   const hits=c.overlaps.map(w=>"Segment "+w.segment+" / "+w.component+": "+(100*w.first_fraction).toFixed(1)+"–"+(100*w.last_fraction).toFixed(1)+"% ("+w.sample_count+" sampled hits)");
   $("result").textContent+="\nFixed cable review: "+([...c.warnings,...hits].join(" · ")||"No sampled cable warnings.")+" Discrete samples only; no motion approval.";
+  const endpoint=clone(pose),origin=clone(start.pose);
+  for(const w of c.overlaps.slice(0,30)){
+   const button=document.createElement("button");
+   button.type="button";
+   button.textContent="Inspect segment "+w.segment+" / "+w.component+" at "+(100*w.first_fraction).toFixed(1)+"%";
+   button.onclick=()=>{
+    if(!start||start.profile!==JSON.stringify(config)||start.offset!==JSON.stringify(capsuleOffset)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Review again after changing the scene.";return;}
+    checkpoint();
+    for(const a of ["x","y","z","a"])pose[a]=origin[a]+(endpoint[a]-origin[a])*w.first_fraction;
+    renderPose();draw();
+   };
+   $("result").append(document.createTextNode(" "),button);
+  }
+  if(c.overlaps.length>30)$("result").append(document.createTextNode(" First 30 inspection shortcuts shown."));
  }}catch(err){$("result").textContent=err.message}};
 $("save").onclick=()=>{const scene={...sceneForCurrent(),pose:clone(pose)};
  const output=OMBSceneProfileV09.exported(scene,OMBConfig);
