@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — v0.9 geometry kernel (Issue #23, partial)
+- Added canonical scene v0.9 profile, unified body/connector/portal bounds and warning taxonomy to JS and Python.
+- Migrated Parametric Rig Studio warning and swept sampling to the new kernel; added editable manual capsule offsets, zero-assumption migration warning and versioned scene JSON.
+- Retained legacy import compatibility and updated parametric OpenSCAD exporter to accept scenes.
+- Added cross-runtime precision parity and near-boundary checks; historical studio/production CAD integration remain unfinished.
+
+
 ## Unreleased — v0.8.0-dev · Brand and UX integration
 - Adopted complete editable OpenMicBot brand identity (dark and light wordmarks, symbol, monochrome mark, GitHub banner, SVG favicon, design tokens and brand guide).
 - Shared offline UI stylesheet, logo header and favicon adopted across every existing browser tool.
