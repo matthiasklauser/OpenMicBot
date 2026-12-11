@@ -79,8 +79,8 @@ function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
 let cablePreview=null;
 $("cable-review").onclick=()=>{
  try{
- const points=$("cable-points").value.trim().split(/\r?\n/).map(line=>line.split(",").map(finiteValue));
- const diameter=finiteValue($("cable-diameter").value),radius=finiteValue($("cable-radius").value);
+ const points=$("cable-points").value.trim().split(/\r?\n/).map(line=>line.split(",").map(v=>v.trim()===""?NaN:Number(v)));
+ const diameter=Number($("cable-diameter").value),radius=Number($("cable-radius").value);
  const e=config.enclosure;
  OMBCableProxyV09.evaluate(points,diameter,radius,{min:[-e.width/2+e.margin,-e.height/2+e.margin,e.margin],max:[e.width/2-e.margin,e.height/2-e.margin,e.depth-e.margin]});
  cablePreview={points,diameter,radius};draw();
@@ -132,8 +132,20 @@ function draw(){
  try{
  const {points,diameter,radius}=cablePreview;
  const cable=OMBCableProxyV09.evaluate(points,diameter,radius,{min:[-W+e.margin,-H+e.margin,e.margin],max:[W-e.margin,H-e.margin,D-e.margin]});
- for(let i=1;i<points.length;i++)line(points[i-1],points[i],cable.warnings.length?"#e1b06b":"#67b3a5",Math.max(2,Math.min(16,diameter*scale)));
- $("cable-status").textContent=(cable.warnings.join(" · ")||"No static cable proxy warnings.")+" Manual route only; no motion approval. Not saved in scene profiles.";
+ const overlap=OMBCableProxyV09.componentOverlaps(cable.segments,boxes);
+ const affected=new Set(overlap.warnings.map(w=>w.segment));
+ for(let i=1;i<points.length;i++)line(points[i-1],points[i],affected.has(i)?"#ef886f":cable.warnings.length?"#e1b06b":"#67b3a5",Math.max(2,Math.min(16,diameter*scale)));
+ for(const name of new Set(overlap.warnings.map(w=>w.component))){
+  const {min,max}=boxes[name];
+  for(let axis=0;axis<3;axis++){
+   const other=[0,1,2].filter(j=>j!==axis);
+   for(const a of [min[other[0]],max[other[0]]])for(const b of [min[other[1]],max[other[1]]]){
+    const start=min.slice(),end=min.slice();start[other[0]]=end[other[0]]=a;start[other[1]]=end[other[1]]=b;end[axis]=max[axis];line(start,end,"#ef886f",2);
+   }
+  }
+ }
+ const messages=[...cable.warnings,...overlap.warnings.map(w=>"Segment "+w.segment+": possible overlap with "+w.component)];
+ $("cable-status").textContent=(messages.join(" · ")||"No static cable proxy warnings.")+" Conservative component boxes may include intended connector contacts or empty space. Manual route only; no motion approval. Not saved in scene profiles.";
  }catch(err){$("cable-status").textContent="Cable review unavailable: "+err.message;}
  }
  const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
