@@ -1,7 +1,7 @@
 {
   "schema": "openmicbot.fusion_concept.v1",
   "units": "mm",
-  "status": "unverified visual proxy only, no joints, no load-bearing design",
+  "status": "unverified visual proxy only, no joints, no load-bearing design; 70 mm e906 offset is hypothetical and requires a bracket and connector clearance",
   "bearing_cassette": {
     "width": 75,
     "depth": 75,
@@ -78,7 +78,8 @@
       "depth": 34,
       "height": 134,
       "body_y": -17,
-      "body_z": 76
+      "body_z": 146,
+      "lift_from_unmodified_preview_mm": 70
     }
   }
 }
