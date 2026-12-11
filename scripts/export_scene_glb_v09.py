@@ -18,10 +18,12 @@ try:
     from scripts.export_scene_scad_v09 import load_scene
     from scripts.geometry_v09 import scene_from_profile, load_contract, check
     from scripts.export_rig_scad import selected_profile
+    from scripts.cable_proxy_v09 import evaluate, component_overlaps
 except ModuleNotFoundError:
     from export_scene_scad_v09 import load_scene
     from geometry_v09 import scene_from_profile, load_contract, check
     from export_rig_scad import selected_profile
+    from cable_proxy_v09 import evaluate, component_overlaps
 
 MAGIC=b"glTF"
 JSON_CHUNK=0x4E4F534A
@@ -142,7 +144,7 @@ def disc_geometry(n=48):
     return vertices,indices
 
 
-def generate(scene,pose):
+def generate(scene,pose,cable=None):
     contract=load_contract()
     report=check(scene,contract,pose)
     result=GLB()
@@ -187,6 +189,25 @@ def generate(scene,pose):
         "physically_verified":False,
         "notes":"3D AABB proxy meshes for review. No original clip, cable or physical load solver."
     }
+    if cable is not None:
+        margin=e["margin"]
+        bounds={"min":[-e["width"]/2+margin,-e["height"]/2+margin,margin],
+                "max":[e["width"]/2-margin,e["height"]/2-margin,e["depth"]-margin]}
+        proxy=evaluate(cable["points"],cable["diameter"],cable["min_bend_radius"],bounds)
+        overlap=component_overlaps(proxy["segments"],report["aabbs_mm"])
+        affected={w["segment"] for w in overlap["warnings"]}
+        materials=[result.material("Cable reference",[.34,.74,.66,.5]),
+                   result.material("Possible cable overlap",[.94,.35,.25,.7])]
+        cable_meshes=[result.geometry(cube,triangles,m,"Cable segment AABB") for m in materials]
+        for i,b in enumerate(proxy["segments"],1):
+            center=[(a+z)/2 for a,z in zip(b["min"],b["max"])]
+            dims=[z-a for a,z in zip(b["min"],b["max"])]
+            result.node("cable_segment_"+str(i),cable_meshes[int(i in affected)],center,dims,
+                        {"proxy":"cable_aabb","verified":False})
+        report["cable_reference"]={"proxy":proxy,"overlap":overlap}
+        extras=result.document["scenes"][0]["extras"]
+        extras["cable_reference"]=report["cable_reference"]
+        extras["notes"]="Static component and cable AABB proxies only; no physical load or continuous motion solver."
     return result.bytes(),report
 
 
@@ -200,6 +221,7 @@ def main():
     parser.add_argument("--connector",choices=["straight","right-angle"],default="right-angle")
     parser.add_argument("--pose",nargs=4,type=float,metavar=("X","Y","Z","A"),
                         default=[0,0,50,0])
+    parser.add_argument("--cable",type=Path,help="Optional JSON: points, diameter, min_bend_radius (mm)")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
     if args.input:scene,pose=load_scene(args.input)
@@ -207,7 +229,8 @@ def main():
         scene=scene_from_profile(selected_profile(name=args.preset),
                                  args.mic,args.connector)
         pose=dict(zip(AXES,args.pose))
-    blob,report=generate(scene,pose)
+    cable=json.loads(args.cable.read_text()) if args.cable else None
+    blob,report=generate(scene,pose,cable)
     args.out.write_bytes(blob)
     print("Wrote unverified glTF 2.0 GLB:",args.out,
           "| bytes:",len(blob),"| warnings:",len(report["warnings"]))
