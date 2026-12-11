@@ -1,0 +1,14 @@
+{
+  "model": "sennheiser_md421_ii",
+  "dimensions_mm": [
+    215,
+    46,
+    49
+  ],
+  "weight_g": 385,
+  "address": "end",
+  "capsule_offset_mm": null,
+  "holder_offset_mm": null,
+  "calibrated": false,
+  "source_status": "manufacturer nominal values from project discussion; verification pending"
+}
