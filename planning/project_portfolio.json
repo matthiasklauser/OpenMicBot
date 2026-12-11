@@ -1,0 +1,403 @@
+{
+  "schema": "openmicbot.project_portfolio.v1",
+  "generated_date": "2026-12-11",
+  "repository": "matthiasklauser/OpenMicBot",
+  "project": {
+    "name": "OpenMicBot Development",
+    "url": null,
+    "owner": "matthiasklauser",
+    "number": null,
+    "board_link_status": "NOT_CONNECTED",
+    "note": "User created the board. The linked GitHub tool cannot read/write Projects; do not claim cards are present."
+  },
+  "statuses": [
+    "Backlog",
+    "Ready",
+    "In Progress",
+    "Review",
+    "Done",
+    "Blocked"
+  ],
+  "fields": [
+    "Status",
+    "Priority",
+    "Area",
+    "Target version",
+    "Blocked by"
+  ],
+  "items": [
+    {
+      "kind": "issue",
+      "number": 1,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/1",
+      "title": "Universal capsule pivot, clips and XLR clearance",
+      "status": "Blocked",
+      "priority": "P0",
+      "area": "Mechanical",
+      "target_version": "v0.9",
+      "notes": "Original holder and capsule-center design is still conceptual."
+    },
+    {
+      "kind": "issue",
+      "number": 3,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/3",
+      "title": "XLR cable service-loop and strain relief",
+      "status": "Blocked",
+      "priority": "P0",
+      "area": "Cable",
+      "target_version": "v0.9",
+      "notes": "Real cable behavior and insertion paths not verified."
+    },
+    {
+      "kind": "issue",
+      "number": 4,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/4",
+      "title": "Fusion production assembly interfaces",
+      "status": "Blocked",
+      "priority": "P1",
+      "area": "CAD",
+      "target_version": "v1.0",
+      "notes": "Fusion reference scripts exist, actual mated design pending."
+    },
+    {
+      "kind": "issue",
+      "number": 5,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/5",
+      "title": "Compact Z-distance stage/guide and lead screw",
+      "status": "Blocked",
+      "priority": "P0",
+      "area": "Mechanical",
+      "target_version": "v0.9",
+      "notes": "Reference stage only, original salvaged stage unmeasured."
+    },
+    {
+      "kind": "issue",
+      "number": 6,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/6",
+      "title": "e906 original clip / downward XLR clearance",
+      "status": "Blocked",
+      "priority": "P0",
+      "area": "Cable",
+      "target_version": "v0.9",
+      "notes": "Observed conceptual support/connector collision."
+    },
+    {
+      "kind": "issue",
+      "number": 9,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/9",
+      "title": "Coaxial yaw shaft and rearward support clearance",
+      "status": "Ready",
+      "priority": "P0",
+      "area": "Mechanical",
+      "target_version": "v0.9",
+      "notes": "Investigate slim coaxial axis; keep shaft through capsule X/Z datum."
+    },
+    {
+      "kind": "issue",
+      "number": 13,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/13",
+      "title": "Parametric Studio UX and accessibility",
+      "status": "In Progress",
+      "priority": "P1",
+      "area": "UX",
+      "target_version": "v0.9",
+      "notes": "v0.7/0.8 UX delivered; Catalina and screen-reader review still open."
+    },
+    {
+      "kind": "issue",
+      "number": 17,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/17",
+      "title": "GitHub Project single work queue",
+      "status": "In Progress",
+      "priority": "P0",
+      "area": "Planning",
+      "target_version": "Ongoing",
+      "notes": "Board created by owner, card syncing awaits Projects access."
+    },
+    {
+      "kind": "issue",
+      "number": 18,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/18",
+      "title": "Passive Y anti-drop and safe power-off",
+      "status": "Blocked",
+      "priority": "P0",
+      "area": "Safety",
+      "target_version": "v1.0",
+      "notes": "Must work without motor holding torque."
+    },
+    {
+      "kind": "issue",
+      "number": 19,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/19",
+      "title": "E-stop, endstops and physical limits",
+      "status": "Blocked",
+      "priority": "P0",
+      "area": "Safety",
+      "target_version": "v1.0",
+      "notes": "Independent safeguards before physical motion."
+    },
+    {
+      "kind": "issue",
+      "number": 20,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/20",
+      "title": "CR-10 Mini/Prusa parts inventory",
+      "status": "Blocked",
+      "priority": "P1",
+      "area": "Hardware",
+      "target_version": "v0.9",
+      "notes": "Physical hardware access required."
+    },
+    {
+      "kind": "issue",
+      "number": 21,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/21",
+      "title": "Native Fusion 360 constrained XYZA assembly",
+      "status": "Blocked",
+      "priority": "P1",
+      "area": "CAD",
+      "target_version": "v1.0",
+      "notes": "Actual mechanical joint and physical interface validation."
+    },
+    {
+      "kind": "issue",
+      "number": 22,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/22",
+      "title": "Original clip/capsule-centered adapters for three mics",
+      "status": "Ready",
+      "priority": "P0",
+      "area": "Mechanical",
+      "target_version": "v0.9",
+      "notes": "Parametric work can proceed with unknown dimension placeholders."
+    },
+    {
+      "kind": "issue",
+      "number": 23,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/23",
+      "title": "Unified parameter-driven geometry kernel",
+      "status": "Ready",
+      "priority": "P0",
+      "area": "Simulation",
+      "target_version": "v0.9",
+      "notes": "Best next purely software deliverable."
+    },
+    {
+      "kind": "issue",
+      "number": 24,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/24",
+      "title": "CAD-derived WebGL 3D twin and swept volumes",
+      "status": "Blocked",
+      "priority": "P1",
+      "area": "Simulation",
+      "target_version": "v1.0",
+      "notes": "Depends on parametric kernel and CAD."
+    },
+    {
+      "kind": "issue",
+      "number": 25,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/25",
+      "title": "Profile manager and migrations",
+      "status": "Ready",
+      "priority": "P1",
+      "area": "Software",
+      "target_version": "v0.9",
+      "notes": "Independent off-line feature."
+    },
+    {
+      "kind": "issue",
+      "number": 26,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/26",
+      "title": "Safari Catalina, Firefox and accessibility QA",
+      "status": "Blocked",
+      "priority": "P1",
+      "area": "UX",
+      "target_version": "v0.9",
+      "notes": "Manual/browser-device checks remain."
+    },
+    {
+      "kind": "issue",
+      "number": 27,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/27",
+      "title": "Camera, speaker targeting and conflict explanation",
+      "status": "Backlog",
+      "priority": "P2",
+      "area": "UX",
+      "target_version": "v0.9",
+      "notes": "Depends on unified geometry."
+    },
+    {
+      "kind": "issue",
+      "number": 28,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/28",
+      "title": "CR-10 four-stepper firmware architecture",
+      "status": "Blocked",
+      "priority": "P1",
+      "area": "Firmware",
+      "target_version": "v1.0",
+      "notes": "Board revision and safety requirements unknown."
+    },
+    {
+      "kind": "issue",
+      "number": 29,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/29",
+      "title": "Offline controller emulator and motion interlocks",
+      "status": "Ready",
+      "priority": "P1",
+      "area": "Software",
+      "target_version": "v0.9",
+      "notes": "No hardware connection; testable state machine."
+    },
+    {
+      "kind": "issue",
+      "number": 30,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/30",
+      "title": "Cubase workflow / position preset recall",
+      "status": "Backlog",
+      "priority": "P2",
+      "area": "DAW",
+      "target_version": "v1.1",
+      "notes": "Potential later stage."
+    },
+    {
+      "kind": "issue",
+      "number": 31,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/31",
+      "title": "Repeatability/acoustic A/B experiment",
+      "status": "Blocked",
+      "priority": "P2",
+      "area": "Audio",
+      "target_version": "v1.0",
+      "notes": "Requires physical machine."
+    },
+    {
+      "kind": "issue",
+      "number": 32,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/32",
+      "title": "Choose hardware/software licenses",
+      "status": "Blocked",
+      "priority": "P1",
+      "area": "Documentation",
+      "target_version": "v1.0",
+      "notes": "Requires owner decision."
+    },
+    {
+      "kind": "issue",
+      "number": 33,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/33",
+      "title": "Release/CI/browser validation gates",
+      "status": "Ready",
+      "priority": "P1",
+      "area": "QA",
+      "target_version": "v1.0",
+      "notes": "Can extend offline tests before hardware."
+    },
+    {
+      "kind": "issue",
+      "number": 34,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/34",
+      "title": "Dual independently controlled microphones",
+      "status": "Backlog",
+      "priority": "P3",
+      "area": "Future",
+      "target_version": "Future",
+      "notes": "Requires first single-mic prototype."
+    },
+    {
+      "kind": "issue",
+      "number": 35,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/issues/35",
+      "title": "Optional Raspberry Pi and remote UI",
+      "status": "Backlog",
+      "priority": "P3",
+      "area": "Future",
+      "target_version": "Future",
+      "notes": "Blocked until safe standalone machine."
+    },
+    {
+      "kind": "pull_request",
+      "number": 2,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/pull/2",
+      "title": "v0.2.5 pivot, Fusion reference, Z stage and Pivot Lab",
+      "status": "Done",
+      "priority": "P2",
+      "area": "History",
+      "target_version": "v0.2",
+      "notes": "Merged to main; reference software/concept work only."
+    },
+    {
+      "kind": "pull_request",
+      "number": 7,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/pull/7",
+      "title": "v0.3 unified XYZA reference",
+      "status": "Done",
+      "priority": "P2",
+      "area": "History",
+      "target_version": "v0.3",
+      "notes": "Merged to main; reference software/concept work only."
+    },
+    {
+      "kind": "pull_request",
+      "number": 8,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/pull/8",
+      "title": "v0.4 mounting datum and envelope warnings",
+      "status": "Done",
+      "priority": "P2",
+      "area": "History",
+      "target_version": "v0.4",
+      "notes": "Merged to main; reference software/concept work only."
+    },
+    {
+      "kind": "pull_request",
+      "number": 10,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/pull/10",
+      "title": "v0.5 coaxial pivot design feasibility",
+      "status": "Done",
+      "priority": "P2",
+      "area": "History",
+      "target_version": "v0.5",
+      "notes": "Merged to main; reference software/concept work only."
+    },
+    {
+      "kind": "pull_request",
+      "number": 11,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/pull/11",
+      "title": "v0.6 972-pose screening and calibration templates",
+      "status": "Done",
+      "priority": "P2",
+      "area": "History",
+      "target_version": "v0.6",
+      "notes": "Merged to main; reference software/concept work only."
+    },
+    {
+      "kind": "pull_request",
+      "number": 15,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/pull/15",
+      "title": "v0.7 arbitrary cabinet profiles and UX",
+      "status": "Done",
+      "priority": "P2",
+      "area": "History",
+      "target_version": "v0.7",
+      "notes": "Merged to main; reference software/concept work only."
+    },
+    {
+      "kind": "pull_request",
+      "number": 16,
+      "url": "https://github.com/matthiasklauser/OpenMicBot/pull/16",
+      "title": "v0.8 brand identity, browser tests and launcher",
+      "status": "Done",
+      "priority": "P2",
+      "area": "History",
+      "target_version": "v0.8",
+      "notes": "Merged to main; reference software/concept work only."
+    }
+  ],
+  "superseded_prs": [
+    12,
+    14
+  ],
+  "source_of_truth": {
+    "after_project_is_linked": "GitHub Project fields/status and linked GitHub Issues/PRs",
+    "before_link": "GitHub Issues plus planning/project_portfolio.json for import",
+    "new_tasks": "Create or reference GitHub Issue, set priority/area/target, add to Project before coding",
+    "release_claims": "Only merged PRs are Done; CI does not certify hardware safety."
+  }
+}
