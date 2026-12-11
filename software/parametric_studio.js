@@ -86,7 +86,7 @@ function draw(){
  ctx.fillStyle="#dce8ee";ctx.font="12px system-ui";ctx.fillText("Nominal yaw datum",px+9,py-6);
  const warnings=[...new Set([...report.warnings,...micReport.warnings.map(x=>"mic_xlr:"+x)])].sort();
  status.className=warnings.length?"error":"";
- status.textContent=report.warnings.length?"REFERENCE WARNINGS ("+report.warnings.length+"):\n"+report.warnings.join("\n"):
+ status.textContent=warnings.length?"REFERENCE WARNINGS ("+warnings.length+"):\n"+warnings.join("\n"):
    "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
 }
@@ -98,7 +98,7 @@ $("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textConte
 $("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),mic:$("mic").value,connector:$("connector").value};$("result").textContent="Start pose marked. Keep profile unchanged."};
 $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBConfig.sweep(config,start.pose,pose);
  const c=OMBConfig.micCheckerConfig(config,OMB3.config);
- const m=OMB3.sweep(start.pose,pose(),$("mic").value,$("connector").value,120,c);
+ const m=OMB3.sweep(start.pose,pose,$("mic").value,$("connector").value,120,c);
  const warnings=[...new Set([...r.warnings,...m.map(x=>"mic_xlr:"+x)])].sort();
  $("result").textContent=warnings.length?"Sampled warnings: "+warnings.join(" · "):"No sampled exterior warnings. No motion approval."}catch(err){$("result").textContent=err.message}};
 $("save").onclick=()=>{const obj={schema:"openmicbot.rig_profile.v1",units:"mm",verified:false,hardware_enabled:false,profile:config,pose:pose,microphone:$("mic").value,connector:$("connector").value};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="openmicbot-custom-rig.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
