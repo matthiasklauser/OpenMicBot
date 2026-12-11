@@ -93,6 +93,15 @@
 </div>
 <footer><p class="helper">Offline design tool · Motion control disabled · Approximate exterior checks only · Original microphone clips, cable bending and load cases require separate validation.</p></footer>
 </main>
+<script>
+window.addEventListener("error", function(event) {
+ var node = document.getElementById("status");
+ if (node) {
+   node.className = "error";
+   node.textContent = "Offline Studio failed to initialize: " + (event.message || "unknown script error") + ". Check local files and refresh.";
+ }
+});
+</script>
 <script src="mechanical_layout.js"></script>
 <script src="rig_profiles.js"></script>
 <script src="rig_presets.js"></script>
