@@ -21,7 +21,7 @@ carriage_height=30;
 motor_side=42;     // NEMA17 bounding box, verify real motor
 motor_length=40;
 motor_x=69;        // motor body outside slide, parallel to Y
-motor_y=155;       // illustrative far-end mount
+motor_y=135;       // illustrative far-end mount
 limit_switch_size=[20,11,7]; // no connector or mount modeled
 rod_clamp_side=17;
 rod_clamp_width=17;
@@ -33,8 +33,8 @@ assert(base_length>=rod_length+10,"Base does not contain reference rod");
 assert(rod_spacing>rod_d+10,"Rods too close");
 assert(abs(motor_x)-motor_side/2>carriage_width/2,
   "Side motor overlaps moving carriage width");
-assert(motor_y-motor_length/2>base_length/2,
-  "Motor occupies some base region by design; check envelope");
+assert(motor_y-motor_length>rod_length/2,
+  "Motor housing must remain outside the rod endpoint at this layout");
 module rect(w,l,h){translate([-w/2,-l/2,0])cube([w,l,h]);}
 module base(){
   color([.6,.67,.73])rect(base_width,base_length,base_thickness);
@@ -76,7 +76,12 @@ module motor(){
     rotate([90,0,0]) rect(motor_side,motor_side,motor_length);
   color([.75,.76,.78]) translate([motor_x,motor_y-motor_length,
     rod_axis_height]) rotate([90,0,0]) cylinder(d=5,h=16);
-  // Side motor to central lead-screw coupling is NOT engineered.
+  // The motor axle and lead-screw would need pulleys in the same X-Z plane.
+  // Belt, driven screw bearing, nut and tensioner are NOT modeled.
+  color([.29,.57,.53,.6]) translate([motor_x,motor_y-motor_length-13,
+    rod_axis_height]) rotate([90,0,0]) cylinder(d=15,h=8);
+  color([.29,.57,.53,.6]) translate([0,rod_length/2+5,
+    rod_axis_height]) rotate([90,0,0]) cylinder(d=28,h=8);
 }
 module home_switch(){
  color([.8,.33,.31]) translate([rod_spacing/2+5,
