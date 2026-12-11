@@ -46,8 +46,8 @@ module base(){
 module rod_clamp(){
   color([.18,.52,.45])
    difference(){
-     rect(rod_clamp_side,rod_clamp_width,rod_axis_height);
-     translate([0,0,rod_axis_height]) rotate([90,0,0])
+     rect(rod_clamp_side,rod_clamp_width,rod_axis_height-base_thickness+rod_d/2+3);
+     translate([0,0,rod_axis_height-base_thickness]) rotate([90,0,0])
        cylinder(d=rod_d+0.3,h=rod_clamp_width+2,center=true);
    }
 }
