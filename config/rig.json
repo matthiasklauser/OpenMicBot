@@ -1,0 +1,24 @@
+{
+  "cabinet_width_mm": 460,
+  "cabinet_height_mm": 720,
+  "available_depth_mm": 300,
+  "geometry_status": "illustrative only",
+  "board_mapping": {
+    "X": "X",
+    "Y": "Z",
+    "Z": "Y",
+    "A": "E"
+  },
+  "hardware_enabled": false,
+  "clearance_mm": 10,
+  "speaker_centers_mm": [
+    -175,
+    175
+  ],
+  "pivot_plate_width_mm": 40,
+  "pivot_plate_length_mm": 180,
+  "holder_drop_mm": 48,
+  "connector_straight_mm": 65,
+  "connector_angle_mm": 28,
+  "cable_allowance_mm": 35
+}
