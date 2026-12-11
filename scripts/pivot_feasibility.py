@@ -12,7 +12,11 @@ motion or manufacturing approval.
 import argparse
 import json
 from pathlib import Path
-from scripts.mechanical_layout import load_config, moving_proxies
+try:
+    from scripts.mechanical_layout import load_config, moving_proxies
+except ModuleNotFoundError:
+    # Direct invocation: python3 scripts/pivot_feasibility.py
+    from mechanical_layout import load_config, moving_proxies
 
 ROOT=Path(__file__).resolve().parents[1]
 CONFIG=ROOT/"config"/"pivot_feasibility_v05.json"
