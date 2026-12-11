@@ -278,3 +278,34 @@ editable source vectors in `assets/brand`.
 The teal targeting reticle is branding, not a sensor readout, actual verified
 capsule center or safe-motion indicator. No design-system change enables
 hardware movement. Mac Catalina/Safari manual validation remains pending.
+
+## 21. v0.9 unified scene and capsule alignment reference
+
+Parametric Rig Studio now uses a shared Python/JavaScript concept geometry
+contract for cabinet, stage and mic/XLR outer boxes. Under **Advanced
+geometry**, edit the X, Y and Z manual capsule alignment assumption.
+Any nonzero radial X/Z offset warns that yaw would trace a circular arc
+rather than rotating at the capsule center. The software does not measure
+the true acoustic capsule center.
+
+Export an `openmicbot.scene.v0.9` JSON scene (unverified, hardware disabled)
+and import it later; historical v0.7 profile files are migrated with a
+clear notice that capsule offsets were assumed zero. `scripts/geometry_v09.py`
+evaluates example layouts in Python. `scripts/export_rig_scad.py` accepts
+both new scenes and older profile exports.
+
+This is not a continuous full-part collision model or physical safe-motion
+approval. See `hardware/cad/UNIFIED_GEOMETRY_V09.md`.
+
+## 22. Multiple locally saved scenes in Parametric Studio
+
+Use **Save or reuse a design → Named local profiles** to save an editable
+v0.9 scene by name, reopen, duplicate, rename or delete it. Confirmations
+are required before overwriting an existing named scene, replacing the
+current unsaved editor contents, or deleting a saved design. Storage is
+browser-specific and may be disabled for local files in some browsers;
+use **Export JSON profile** as a portable backup.
+
+This never saves machine firmware configuration, enables motors, verifies
+original microphone clips or authorizes physical movement. For details,
+see `software/SCENE_MANAGER_V09.md`.

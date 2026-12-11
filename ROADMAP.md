@@ -93,3 +93,12 @@ virtual homing, watchdog, stop and fault injection. There is deliberately no
 serial port, real controller interface, motor activation or physical safety
 validation. Real CR-10 Mini firmware remains blocked by hardware inspection
 and the independent Y-axis anti-drop/E-stop requirements.
+
+## v0.9 shared geometry kernel (#23, partial)
+
+Established a versioned, JSON-specified scene reference for arbitrary
+cabinets, positions, proposed travel, structural proxy bounds, acoustic
+capsule offsets, three microphones and XLR variants. Implemented matched
+Python and JavaScript evaluators and migrated the new Parametric Studio.
+Historical UIs, CAD attachment details and actual moving cable contacts
+remain separate and require further migration before #23 can close.

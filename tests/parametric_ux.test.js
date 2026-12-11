@@ -9,9 +9,10 @@ const css=fs.readFileSync(path.join(root,"parametric_studio.css"),"utf8");
 const get=id=>new RegExp('id="'+id+'"').test(html);
 for(const id of ["profile","view","target","mic","connector","canvas","status","result",
  "speakers","enclosure","structure","travel","pose","reset","add","suggest","apply",
- "mark","sweep","save","import"])assert(get(id),"Missing essential control: "+id);
+ "mark","sweep","save","import","manualOffset","savedName","savedSelect",
+ "saveLocal","loadLocal","duplicateLocal","renameLocal","deleteLocal","storageStatus"])assert(get(id),"Missing essential control: "+id);
 const scripts=[...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(scripts,["mechanical_layout.js","rig_profiles.js","rig_presets.js","parametric_studio.js"]);
+assert.deepEqual(scripts,["geometry_contract_v09.js","geometry_v09.js","scene_profile_v09.js","scene_manager_v09.js","rig_profiles.js","rig_presets.js","parametric_studio.js"]);
 for(const name of scripts)assert(fs.existsSync(path.join(root,name)),"Missing local script "+name);
 assert(html.includes('href="parametric_studio.css"'));
 assert(html.includes('lang="en"'));
@@ -22,6 +23,8 @@ assert(html.includes('type="button" class="primary" disabled'));
 assert(html.includes('id="reset"'));
 assert(html.includes('id="apply" type="button" disabled'));
 assert(html.includes('<details>'));
+assert(js.includes('window.confirm("Permanently delete'));
+assert(js.includes('window.confirm("Overwrite'));
 assert(css.includes(":focus-visible"));
 assert(css.includes("prefers-reduced-motion"));
 assert(css.includes("@media(max-width:620px)"));
