@@ -13,7 +13,7 @@ import sys
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 PAGES={
     "index.html":("OpenMicBot","Parametric Rig Studio"),
-    "parametric_studio.html":("OpenMicBot","No reference envelope warnings"),
+    "parametric_studio.html":("OpenMicBot","Reference warnings ("),
     "xyza_studio.html":("OpenMicBot","No exterior enclosure-boundary warnings"),
     "pivot_lab.html":("OpenMicBot","No threshold warning"),
     "pivot_feasibility.html":("OpenMicBot","Envelope-only minimum capsule depth"),
