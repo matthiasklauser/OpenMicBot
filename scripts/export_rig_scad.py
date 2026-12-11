@@ -16,10 +16,10 @@ EXAMPLES = ROOT / "config" / "rig_profiles_v1.json"
 SOURCE = ROOT / "hardware" / "cad" / "parametric_rig.scad"
 
 
-def finite(v, name, strictly_positive=True):
+def finite(v, name, strictly_positive=True, allow_negative=False):
     if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
         raise ValueError(name + " must be a finite number")
-    if strictly_positive and v <= 0:
+    if allow_negative:\n        return v\n    if strictly_positive and v <= 0:
         raise ValueError(name + " must be > 0")
     if not strictly_positive and v < 0:
         raise ValueError(name + " must be >= 0")
@@ -49,7 +49,7 @@ def validate_profile(profile):
         if not isinstance(speaker, dict):
             raise ValueError("Invalid speaker object")
         for field in ("x", "y", "diameter"):
-            finite(speaker.get(field), f"speaker[{i}].{field}", field == "diameter")
+            finite(speaker.get(field), f"speaker[{i}].{field}", allow_negative=field in ("x", "y"))
     for axis in ("x", "y", "z", "a"):
         r = profile["travel"].get(axis)
         if not isinstance(r, list) or len(r) != 2:
