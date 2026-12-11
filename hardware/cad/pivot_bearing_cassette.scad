@@ -48,7 +48,7 @@ assert(bearing_od/2+housing_wall<housing_width/2,"Not enough bearing wall");
 assert(mount_pitch<housing_width,"Mount pitch exceeds housing");
 assert(shaft_d<=bearing_id,"Shaft larger than bearing bore");
 assert(retainer_spigot_id>collar_od+0.5,"Retainer spigot rubs against inner collar");
-assert(retainer_spigot_od<bearing_od+seat_clearance,"Retainer spigot cannot fit bearing aperture");
+assert(retainer_spigot_od<bearing_od+seat_diametral_clearance,"Retainer spigot cannot fit bearing aperture");
 assert(lower_seat_z-collar_thickness-axial_stack_gap>=cover_thickness,
   "Insufficient clearance between lower shaft collar and bottom retainer");
 assert(upper_seat_z+bearing_width+collar_thickness+axial_stack_gap<=housing_height-cover_thickness,
