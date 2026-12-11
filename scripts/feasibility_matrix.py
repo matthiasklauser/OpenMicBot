@@ -17,6 +17,13 @@ except ModuleNotFoundError:
     from pivot_feasibility import load_study, evaluate
     from mechanical_layout import load_config
 
+try:
+    from scripts.export_rig_scad import selected_profile
+    from scripts.profile_adapter import adapt
+except ModuleNotFoundError:
+    from export_rig_scad import selected_profile
+    from profile_adapter import adapt
+
 DEFAULT_SAMPLE_AXES = {
     "x": (-120, 0, 120),
     "y": (-175, 175),
@@ -81,8 +88,17 @@ def matrix(study=None, layout=None, sample_axes=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, help="Optional JSON report path")
+    src=parser.add_mutually_exclusive_group()
+    src.add_argument("--preset",help="A v0.7 example profile name")
+    src.add_argument("--input",type=Path,help="A custom Studio exported rig profile")
     args = parser.parse_args()
-    report = json.dumps(matrix(), indent=2)
+    if args.preset or args.input:
+        cfg=adapt(selected_profile(name=args.preset,input_path=args.input))
+        report_obj=matrix(layout=cfg,sample_axes=sample_axes_for_layout(cfg))
+        report_obj["rig_profile_source"]=args.preset or str(args.input)
+    else:
+        report_obj=matrix()
+    report = json.dumps(report_obj, indent=2)
     if args.out:
         args.out.write_text(report + "\n", encoding="utf-8")
     print(report)
