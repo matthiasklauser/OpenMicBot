@@ -19,7 +19,7 @@ function validateVirtualCalibration(c){
      !finite(v)||v<=0)throw Error("Invalid virtual axis "+a);
  }
  if(!finite(c.watchdog_ms)||c.watchdog_ms<=0||
-    !finite(c.minimum_move_ms)||c.minimum_move_ms>0)
+    !finite(c.minimum_move_ms)||c.minimum_move_ms<=0)
   throw Error("Invalid virtual watchdog/minimum duration");
  return copy(c);
 }
