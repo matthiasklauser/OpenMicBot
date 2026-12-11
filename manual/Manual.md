@@ -192,3 +192,20 @@ clip and downward XLR remains an unresolved mounting risk.
 
 Do not turn this study into a cutting list, printed bracket or purchase
 list without physical measurements and engineering validation.
+
+## 16. Design screening without the CR10 Mini (v0.6-dev)
+
+Run `python3 scripts/feasibility_matrix.py --out pivot-matrix.json`
+to compare unmeasured pivot, microphone and XLR bounding-box scenarios at
+972 reference poses. Warning frequencies identify areas to measure and
+redesign; they do not prove that the real machine is collision-free.
+
+Run `python3 scripts/shaft_bending.py` to investigate an idealized
+cantilever shaft under a transverse load. The formula is a simple
+beam-theory sensitivity model, **not** an estimate of working microphone
+deflection, bearing life or material strength. Actual load distribution,
+shaft length, clip center of mass, bearing and shaft support must be
+verified before selecting components.
+
+See `hardware/cad/ENGINEERING_SCREENING_V06.md` for assumptions,
+commands and open design gates.
