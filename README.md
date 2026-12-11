@@ -135,6 +135,16 @@ Use [profile schema examples](config/rig_profiles_v1.json), the
 OpenSCAD models from exported JSON without measured hardware.
 This does not make the models structurally validated or print-ready.
 
+## Unified v0.9 geometry kernel (Issue #23, in progress)
+
+The [unified scene contract](config/geometry_contract_v09.json) and
+[design notes](hardware/cad/UNIFIED_GEOMETRY_V09.md) now support
+profile-specific cabinet dimensions, speakers, portal, stage and
+SM57/MD421/e906 plus XLR reference envelopes in **both Python and
+JavaScript**. Parametric Rig Studio uses these same scene warnings
+and has editable X/Y/Z capsule alignment assumptions and a versioned
+scene JSON import/export. Legacy tools are not all migrated yet.
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
