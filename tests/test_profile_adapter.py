@@ -2,6 +2,7 @@ import unittest
 from scripts.profile_adapter import adapt
 from scripts.export_rig_scad import selected_profile
 from scripts.mechanical_layout import check_pose
+from scripts.feasibility_matrix import matrix,sample_axes_for_layout
 
 class AdapterTests(unittest.TestCase):
     def test_horizontal_two_speaker_coordinates(self):
@@ -23,6 +24,19 @@ class AdapterTests(unittest.TestCase):
         c=adapt(selected_profile(name="compact_1x12"))
         self.assertFalse(c["microphones"]["SM57"]["capsule_offset_verified"])
         self.assertEqual(c["status"],"illustrative_unverified")
+
+    def test_horizontal_sample_includes_both_speakers(self):
+        layout=adapt(selected_profile(name="horizontal_2x12"))
+        axes=sample_axes_for_layout(layout)
+        self.assertIn(-175,axes["x"])
+        self.assertIn(175,axes["x"])
+        self.assertEqual(axes["y"],(0,))
+    def test_custom_layout_matrix_keeps_all_candidates(self):
+        layout=adapt(selected_profile(name="compact_1x12"))
+        r=matrix(layout=layout,sample_axes=sample_axes_for_layout(layout))
+        self.assertEqual(r["scenario_count"],18)
+        self.assertEqual(r["engineering_readiness"],"BLOCKED")
+        self.assertEqual(r["results"][0]["sampled_poses"],27)
 
 if __name__=="__main__":
     unittest.main()
