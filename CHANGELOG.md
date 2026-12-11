@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — v0.5.0-dev
+- Added comparative coaxial Y-axis yaw support feasibility study.
+- Flagged a crucial kinematic invariant: moving the shaft axis rearward cannot preserve capsule-centered yaw using a simple single revolute joint.
+- Added illustrative 2:1 and 3:1 pulley diameter comparisons, Python clash report, reference OpenSCAD views and regression tests.
+- Kept e906 downward XLR/support contact as a documented blocker; no load-rated part or hardware control.
+
+
 ## Unreleased — v0.4.0-dev
 - Added explicit XYZA datum-chain and pivot-only local-to-world axis transform contract.
 - Added world-axis conceptual support bracket and bearing-cassette assembly scene.

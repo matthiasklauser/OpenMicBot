@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenMicBot v0.5 · Coaxial Pivot Feasibility</title>
+<style>body{background:#121c25;color:#e3edf4;font:14px system-ui;max-width:980px;margin:20px auto;padding:0 12px}
+h1{font-size:25px}p{line-height:1.5}.layout{display:flex;flex-wrap:wrap;gap:18px}
+canvas{width:100%;height:auto;background:#243440;border-radius:10px}
+main{flex:2;min-width:320px}aside{flex:1;min-width:235px;background:#1d2c37;border-radius:10px;padding:14px}
+label{display:block;margin:10px 0}input[type=range]{width:100%;accent-color:#58baa8}
+select{background:#304659;color:#fff;padding:6px;border:1px solid #6c8494;border-radius:5px}
+output{float:right}#notice{border:1px solid #b6a17f;padding:10px;border-radius:6px}.note{color:#aabdc9;font-size:12px}
+</style>
+<h1>OpenMicBot · Pivot Feasibility Lab</h1>
+<p class="note">v0.5 experimental reference · no connection to motors · bearing diameters and pulley sizes are invented packaging examples</p>
+<div class="layout"><main><canvas id="view" width="650" height="480" aria-label="Illustrative cross section with capsule, bearing support and motor"></canvas>
+<p id="notice"></p>
+<p class="note">Side elevation (world Y vertical, Z depth to right). Shaft remains on capsule X/Z datum; the motor is drawn beside and behind the shaft. X offsets are not shown in this side section.</p></main>
+<aside>
+<label>Candidate <select id="candidate"><option value="legacy">Original 75mm cassette</option><option value="two" selected>Slim coaxial · nominal 2:1</option><option value="three">Slim coaxial · nominal 3:1</option></select></label>
+<label>Mic / cable scenario <select id="mic"><option value="sm57">SM57 (end-address)</option><option value="md421">MD 421 II (end-address)</option><option value="e906">e906 (vertical, XLR downward)</option></select></label>
+<label>Nominal capsule distance <output id="distanceValue"></output><input id="distance" type="range" min="15" max="96" step="1" value="30"></label>
+<label>Yaw preview <output id="yawValue"></output><input id="yaw" type="range" min="-60" max="60" step="5" value="0"></label>
+<p class="note">All results are radial *envelope checks only*. Yaw is not physically simulated in the elevation. Real clip, cable, pulley flanges, structural loads and Z-stage interference are unverified.</p>
+</aside></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const defs={legacy:{bearing:75,pulley:42,yb:0,yp:0},two:{bearing:24,pulley:28,yb:-90,yp:-65},
+three:{bearing:24,pulley:42,yb:-90,yp:-65}};
+const mics={sm57:{len:157,width:32},md421:{len:215,width:49},e906:{len:134,width:55}};
+const canvas=$("view"),c=canvas.getContext("2d");
+const zscale=1.65,yscale=1.35,x0=165,y0=215;
+function at(y,z){return [x0+z*zscale,y0-y*yscale]}
+function rect(y1,y2,z1,z2,color){const a=at(y2,z1),b=at(y1,z2);c.fillStyle=color;c.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);c.strokeStyle="#b9c9d2";c.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
+function text(str,x,y,col="#e6edf2"){c.fillStyle=col;c.font="12px system-ui";c.fillText(str,x,y)}
+function draw(){
+ const s=defs[$("candidate").value],d=Number($("distance").value),m=mics[$("mic").value],yaw=Number($("yaw").value);
+ $("distanceValue").textContent=d+" mm";$("yawValue").textContent=yaw+"°";
+ c.clearRect(0,0,650,480);
+ const grille=at(0,0)[0],margin=at(0,10)[0],wall=at(0,300)[0];
+ c.fillStyle="#71828d";c.fillRect(grille,12,3,452);
+ c.strokeStyle="#d6aa7c";c.setLineDash([5,5]);c.beginPath();c.moveTo(margin,12);c.lineTo(margin,465);c.stroke();c.setLineDash([]);
+ c.strokeStyle="#70818d";c.beginPath();c.moveTo(wall,12);c.lineTo(wall,465);c.stroke();
+ text("Grille",grille+5,23);text("10 mm margin",margin+5,43);text("Example rear wall",wall-116,23);
+ // Mic physical direction: end-address depth behind capsule; e906 vertical
+ if($("mic").value==="e906"){
+   rect(-67,67,d-17,d+17,"#72869b88");
+   rect(-122,-67,d-12,d+12,"#e3b46d77");
+   text("Downward XLR proxy",at(-116,d+27)[0],at(-116,d+27)[1]);
+ }else{
+   rect(-m.width/2,m.width/2,d-18,d+m.len-18,"#72869b77");
+   rect(-11,11,d+m.len-18,d+m.len-18+28,"#ddb36e88");
+ }
+ // bearing and pulley radial depth envelopes: axial height is merely illustrative
+ rect(s.yb-14,s.yb+14,d-s.bearing/2,d+s.bearing/2,"#5eac9a88");
+ rect(s.yp-4.5,s.yp+4.5,d-s.pulley/2,d+s.pulley/2,"#c7935288");
+ // shaft line stays nominal capsule depth, all candidates.
+ const a=at(-115,d),b=at(100,d);c.strokeStyle="#68dfbd";c.lineWidth=2;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.lineWidth=1;
+ const cp=at(0,d);c.beginPath();c.arc(...cp,5,0,Math.PI*2);c.fillStyle="#eaf7ed";c.fill();
+ text("Nominal capsule / yaw axis",cp[0]+10,cp[1]-12);
+ rect(s.yb-21,s.yb+21,d+60-21,d+60+21,"#6786b388");
+ text("Motor shown in side elevation; true X offset omitted",10,456);
+ const bound=10+Math.max(s.bearing,s.pulley)/2;
+ const warnings=[];
+ if(d<bound) warnings.push("Concentric bearing/pulley envelope crosses the 10mm grille margin.");
+ if($("mic").value==="e906"&&s.yb<0) warnings.push("Downward XLR may intersect the lower bearing support: check Python study.");
+ if($("mic").value!=="e906"&&d+m.len-18+28>290)warnings.push("End-address mic and XLR proxy may exceed rear-wall margin.");
+ $("notice").textContent="Envelope-only minimum capsule depth: "+bound.toFixed(1)+" mm. "+
+ (warnings.length?warnings.join(" "):"No flagged depth overlap in this limited sketch.")+
+ " Not a collision or safe-motion certification.";
+}
+for(const id of ["candidate","mic","distance","yaw"])$(id).addEventListener("input",draw);
+draw();
+</script></html>

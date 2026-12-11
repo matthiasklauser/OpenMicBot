@@ -171,3 +171,24 @@ cabinet, extrusion, guide rods, 3D-printer parts, original microphone
 clips and XLR connectors using
 `hardware/measurement_template_v04.csv`. No CR10 Mini tests are
 possible yet; none are claimed in this release.
+
+## 15. Coaxial yaw packaging study (v0.5-dev)
+
+The project now compares the previously centered bearing cassette with
+hypothetical narrow bearing/pulley envelopes. Use
+`python3 scripts/pivot_feasibility.py` for advisory warnings and open
+`hardware/cad/coaxial_yaw_options.scad` in OpenSCAD for visual comparison.
+
+For **ordinary one-axis yaw**, the rotation shaft must share the capsule's
+X/Z position. Offsetting the shaft toward the rear wall is NOT equivalent
+to offsetting the motor or bearing body. The latter can sometimes be done
+while retaining a coaxial shaft; the former causes the capsule to describe
+a circular arc and would violate the capsule-centered pivot requirement.
+
+Smaller support and pulley envelopes can reduce grille interference in a
+geometric proxy, but are not evidence of acceptable rigidity, service life,
+original clip compatibility or cable motion. The e906 with its original
+clip and downward XLR remains an unresolved mounting risk.
+
+Do not turn this study into a cutting list, printed bracket or purchase
+list without physical measurements and engineering validation.

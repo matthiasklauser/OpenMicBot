@@ -1,0 +1,77 @@
+{
+  "schema": "openmicbot.pivot_feasibility.v0.5",
+  "units": "mm",
+  "validated": false,
+  "reference": "unmeasured 460 x 720 x 300 mm isolation enclosure and Z=30 mm nominal capsule",
+  "fundamentals": {
+    "rotation_axis_world": [
+      0,
+      1,
+      0
+    ],
+    "capsule_nominal_offset_xz_from_rotation_axis": [
+      0,
+      0
+    ],
+    "simple_rear_shift_preserves_capsule_centered_rotation": false,
+    "explanation": "For simple yaw about Y, capsule world XZ must coincide with bearing axis XZ. A rearward offset of the bearing axis changes the capsule trajectory to an arc. Do not equate motor displacement with shaft-axis displacement."
+  },
+  "candidates": {
+    "legacy_centered_cassette": {
+      "bearing_diameter_mm": 75,
+      "bearing_center_y_below_capsule_mm": 0,
+      "drive_pulley_od_mm": 42,
+      "motor_offset_x_mm": 85,
+      "motor_offset_z_mm": 60,
+      "motor_body_width_mm": 42,
+      "motor_body_depth_mm": 42,
+      "comment": "Known grille interference at 30 mm; invalid as current concept"
+    },
+    "slim_spindle_2to1": {
+      "bearing_diameter_mm": 24,
+      "bearing_center_y_below_capsule_mm": 90,
+      "bearing_height_y_mm": 28,
+      "drive_pulley_od_mm": 28,
+      "pulley_center_y_below_capsule_mm": 65,
+      "pulley_height_y_mm": 9,
+      "motor_offset_x_mm": 80,
+      "motor_offset_z_mm": 60,
+      "motor_center_y_below_capsule_mm": 65,
+      "motor_body_width_mm": 42,
+      "motor_body_depth_mm": 42,
+      "motor_teeth": 20,
+      "drive_teeth": 40,
+      "comment": "The bearing shaft stays on capsule XZ; smaller bearing/pulley envelopes and separate motor may reduce grille interference, but mount/cable interfaces are not engineered"
+    },
+    "slim_spindle_3to1": {
+      "bearing_diameter_mm": 24,
+      "bearing_center_y_below_capsule_mm": 90,
+      "bearing_height_y_mm": 28,
+      "drive_pulley_od_mm": 42,
+      "pulley_center_y_below_capsule_mm": 65,
+      "pulley_height_y_mm": 9,
+      "motor_offset_x_mm": 80,
+      "motor_offset_z_mm": 60,
+      "motor_center_y_below_capsule_mm": 65,
+      "motor_body_width_mm": 42,
+      "motor_body_depth_mm": 42,
+      "motor_teeth": 20,
+      "drive_teeth": 60,
+      "comment": "Expected grille-margin conflict at Z=30 with 42mm pulley envelope; could need larger Z minimum or a smaller drive"
+    }
+  },
+  "limits": {
+    "target_minimum_pivot_z_mm": 30,
+    "margin_mm": 10,
+    "maximum_pivot_z_mm": 96
+  },
+  "missing": [
+    "actual original SM57, MD 421 and e906 clips and calibrated acoustic centers",
+    "metal shaft, bearing rating, preload, and long-shaft deflection",
+    "drive pulley flanges, GT2 belt length, tensioner and guards",
+    "physical yaw stop and connector strain relief",
+    "full 3D assembly contacts and cable swept-volume model",
+    "verified enclosure dimensions and salvaged parts"
+  ],
+  "policy": "Envelope feasibility only; a candidate with zero boundary warnings is still not authorized for construction or powered motion."
+}

@@ -13,9 +13,9 @@ Open-source four-axis microphone positioner for guitar speaker cabinets, designe
 
 The design will use original microphone holders, a manually adjustable capsule-centered pivot, a motorized rotation stage, and explicit XLR connector and cable-clearance allowances. Current capsule positions, holders and cable envelopes are **approximate proxies**, not verified CAD data.
 
-## Current development work: v0.2.5-dev (draft PR #2)
+## Historical development: v0.2.5 concept previews
 
-This branch includes experimental **non-production** mechanical development:
+Earlier work introduced experimental **non-production** mechanical concepts:
 OpenSCAD pivot and distance-stage sources, a JSON-driven Fusion 360
 reference-assembly generator, internal collision checks (including an
 identified e906/rail interference), and an offline visual Pivot Lab.
@@ -52,6 +52,26 @@ The four-axis mechanical geometry audit now checks **portal, Z-stage and yaw-cas
 One concrete conflict is known: the 75 mm-deep yaw cassette, when centered on the uncalibrated capsule pivot at Z=30 mm, would extend *through the speaker grille plane*. The reference geometry is intentionally flagged rather than silently altered. The mount requires redesign or measured offsets.
 
 See [v0.4 interface and clearance notes](hardware/cad/INTERFACE_AUDIT_V04.md) and [measurement worksheet](hardware/measurement_template_v04.csv). The new [global-axis bracket preview](hardware/cad/world_interface_preview.scad) is not structurally engineered.
+
+## v0.5 coaxial pivot packaging — engineering investigation
+
+The earlier 75 mm pivot cassette could penetrate the grille plane at a
+nominal 30 mm capsule distance. The new
+[`pivot feasibility study`](hardware/cad/COAXIAL_PIVOT_STUDY.md)
+evaluates **coaxial yaw** with smaller bearing/pulley reference envelopes
+and the supporting bearing moved vertically below the capsule.
+
+**Critical kinematic finding:** shifting the physical yaw shaft behind the
+capsule in Z would cause the capsule to move in a circle. To retain simple
+capsule-centered rotation, the shaft line must remain at the capsule's X/Z
+coordinates. Motor and support pieces can move, but the yaw axis cannot.
+
+Open [`software/pivot_feasibility.html`](software/pivot_feasibility.html) locally to compare bearing and pulley packaging visually (illustrative side view only). Run `python3 scripts/pivot_feasibility.py` for illustrative clearance
+warnings and compare the `legacy`, `slim2` and `slim3` proposals in
+[`coaxial_yaw_options.scad`](hardware/cad/coaxial_yaw_options.scad).
+The slim 2:1 alternative is **not a parts recommendation**, print-ready
+design or collision certification. The e906 downward XLR still threatens
+support clearance. All physical measurements and load paths remain open.
 
 ## Try the offline preview
 

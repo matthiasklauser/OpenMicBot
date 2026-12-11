@@ -22,11 +22,21 @@ jobs:
           node --check software/mechanical_layout.js
           node --check software/interface_audit.js
           node --check software/pivot_lab.js
+          node - <<'JS'
+          const fs=require('fs'),vm=require('vm');
+          const html=fs.readFileSync('software/pivot_feasibility.html','utf8');
+          const begin=html.indexOf('<script>'),end=html.indexOf('</script>',begin);
+          if(begin<0||end<=begin)throw Error('Missing local Pivot Feasibility Lab JS');
+          new vm.Script(html.slice(begin+8,end));
+          if(html.includes('src="http')||html.includes("src='http"))
+            throw Error('Remote script');
+          console.log('Pivot Feasibility Lab offline script syntax passed');
+          JS
       - name: Test XLR and enclosure clearance sampler
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
@@ -81,6 +91,24 @@ jobs:
             openscad -o "/tmp/omb-cad/world-interface-$part.csg" -D "part=\"$part\"" hardware/cad/world_interface_preview.scad
             test -s "/tmp/omb-cad/world-interface-$part.csg"
           done
+      - name: Compile v0.5 coaxial pivot variants (fast CSG)
+        run: |
+          for variant in legacy slim2 slim3; do
+            openscad -o "/tmp/omb-cad/coaxial-$variant.csg" -D "candidate=\"$variant\"" hardware/cad/coaxial_yaw_options.scad
+            test -s "/tmp/omb-cad/coaxial-$variant.csg"
+          done
+      - name: Verify pivot CLI and reference warnings
+        run: |
+          python3 scripts/pivot_feasibility.py --candidate legacy_centered_cassette > /tmp/omb-legacy.json
+          python3 scripts/pivot_feasibility.py --candidate slim_spindle_2to1 --mic e906 > /tmp/omb-e906.json
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/omb-legacy.json'))
+          b=json.load(open('/tmp/omb-e906.json'))
+          assert 'bearing_support:z_low' in a['wall_warnings']
+          assert not b['production_authorized']
+          assert b['proxy_contacts'], 'Expected e906 contact warning'
+          PY
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
       - name: Upload conceptual CAD STLs for inspection
