@@ -107,3 +107,19 @@ See `hardware/cad/INTERNAL_COLLISIONS.md`.
 All geometry inputs in this release are defaults for engineering discussion,
 not measurements of your isolation box. Do not mount microphones, cut
 extrusions or energize the proposed mechanism using these files.
+
+## 12. Pivot Lab: offline mechanical review
+
+Open `software/pivot_lab.html` directly in a compatible browser.
+Change microphone, XLR type, yaw, manual slide, proposed e906 vertical lift,
+and conceptual enclosure depth. Export the review setup as JSON.
+
+The displayed 2D shapes and simple threshold warnings are not fed by a
+common verified collision solver, so apparent clearance does not mean the
+physical robot is safe. For technical sampling, see
+`scripts/pivot_internal_interference.py` and the separate Python cable
+preview. No motors or hardware commands are available in Pivot Lab.
+
+**e906 caution:** a 70 mm holder lift and right-angle XLR are still only
+an idea; do not make a printed spacer or buy an angle connector until the
+actual original clip, physical clearance and loads have been verified.
