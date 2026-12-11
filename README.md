@@ -73,6 +73,21 @@ The slim 2:1 alternative is **not a parts recommendation**, print-ready
 design or collision certification. The e906 downward XLR still threatens
 support clearance. All physical measurements and load paths remain open.
 
+## v0.6 pre-measurement screening
+
+The new [engineering screening guide](hardware/cad/ENGINEERING_SCREENING_V06.md)
+describes two offline design-analysis tools. The
+[`feasibility_matrix.py`](scripts/feasibility_matrix.py) study compares
+18 combinations of pivot candidate, microphone and XLR type at 54 sampled
+positions each (**972 proxy checks**), outputting first-warning examples
+and unresolved clashes. The [`shaft_bending.py`](scripts/shaft_bending.py)
+script estimates the sensitivity of an idealized solid shaft to transverse
+tip loads and cantilever length.
+
+**These do not replace measurements or strength analysis.** Every result is
+marked unvalidated and may both overestimate or miss real interference.
+GitHub Actions attaches review-only JSON artifacts after tests.
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
