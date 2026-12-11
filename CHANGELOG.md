@@ -6,6 +6,7 @@
 - Exact 2D oriented-box intersection sampler for microphone/XLR versus fixed cassette, pulleys and motor (sampled yaw positions).
 - **Known interference:** nominal e906 downward XLR proxy intersects the pivot cassette at some positions. Not solved; do not omit cable from real design.
 - Additional Python regression tests and GitHub Actions CAD renders.
+- Added offline `software/pivot_lab.html` for illustrative e906/SM57/MD 421 XLR and height-lift comparisons, with static file tests.
 - Older v0.2.1–0.2.4 development: bearing cassette, split hub, GT2 belt estimator, load-case estimator, axial-stack checker and nonphysical cable curve preview.
 - No native production CAD, proven shaft/hub fastener joint, real cable mechanics, firmware or physical prototype.
 
