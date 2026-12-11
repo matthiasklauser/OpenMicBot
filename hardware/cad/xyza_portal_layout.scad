@@ -34,9 +34,9 @@ module enclosure(){
  color([.6,.68,.74,.5])beam(0,0,0,cabinet_width,cabinet_height,2);
  for(s=[-1,1]){
   color([.18,.21,.26,.7])
-   translate([0,s*speaker_y,3])rotate([-90,0,0])cylinder(d=speaker_d,h=2);
+   translate([0,s*speaker_y,3])cylinder(d=speaker_d,h=2);
   color([.3,.35,.39,.9])translate([0,s*speaker_y,4])
-   sphere(d=90);
+   cylinder(d=90,h=3);
  }
 }
 module portal(){
