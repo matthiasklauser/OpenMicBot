@@ -18,13 +18,15 @@ jobs:
         run: |
           node tests/geometry.test.js
           node tests/mechanical_layout.test.js
+          node tests/interface_audit.test.js
           node --check software/mechanical_layout.js
+          node --check software/interface_audit.js
           node --check software/pivot_lab.js
       - name: Test XLR and enclosure clearance sampler
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
@@ -73,6 +75,12 @@ jobs:
           done
           openscad -o /tmp/omb-cad/xyza-portal.csg -D 'part="portal"' hardware/cad/xyza_portal_layout.scad
           test -s /tmp/omb-cad/xyza-portal.csg
+      - name: Compile v0.4 world-axis mounting interface scene (fast CSG)
+        run: |
+          for part in assembly angle_bracket pivot z_stage; do
+            openscad -o "/tmp/omb-cad/world-interface-$part.csg" -D "part=\"$part\"" hardware/cad/world_interface_preview.scad
+            test -s "/tmp/omb-cad/world-interface-$part.csg"
+          done
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
       - name: Upload conceptual CAD STLs for inspection
