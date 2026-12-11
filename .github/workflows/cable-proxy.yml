@@ -19,3 +19,4 @@ jobs:
       - run: python tests/cable_proxy_parity.py
       - run: python tests/cable_glb_export.py
       - run: node tests/cable_motion_v09.test.js
+      - run: python tests/cable_motion_parity.py
