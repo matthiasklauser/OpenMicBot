@@ -15,7 +15,8 @@ bearing_id=8;
 bearing_width=7;
 bearing_separation=28; // distance between nominal bearing center planes
 shaft_d=8; // example precision-ground steel shaft; NOT printed
-shaft_length=100;
+shaft_length=120;
+shaft_bottom_z=-10; // allows upper hub mount while limiting lower shaft overhang
 seat_diametral_clearance=0.20; // trial value, print/fit test mandatory
 shaft_diametral_clearance=0.25;
 housing_width=75;
@@ -47,6 +48,10 @@ assert(lower_seat_z>cover_thickness && upper_seat_z+bearing_width<housing_height
 assert(bearing_od/2+housing_wall<housing_width/2,"Not enough bearing wall");
 assert(mount_pitch<housing_width,"Mount pitch exceeds housing");
 assert(shaft_d<=bearing_id,"Shaft larger than bearing bore");
+assert(shaft_bottom_z < lower_center-bearing_width/2,
+  "Shaft must extend below lower bearing");
+assert(shaft_bottom_z+shaft_length >= housing_height+48,
+  "Insufficient shaft extension for proposed pulley and clamp hub");
 assert(retainer_spigot_id>collar_od+0.5,"Retainer spigot rubs against inner collar");
 assert(retainer_spigot_od<bearing_od+seat_diametral_clearance,"Retainer spigot cannot fit bearing aperture");
 assert(lower_seat_z-collar_thickness-axial_stack_gap>=cover_thickness,
@@ -151,7 +156,7 @@ module assembly(){
      translate([0,0,housing_height+cover_thickness+(exploded?12:0)])
         pulley_proxy();
    }
-   translate([0,0,housing_height/2]) shaft_proxy();
+   translate([0,0,shaft_bottom_z+shaft_length/2]) shaft_proxy();
 }
 if(part=="body") body();
 else if(part=="lid"||part=="bottom_retainer") outer_retainer();
