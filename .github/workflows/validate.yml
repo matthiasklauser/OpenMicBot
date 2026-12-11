@@ -20,6 +20,7 @@ jobs:
           node tests/mechanical_layout.test.js
           node tests/interface_audit.test.js
           node tests/rig_profiles.test.js
+          node tests/parametric_ux.test.js
           node --check software/mechanical_layout.js
           node --check software/interface_audit.js
           node --check software/rig_profiles.js
