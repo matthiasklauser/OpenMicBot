@@ -1,4 +1,14 @@
 # Changelog
+
+## Unreleased — v0.2.5 development branch
+- Rebuildable Autodesk Fusion 360 API **concept** generator with separate component proxies and a shared JSON parameter file (Fusion execution not yet verified).
+- First compact perpendicular Z-distance-stage OpenSCAD envelope with side-mounted NEMA17 and reused-rod/lead-screw candidates.
+- Exact 2D oriented-box intersection sampler for microphone/XLR versus fixed cassette, pulleys and motor (sampled yaw positions).
+- **Known interference:** nominal e906 downward XLR proxy intersects the pivot cassette at some positions. Not solved; do not omit cable from real design.
+- Additional Python regression tests and GitHub Actions CAD renders.
+- Older v0.2.1–0.2.4 development: bearing cassette, split hub, GT2 belt estimator, load-case estimator, axial-stack checker and nonphysical cable curve preview.
+- No native production CAD, proven shaft/hub fastener joint, real cable mechanics, firmware or physical prototype.
+
 ## 0.1.0
 Initial offline preview, diagnostic utility, configuration and foundation documentation. No production CAD or firmware.
 
