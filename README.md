@@ -168,6 +168,15 @@ software CI from measured hardware readiness. All 14 physical gates begin
 as unknown, and the audit **never grants motor authorization**.
 This is tracked under [Issue #33](https://github.com/matthiasklauser/OpenMicBot/issues/33).
 
+## Shared XYZA geometry viewer
+
+The [XYZA Scene Viewer](software/xyza_studio.html) now uses the same v0.9
+geometry kernel, microphone/XLR contract and scene schema as
+[Parametric Rig Studio](software/parametric_studio.html). This replaces its
+historic independently coded v0.3/v0.4 geometry warnings, while retaining
+all simulation-only physical safety caveats. Different speaker layouts,
+manual capsule offsets and v0.9 scene import/export are now supported.
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
