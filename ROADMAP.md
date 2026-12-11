@@ -102,3 +102,11 @@ capsule offsets, three microphones and XLR variants. Implemented matched
 Python and JavaScript evaluators and migrated the new Parametric Studio.
 Historical UIs, CAD attachment details and actual moving cable contacts
 remain separate and require further migration before #23 can close.
+
+## v0.9 release process evidence (#33, partial)
+
+Added the release-checklist model, blocker audit and compatibility status
+ledger. GitHub CI now emits a machine-readable list of outstanding physical
+requirements, and it cannot produce a motor-authorization decision. Real
+hardware testing, browser QA and owner-selected licensing are still needed
+before a public hardware-ready release.
