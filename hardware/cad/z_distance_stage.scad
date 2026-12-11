@@ -3,7 +3,7 @@
 // This is a concept, NOT a working printed linear stage.
 $fn=64;
 part="assembly";  // assembly | base | carriage | rod_clamp
-travel=85;         // command range proxy, not verified usable stroke
+travel=75;         // command range proxy, not verified usable stroke
 position=30;       // 0..travel distance from home
 base_length=180;   // Y depth envelope
 base_width=96;     // X width with side motor
