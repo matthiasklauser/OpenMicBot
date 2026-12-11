@@ -1,0 +1,126 @@
+{
+  "schema": "openmicbot.release_gates.v1",
+  "units": "mm",
+  "release_target": "v1.0",
+  "source_revision": null,
+  "note": "Template only. Unknown is not Passed. CI on concept code cannot certify any physical gate.",
+  "entries": [
+    {
+      "id": "enclosure_measured",
+      "requirement": "Exact inner volume, grille offset, acoustic lining and cable path measured.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "original_clip_sm57",
+      "requirement": "Original SM57 clip, actual capsule-center alignment and fasteners physically verified.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "original_clip_md421",
+      "requirement": "Actual MD421 generation, original clip and connected XLR envelope verified.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "original_clip_e906",
+      "requirement": "e906 original holder and downward-facing XLR support/cable path physically cleared.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "axis_limits",
+      "requirement": "All real X/Y/Z/A mechanical travel limits, hard stops and homing switches measured.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "y_passive_antidrop",
+      "requirement": "Y-axis independently retained against gravity with motor power removed.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "emergency_stop",
+      "requirement": "Independent, accessible electrical emergency stop and isolation validated.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "controller_board_verified",
+      "requirement": "Salvaged CR-10 Mini board/drivers, mapping, PSU and wiring reviewed.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "bearing_shaft_load",
+      "requirement": "Pivot shaft bearings, axial retention, hub, fasteners and fatigue/deflection reviewed.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "cable_strain_relief",
+      "requirement": "Actual straight/angled XLR and full moving-cable bend/strain envelope verified.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "mechanical_collision_sweep",
+      "requirement": "Real complete rigid assembly and flexible cable verified across full travel.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "power_failure_test",
+      "requirement": "Actual power loss, limit switch fault, motor stall and recovery tests passed.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "audio_repeatability",
+      "requirement": "Measured return-to-position and acoustic test uncertainty documented.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    },
+    {
+      "id": "physical_safety_signoff",
+      "requirement": "Independent physical build and safety inspection with documented owner approval.",
+      "status": "unknown",
+      "evidence": null,
+      "reviewer": null,
+      "review_date": null
+    }
+  ],
+  "policy": {
+    "physical_motion_authorization": "NEVER granted by this report",
+    "code_ci_is_not_mechanical_certification": true,
+    "signed_release_artifacts": "Optional only after a real source release procedure and owner approval."
+  }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — v0.9 source/physical release gating (Issue #33, partial)
+- Added explicit unknown physical release gate template, nonauthorizing evidence audit with tests and CI report artifact.
+- Added compatibility matrix and release acceptance checklist separating software CI from physical machine verification.
+- Actual machine qualification and public signed-release procedure remain pending.
+
+
 ## Unreleased — v0.9 named offline scenes (Issue #25)
 - Added local named scene save, duplicate, rename, load and confirmed deletion; scene version/units and unverified hardware-disabled flags are retained.
 - Added defensive storage fallback and exported JSON backups; no network or firmware connection.

@@ -160,6 +160,14 @@ before overwriting, loading over unsaved work or deleting. Portable
 JSON import/export remains the recommended backup. See
 [offline scene management notes](software/SCENE_MANAGER_V09.md).
 
+## Release evidence — source code versus physical machine
+
+The [release-readiness checklist](hardware/RELEASE_READINESS.md) and
+[read-only physical gate audit](scripts/release_gate.py) distinguish green
+software CI from measured hardware readiness. All 14 physical gates begin
+as unknown, and the audit **never grants motor authorization**.
+This is tracked under [Issue #33](https://github.com/matthiasklauser/OpenMicBot/issues/33).
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
