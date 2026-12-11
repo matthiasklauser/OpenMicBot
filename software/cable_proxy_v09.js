@@ -20,6 +20,16 @@ function evaluate(points,diameter,minBendRadius,bounds){
  }
  return {segments,warnings,safe_motion_approved:false,physically_verified:false,limitations:["straight segment proxies only","local bend-space estimate, not a continuous routed curve","no cable dynamics or connector loads"]};
 }
-const api={evaluate};
+// Conservative broad-phase only: touching boxes count as possible overlap.
+function componentOverlaps(segments,components){
+ const valid=b=>b&&[b.min,b.max].every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite))&&b.min.every((v,i)=>v<=b.max[i]);
+ if(!Array.isArray(segments)||!segments.every(valid)||!components||typeof components!=="object"||Array.isArray(components)||!Object.values(components).every(valid))throw Error("Invalid overlap bounds");
+ const warnings=[];
+ segments.forEach((s,i)=>Object.entries(components).forEach(([name,b])=>{
+  if(s.min.every((v,j)=>v<=b.max[j]&&s.max[j]>=b.min[j]))warnings.push({segment:i+1,component:name,kind:"possible_aabb_overlap"});
+ }));
+ return {warnings,physically_verified:false,safe_motion_approved:false};
+}
+const api={evaluate,componentOverlaps};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBCableProxyV09=api;
 })(this);
