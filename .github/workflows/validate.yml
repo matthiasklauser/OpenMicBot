@@ -21,6 +21,7 @@ jobs:
           node tests/interface_audit.test.js
           node tests/rig_profiles.test.js
           node tests/parametric_ux.test.js
+          node tests/brand_ux.test.js
           node --check software/mechanical_layout.js
           node --check software/interface_audit.js
           node --check software/rig_profiles.js
@@ -37,6 +38,9 @@ jobs:
             throw Error('Remote script');
           console.log('Pivot Feasibility Lab offline script syntax passed');
           JS
+      - name: Verify brand assets and interface consistency
+        run: |
+          python3 -m unittest discover -s tests -p "test_brand_assets.py" -v
       - name: Test XLR and enclosure clearance sampler
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
