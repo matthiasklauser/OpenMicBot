@@ -41,13 +41,16 @@ jobs:
       - name: Verify brand assets and interface consistency
         run: |
           python3 -m unittest discover -s tests -p "test_brand_assets.py" -v
+      - name: Validate GitHub Project plan and safe import dry run
+        run: |
+          python3 -m unittest discover -s tests -p "test_project_portfolio.py" -v
       - name: Smoke-test offline Studio pages with headless Chrome when installed
         run: python3 scripts/ux_browser_smoke.py
       - name: Test XLR and enclosure clearance sampler
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py scripts/ux_browser_smoke.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py scripts/ux_browser_smoke.py scripts/sync_github_project.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
