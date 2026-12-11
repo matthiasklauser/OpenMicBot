@@ -4,7 +4,7 @@
 
 **Open-source robotic microphone positioning** · Reuse-first, four-axis experimental design · Offline studio tools
 
-[Development board and task workflow](PROJECT_WORKFLOW.md) · [Current 33-item migration inventory](planning/PROJECT_BOARD.md) · [GitHub Issues](https://github.com/matthiasklauser/OpenMicBot/issues)
+[Development tasks: GitHub Issues](https://github.com/matthiasklauser/OpenMicBot/issues) · [Issue-first workflow](PROJECT_WORKFLOW.md)
 
 [Start here: all offline design tools](software/index.html) · [Parametric Rig Studio](software/parametric_studio.html) · [Brand guidelines](assets/brand/BRAND_GUIDELINES.md) · [Design assets](assets/brand) · [UX review](software/UX_REVIEW.md)
 
@@ -23,16 +23,12 @@ remote font or image dependencies.
 
 ## Work planning and progress
 
-The **GitHub Project created by the owner is the intended single task board**.
-Before implementing new work, create or reference a repository Issue and
-include its acceptance criteria, risk and priority. The board URL and
-Projects-scoped access are still pending; see [PROJECT_WORKFLOW.md](PROJECT_WORKFLOW.md).
-The [seeded development inventory](planning/PROJECT_BOARD.md) contains
-26 open Issues and 7 merged PRs; its proposed fields are an import snapshot
-and **are not yet confirmed live in the user's GitHub Project**.
-
-For coding agents, [AGENTS.md](AGENTS.md) defines the GitHub Project-first
-workflow and fallback to GitHub Issues when board access is unavailable.
+**GitHub Issues is the single active OpenMicBot task list.** All new design,
+mechanics, software, UX, documentation and safety work must have an Issue
+with priority, acceptance criteria and dependencies. See
+[open Issues](https://github.com/matthiasklauser/OpenMicBot/issues) and
+[issue-first rules](PROJECT_WORKFLOW.md). A separate GitHub Projects board
+and the earlier onboarding inventory are not used for ongoing planning.
 
 ## Project status
 
