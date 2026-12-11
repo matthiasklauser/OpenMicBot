@@ -22,6 +22,7 @@ jobs:
           node tests/rig_profiles.test.js
           node tests/geometry_v09.test.js
           node tests/scene_profile_v09.test.js
+          node tests/scene_manager_v09.test.js
           node tests/parametric_ux.test.js
           node tests/brand_ux.test.js
           node --check software/mechanical_layout.js
@@ -30,6 +31,7 @@ jobs:
           node --check software/geometry_v09.js
           node --check software/geometry_contract_v09.js
           node --check software/scene_profile_v09.js
+          node --check software/scene_manager_v09.js
           node --check software/rig_presets.js
           node --check software/parametric_studio.js
           node --check software/pivot_lab.js
