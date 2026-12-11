@@ -24,7 +24,7 @@ housing_wall=7;
 mount_pitch=56;
 mount_d=5.5;
 cover_thickness=4;
-cover_fastener_pitch=30;
+cover_fastener_pitch=18;
 cover_fastener_d=3.4;
 cover_recess_d=7.0;
 collar_od=18;
@@ -45,6 +45,10 @@ assert(lower_seat_z>cover_thickness && upper_seat_z+bearing_width<housing_height
 assert(bearing_od/2+housing_wall<housing_width/2,"Not enough bearing wall");
 assert(mount_pitch<housing_width,"Mount pitch exceeds housing");
 assert(shaft_d<=bearing_id,"Shaft larger than bearing bore");
+assert(cover_fastener_pitch-cover_fastener_d/2>bearing_od/2+1,
+  "Cover fastener holes overlap the bearing aperture");
+assert(cover_fastener_pitch+cover_fastener_d/2<(bearing_od+22)/2-1,
+  "Cover fastener holes too close to cover edge");
 module bearing_envelope(){
  color([.69,.75,.80,.75]) difference(){
     cylinder(d=bearing_od,h=bearing_width,center=true);
@@ -79,7 +83,7 @@ module body(){
 }
 module outer_retainer(){
  color([.64,.72,.79]) difference(){
-    cylinder(d=bearing_od+12,h=cover_thickness);
+    cylinder(d=bearing_od+22,h=cover_thickness);
     translate([0,0,-1]) cylinder(d=bearing_id+2,h=cover_thickness+2);
     // 4 fasteners in housing, at pitch radius 30 mm
     for(t=[0:3]) rotate([0,0,t*90])
