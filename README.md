@@ -88,6 +88,25 @@ tip loads and cantilever length.
 marked unvalidated and may both overestimate or miss real interference.
 GitHub Actions attaches review-only JSON artifacts after tests.
 
+## v0.7 — Configurable rig sizes and speaker layouts
+
+**Open [Parametric Rig Studio](software/parametric_studio.html)** locally to
+choose or edit example 1×12, vertical/horizontal 2×12, or 4×12 setups, or
+create an **arbitrary 1–16-speaker layout**. Set enclosure width, height,
+depth, speaker centers, profiles, moving-stage envelopes and candidate
+X/Y/Z/A ranges. The preview updates without a 3D-printer connection.
+
+Dimensions and speaker positions are **not fixed by the software**. The
+studio flags coarse enclosure, microphone and XLR proxy boundary conflicts;
+it never silently changes controller movement limits. Calculated ranges
+are *suggestions only*, not measured hardware travel.
+
+Use [profile schema examples](config/rig_profiles_v1.json), the
+[standalone CAD generator](scripts/export_rig_scad.py) and the
+[English guide](hardware/cad/PARAMETRIC_RIG_PROFILES.md) to create reference
+OpenSCAD models from exported JSON without measured hardware.
+This does not make the models structurally validated or print-ready.
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
