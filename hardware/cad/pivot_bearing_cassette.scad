@@ -24,6 +24,8 @@ housing_wall=7;
 mount_pitch=56;
 mount_d=5.5;
 cover_thickness=4;
+retainer_spigot_od=bearing_od-0.2;
+retainer_spigot_id=19; // outer race lip only; verify exact bearing
 cover_fastener_pitch=18;
 cover_fastener_d=3.4;
 cover_recess_d=7.0;
@@ -45,6 +47,8 @@ assert(lower_seat_z>cover_thickness && upper_seat_z+bearing_width<housing_height
 assert(bearing_od/2+housing_wall<housing_width/2,"Not enough bearing wall");
 assert(mount_pitch<housing_width,"Mount pitch exceeds housing");
 assert(shaft_d<=bearing_id,"Shaft larger than bearing bore");
+assert(retainer_spigot_id>collar_od+0.5,"Retainer spigot rubs against inner collar");
+assert(retainer_spigot_od<bearing_od+seat_clearance,"Retainer spigot cannot fit bearing aperture");
 assert(lower_seat_z-collar_thickness-axial_stack_gap>=cover_thickness,
   "Insufficient clearance between lower shaft collar and bottom retainer");
 assert(upper_seat_z+bearing_width+collar_thickness+axial_stack_gap<=housing_height-cover_thickness,
@@ -85,10 +89,17 @@ module body(){
         cylinder(d=cover_fastener_d,h=housing_height+2);
  }
 }
-module outer_retainer(){
+module outer_retainer(spigot_length=0){
  color([.64,.72,.79]) difference(){
-    cylinder(d=bearing_od+22,h=cover_thickness);
-    translate([0,0,-1]) cylinder(d=bearing_id+2,h=cover_thickness+2);
+    union(){
+      cylinder(d=bearing_od+22,h=cover_thickness);
+      if(spigot_length>0)
+        translate([0,0,cover_thickness])
+          cylinder(d=retainer_spigot_od,h=spigot_length);
+    }
+    // Narrow spigot should contact the OUTER race only.
+    translate([0,0,-1]) cylinder(d=retainer_spigot_id,
+      h=cover_thickness+spigot_length+2);
     // 4 fasteners in housing, at pitch radius 30 mm
     for(t=[0:3]) rotate([0,0,t*90])
       translate([cover_fastener_pitch,0,-1])
@@ -118,10 +129,13 @@ module pulley_proxy(){
 module assembly(){
    body();
    if(show_hardware){
-     // Positive outer ring retention is illustrated by cover rings.
-     translate([0,0,exploded?-10:0]) outer_retainer();
-     translate([0,0,housing_height+(exploded?10:-cover_thickness)])
-       outer_retainer();
+     // Illustrative outer-ring retention: annular cover spigots.
+     // Covers sit OUTSIDE housing to prevent CAD solid overlap.
+     // Each narrow annular spigot reaches the adjacent outer race.
+     translate([0,0,exploded?-14:-cover_thickness])
+       outer_retainer(lower_seat_z);
+     translate([0,0,exploded?housing_height+14:housing_height+cover_thickness])
+       rotate([180,0,0]) outer_retainer(housing_height-(upper_seat_z+bearing_width));
    }
    for(z=[lower_center,upper_center]){
       if(show_bearings) translate([0,0,z]) bearing_envelope();
