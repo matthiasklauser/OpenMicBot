@@ -21,9 +21,9 @@ test("four profiles x three microphones x two connectors",()=>{
 test("legacy pivot grille conflict",()=>assert(
  G.sceneCheck(scene(),contract,{x:0,y:175,z:30,a:0}).warnings.includes("enclosure:pivot_cassette:z_low")));
 test("md421 XLR rear boundary",()=>assert(
- G.sceneCheck(scene(),contract,{x:0,y:175,z:96,a:0}).warnings.includes("enclosure:xlr:z_high")));
+ G.sceneCheck(scene("vertical_2x12","MD421","straight"),contract,{x:0,y:175,z:96,a:0}).warnings.includes("enclosure:xlr:z_high")));
 test("e906 downward XLR and Y enclosure",()=>assert(
- G.sceneCheck(scene(),contract,{x:0,y:-240,z:50,a:0}).warnings.includes("enclosure:xlr:y_low")));
+ G.sceneCheck(scene("vertical_2x12","e906","straight"),contract,{x:0,y:-240,z:50,a:0}).warnings.includes("enclosure:xlr:y_low")));
 test("manual capsule x offset creates off-axis warning",()=>{
  const r=G.sceneCheck(scene("vertical_2x12","SM57","straight",[4,1,0]),contract,{x:0,y:0,z:50,a:90});
  assert(r.warnings.includes("alignment:capsule_off_axis"));
