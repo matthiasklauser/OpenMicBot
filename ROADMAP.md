@@ -16,3 +16,13 @@ Tracked work: #1 (pivot), #3 (cable), #4 (native Fusion assembly), #5 (Z stage).
 ## Long term
 Two independent microphone positioning assemblies, Raspberry Pi, MIDI/Cubase
 integration, recorded IR sweeps and user-defined microphone profiles.
+
+## v0.3 integration work (development)
+
+Created a unified XYZA layout with a vertically stacked two-speaker cabinet,
+a low-overhang portal reference, Z-axis envelope and yaw stage. Python and
+JavaScript proxy geometry, four-view offline digital twin, Fusion 360 API
+reference generator and OpenSCAD portal are available. These are **concepts**
+with provisional dimensions and no mechanically mated assembly. Prior v0.2
+component drafts have different local axis conventions and still require
+proper coordinate transforms, real clip geometry and interference resolution.

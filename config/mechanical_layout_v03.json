@@ -1,0 +1,117 @@
+{
+  "schema": "openmicbot.mechanical_layout.v0.3",
+  "units": "mm",
+  "status": "illustrative_unverified",
+  "coordinates": {
+    "X": "horizontal across speaker grille, positive right",
+    "Y": "vertical, positive up",
+    "Z": "perpendicular to grille, positive toward rear wall",
+    "A": "yaw degrees about vertical Y axis, zero pointing toward grille"
+  },
+  "enclosure": {
+    "inner_width": 460,
+    "inner_height": 720,
+    "grille_to_rear_wall": 300,
+    "clearance_margin": 10
+  },
+  "cabinet": {
+    "speaker_diameter": 305,
+    "speaker_centers_y": [
+      -175,
+      175
+    ],
+    "grille_z": 0
+  },
+  "portal": {
+    "upright_x": 190,
+    "profile": 20,
+    "front_plane_z": 52,
+    "top_y": 332,
+    "bottom_y": -332,
+    "bridge_thickness": 20,
+    "carriage_width": 70,
+    "carriage_height": 55
+  },
+  "travel": {
+    "x_min": -120,
+    "x_max": 120,
+    "y_min": -240,
+    "y_max": 240,
+    "z_min": 30,
+    "z_max": 96,
+    "a_min": -60,
+    "a_max": 60
+  },
+  "depth_stage": {
+    "length": 180,
+    "width": 96,
+    "profile_height": 38,
+    "along_z": true,
+    "attached_to_bridge": true
+  },
+  "pivot": {
+    "bearing_housing_width": 75,
+    "bearing_housing_depth": 75,
+    "shaft_diameter": 8,
+    "pivot_center_offset_y": 0,
+    "mic_center_z_offset": 0
+  },
+  "microphones": {
+    "SM57": {
+      "length": 157,
+      "width": 32,
+      "height": 32,
+      "address": "end",
+      "capsule_offset_verified": false
+    },
+    "MD421": {
+      "length": 215,
+      "width": 49,
+      "height": 46,
+      "address": "end",
+      "capsule_offset_verified": false
+    },
+    "e906": {
+      "length": 134,
+      "width": 55,
+      "height": 34,
+      "address": "side",
+      "capsule_offset_verified": false
+    }
+  },
+  "connectors": {
+    "straight_extension": 80,
+    "right_angle_extension": 28,
+    "sideways_extension": 75,
+    "cable_loop_extra": 40,
+    "verified": false
+  },
+  "presets": [
+    {
+      "name": "upper-SM57",
+      "mic": "SM57",
+      "connector": "right-angle",
+      "speaker": "upper",
+      "x": 0,
+      "y": 175,
+      "z": 50,
+      "a": 0
+    },
+    {
+      "name": "lower-MD421",
+      "mic": "MD421",
+      "connector": "right-angle",
+      "speaker": "lower",
+      "x": 0,
+      "y": -175,
+      "z": 50,
+      "a": 0
+    }
+  ],
+  "cautions": [
+    "Illustrative enclosure and microphone dimensions; not a measured cabinet",
+    "All original microphone holders omitted from clash geometry",
+    "No physical hard stops or full cable swept-volume certification",
+    "Do not authorize motor motion using virtual models"
+  ]
+}

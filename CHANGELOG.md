@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — v0.3.0-dev
+- Added unified XYZA coordinate schema and 2×12 front gantry reference envelope.
+- Added standalone four-view XYZA Studio with axis sliders and provisional wall warnings.
+- Added Python and Node reference boundary tests and 121-step motion sampling.
+- Added Fusion API XYZA component generator (untested in Fusion) and English engineering notes.
+- No functional motor firmware, original mic clips, or certified kinematic clearances.
+
+
 ## Unreleased — v0.2.5 development branch
 - Rebuildable Autodesk Fusion 360 API **concept** generator with separate component proxies and a shared JSON parameter file (Fusion execution not yet verified).
 - First compact perpendicular Z-distance-stage OpenSCAD envelope with side-mounted NEMA17 and reused-rod/lead-screw candidates.

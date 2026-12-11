@@ -25,6 +25,26 @@ pivot with microphone, angled/straight XLR and tentative e906 holder-height
 controls. It does not control hardware, import native CAD solids or certify
 clearance. See `hardware/fusion360/README.md` before using the Fusion script.
 
+## v0.3 development: integrated XYZA mechanical concept
+
+The new **offline four-axis reference view** is in
+[`software/xyza_studio.html`](software/xyza_studio.html).
+It shows both stacked 12-inch speakers, the conceptual XY gantry,
+Z distance stage and yaw microphone, with multiple views, pose sliders,
+sampled enclosure-boundary warnings and JSON preset export. No hardware
+or motor control is implemented.
+
+The **unified world coordinates** are X horizontal, Y vertical up,
+Z away from speaker grille and A yaw about Y.
+The parametric, not-manufacturing-ready 3D portal model is
+[`hardware/cad/xyza_portal_layout.scad`](hardware/cad/xyza_portal_layout.scad).
+A Fusion 360 API script for a reference assembly (not tested in Fusion) is
+[`hardware/fusion360/OpenMicBotXYZAConcept.py`](hardware/fusion360/OpenMicBotXYZAConcept.py).
+
+All enclosure, microphone and clip geometry is provisional. The full
+engineering gates are in [XYZA integration notes](hardware/cad/XYZA_INTEGRATION.md).
+**No claim of validated travel limits or collision-free physical movement.**
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.

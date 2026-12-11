@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenMicBot v0.3 · XYZA Integration Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#111a23;color:#e5edf3;font:14px system-ui,Arial,sans-serif}
+article{max-width:1280px;margin:auto}h1{font-size:27px;margin:0 0 5px}h2{font-size:16px;margin:14px 0}
+.note{color:#a7bac8}small{font-size:12px}.layout{display:grid;grid-template-columns:minmax(420px,2fr) minmax(270px,1fr);gap:22px}
+canvas{width:100%;height:auto;background:#202d39;border:1px solid #485d6c;border-radius:12px}
+aside,section{background:#1b2731;border-radius:10px;padding:14px}label{display:block;padding:7px 0}
+select,input[type=number],button{background:#2d4150;color:#e9f1f8;padding:8px;border:1px solid #708394;border-radius:6px}
+button{cursor:pointer;margin:3px}input[type=range]{width:100%;accent-color:#58b79f}output{float:right}
+#status{padding:10px;border:1px solid #81919c;border-radius:8px;line-height:1.55}
+.warnings{border-color:#d6a16c!important;color:#ffd2af}
+select{max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}
+</style>
+<article><h1>OpenMicBot · XYZA Integration Studio</h1>
+<p class="note">v0.3 concept · Offline, dependency-free mechanical reference view · Hardware disabled</p>
+<div class="layout"><div>
+<div class="row"><label>View <select id="view"><option value="iso">3D isometric</option><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option></select></label>
+<label>Microphone <select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select></label>
+<label>XLR <select id="plug"><option value="right-angle">Right-angle</option><option value="straight">Straight</option></select></label>
+<label>Speaker <select id="speaker"><option value="upper">Upper</option><option value="lower">Lower</option></select></label></div>
+<canvas id="scene" width="920" height="700" aria-label="Reference gantry, two guitar speakers, and moving microphone"></canvas>
+<p id="status" role="status"></p><div class="row"><button id="mark">Mark starting pose</button><button id="check">Check 121 sampled poses</button><button id="save">Export reference preset</button></div>
+<p class="note" id="move">The green point denotes the nominal yaw pivot, not a measured acoustic capsule.</p>
+</div><aside><h2>Motor axis reference</h2><div id="sliders"></div>
+<h2>Enclosure proxy</h2><label>Inner width (mm) <input id="width" type="number" value="460" min="1" max="2000"></label>
+<label>Inner height (mm) <input id="height" type="number" value="720" min="1" max="2000"></label>
+<label>Grille-to-rear depth (mm) <input id="depth" type="number" value="300" min="1" max="2000"></label>
+<label>Margin (mm) <input id="margin" type="number" value="10" min="0" max="100"></label>
+<h2>Reference display</h2><label><input id="portal" type="checkbox" checked> Portal and distance stage</label>
+<label><input id="bounds" type="checkbox" checked> Enclosure boundary</label>
+<label><input id="connectors" type="checkbox" checked> Connector proxy</label>
+<p class="note"><small>All rail, capsule, holder and enclosure geometry is illustrative. Collision warnings cover microphone and connector exterior boundaries plus conceptual axis ranges, NOT internal rails, original mic clips, cables or moving fasteners.</small></p>
+</aside></div>
+<script src="mechanical_layout.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const defs=[["x","X horizontal",-120,120,0],["y","Y vertical",-240,240,175],
+ ["z","Z distance",30,96,50],["a","A yaw",-60,60,0]];
+for(const [id,title,lo,hi,value] of defs){
+ $("sliders").insertAdjacentHTML("beforeend",
+ '<label>'+title+'<output id="'+id+'out"></output><input type="range" id="'+id+'" min="'+lo+'" max="'+hi+'" value="'+value+'"></label>');
+}
+const canvas=$("scene"),ctx=canvas.getContext("2d");let start=null;
+function pose(){return Object.fromEntries(defs.map(a=>[a[0],Number($(a[0]).value)]))}
+function customConfig(){const c=JSON.parse(JSON.stringify(OMB3.config));for(const k of ["width","height","depth","margin"])c[k]=Number($(k).value);return c}
+function project(v,view){
+ const [x,y,z]=v;
+ if(view==="front")return [460+x*.91,365-y*.78];
+ if(view==="top")return [460+x*.91,105+z*1.35];
+ if(view==="side")return [320+z*1.18,365-y*.78];
+ return [450+x*.72+z*.55,345-y*.68+z*.22];
+}
+function drawLine(a,b,color="#92a4b1",w=1,dash=[]){
+ ctx.save();ctx.beginPath();ctx.setLineDash(dash);ctx.lineWidth=w;ctx.strokeStyle=color;
+ ctx.moveTo(...project(a,$("view").value));ctx.lineTo(...project(b,$("view").value));ctx.stroke();ctx.restore();
+}
+function poly(points,color,fill=null,width=1){
+ ctx.beginPath();points.forEach((v,i)=>{const [x,y]=project(v,$("view").value);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function box(points,color,fill){const faces=[[0,1,3,2],[0,1,5,4],[1,3,7,5],[2,3,7,6],[4,5,7,6]];
+ for(const face of faces)poly(face.map(i=>points[i]),color,fill,1);}
+function circleXY(x,y,z,r,color){const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;pts.push([x+r*Math.cos(a),y+r*Math.sin(a),z])}
+ poly(pts,color,"#1d252d",1.3)}
+function draw(){
+ const cfg=customConfig(),p=pose(),mic=$("mic").value,plug=$("plug").value;
+ const v=$("view").value;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(const id of ["x","y","z","a"])$(id+"out").textContent=$(id).value+(id==="a"?"°":" mm");
+ if(cfg.width<=0||cfg.height<=0||cfg.depth<=0||cfg.margin<0||!Number.isFinite(cfg.width+cfg.height+cfg.depth+cfg.margin)){
+  $("status").textContent="Enter valid enclosure dimensions.";return;
+ }
+ const W=cfg.width/2,H=cfg.height/2,D=cfg.depth;
+ if($("bounds").checked){
+  for(const z of [0,D]){
+   poly([[-W,-H,z],[W,-H,z],[W,H,z],[-W,H,z]],"#687987",null,1);
+  }
+  for(const x of [-W,W])for(const y of [-H,H])drawLine([x,y,0],[x,y,D],"#536875",1,[3,4]);
+ }
+ // Speaker fronts at grille Z=0
+ if(v!=="top"&&v!=="side")for(const sy of cfg.speakerCenters)circleXY(0,sy,1,152.5,"#70818e");
+ if($("portal").checked){
+  const fx=Math.min(W-40,190),fh=Math.min(H-28,332),fz=52;
+  for(const x of [-fx,fx]){
+   drawLine([x,-fh,fz],[x,fh,fz],"#adbcc7",9);
+  }
+  drawLine([-fx,fh,fz],[fx,fh,fz],"#8496a5",9);
+  drawLine([-fx,-fh,fz],[fx,-fh,fz],"#8496a5",9);
+  drawLine([-fx,p.y,fz+22],[fx,p.y,fz+22],"#8aa5b7",12);
+  drawLine([p.x,p.y,fz+20],[p.x,p.y,fz+140],"#d4b37b",9);
+  drawLine([p.x-22,p.y,fz+20],[p.x-22,p.y,fz+140],"#6e978c",4);
+  drawLine([p.x+22,p.y,fz+20],[p.x+22,p.y,fz+140],"#6e978c",4);
+  const carriage=OMB3.box(p.x,p.y,p.z,37.5,30,37.5,0);
+  box(carriage,"#80b7a3","#4a857e23");
+ }
+ const report=OMB3.check(p,mic,plug,cfg);
+ for(const [name,pts] of Object.entries(report.parts)){
+  if(!$("connectors").checked&&name!=="microphone")continue;
+  const color=name==="microphone"?"#dce6ec":"#e7b46b";
+  box(pts,color,name==="microphone"?"#637a8a30":"#b38b4838");
+ }
+ const [px,py]=project([p.x,p.y,p.z],v);
+ ctx.fillStyle="#62ddbe";ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#dbe5ed";ctx.font="12px system-ui";ctx.fillText("Nominal pivot",px+9,py-10);
+ const r=report.warnings;
+ $("status").className=r.length?"warnings":"";
+ $("status").textContent=r.length?
+  "REFERENCE WARNING: "+r.join(" · ")+" — not a complete collision check.":
+  "No exterior enclosure-boundary warnings for this pose. Internal mechanism and cable are not checked. NOT approved for physical motion.";
+}
+for(const id of ["x","y","z","a","mic","plug","speaker","view","width","height","depth","margin","portal","bounds","connectors"])
+ $(id).addEventListener("input",()=>{if(id==="speaker")$("y").value=$("speaker").value==="upper"?175:-175;draw()});
+$("mark").onclick=()=>{start={pose:pose(),mic:$("mic").value,plug:$("plug").value,conf:JSON.stringify(customConfig())};
+ $("move").textContent="Starting pose marked. Keep microphone, connector and enclosure setup unchanged."};
+$("check").onclick=()=>{
+ if(!start||start.mic!==$("mic").value||start.plug!==$("plug").value||start.conf!==JSON.stringify(customConfig())){
+  $("move").textContent="Mark a starting pose with the same microphone, connector and enclosure first.";return;
+ }
+ const hits=OMB3.sweep(start.pose,pose(),$("mic").value,$("plug").value,120,customConfig());
+ $("move").textContent=hits.length?"Sampled exterior warnings: "+hits.join(" · "):
+ "No exterior warnings in 121 sampled poses. Internal structures, cables and continuous trajectory NOT certified.";
+};
+$("save").onclick=()=>{
+ const preset={schema:"openmicbot.xyza_reference.v03",hardware_enabled:false,
+  microphone:$("mic").value,connector:$("plug").value,pose:pose(),
+  enclosure:customConfig(),safe_motion_approved:false};
+ const blob=new Blob([JSON.stringify(preset,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="openmicbot-xyza-reference.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+draw();
+</script></article></html>

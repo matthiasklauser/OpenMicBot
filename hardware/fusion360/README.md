@@ -64,3 +64,17 @@ The e906 box is positioned at an illustrative 70 mm higher clip offset than
 the earlier uncorrected 3D preview, to explore room for a right-angle XLR.
 This is a clearance hypothesis, not a measured Sennheiser original-holder
 geometry. Its supporting clip bracket is not modeled or load-verified.
+
+## v0.3 full-machine concept generator
+
+`OpenMicBotXYZAConcept.py` loads
+`../../config/mechanical_layout_v03.json` and creates a new, unsaved,
+editable multi-component Fusion design with upright portal, X bridge,
+Z-stage envelope, yaw cassette envelope and one selected microphone.
+Unlike the earlier pivot-only study it uses X horizontal, Y up, Z away
+from the grille. Its sketches and extrusions are editable but **no
+reliable joints, fasteners, thread fits or verified enclosure clearances
+are modeled**. Script execution inside Fusion remains untested.
+
+Open via Fusion 360 Scripts and Add-Ins; keep the repository folder layout
+intact so its relative JSON configuration path resolves.

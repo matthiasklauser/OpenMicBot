@@ -1,0 +1,10 @@
+const assert=require('assert');const g=require('../software/mechanical_layout.js');
+let p={x:0,y:175,z:50,a:0};
+assert.deepStrictEqual(g.check(p,'SM57','right-angle').warnings,[]);
+assert(g.check({...p,z:96},'MD421','straight').warnings.includes('xlr:z_high'));
+assert(g.check({...p,y:-240},'e906','straight').warnings.includes('xlr:y_low'));
+assert(g.check({...p,x:140},'SM57','right-angle').warnings.includes('axis_range:x'));
+let point=g.rotate(0,100,90);assert(Math.abs(point[0]-100)<1e-7);
+assert(g.sweep(p,{...p,z:96},'MD421','straight').includes('xlr:z_high'));
+assert.strictEqual(g.check(p,'SM57','right-angle').safe_motion_approved,false);
+console.log('7 XYZA reference assertions passed');
