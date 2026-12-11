@@ -27,9 +27,6 @@ jobs:
             for p in root.rglob('*.json'):
               json.loads(p.read_text())
               print('Valid JSON:', p)
-          for p in []:
-              json.loads(p.read_text())
-              print('Valid JSON:', p)
           PY
       - name: Install OpenSCAD
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends openscad
