@@ -15,7 +15,7 @@ PAGES={
     "index.html":("OpenMicBot","Parametric Rig Studio"),
     "parametric_studio.html":("OpenMicBot","No reference envelope warnings"),
     "xyza_studio.html":("OpenMicBot","No exterior enclosure-boundary warnings"),
-    "pivot_lab.html":("OpenMicBot","CONCEPT WARNING:"),
+    "pivot_lab.html":("OpenMicBot","No threshold warning"),
     "pivot_feasibility.html":("OpenMicBot","Envelope-only minimum capsule depth"),
     "studio.html":("OpenMicBot","role=\"status\""),
 }
