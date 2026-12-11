@@ -119,3 +119,10 @@ feed the Studio and Python enclosure diagnostics. It intentionally does not
 model true rotated component solids, metal fasteners or flexible cable. Follow
 [Issue #23](https://github.com/matthiasklauser/OpenMicBot/issues/23)
 for real assembly transforms and physical collision modeling.
+
+## v0.9 canonical 3D proxy export
+
+The shared scene kernel can now generate meter-scale glTF 2.0 GLB models
+with world-aligned volume meshes, speaker discs and capsule/yaw datum markers.
+This is source material for a future offline orbitable 3D viewer, **not** a
+CAD-derived, mechanically verified digital twin. See [Issue #24](https://github.com/matthiasklauser/OpenMicBot/issues/24).
