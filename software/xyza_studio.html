@@ -32,9 +32,10 @@ select{max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:cente
 <h2>Reference display</h2><label><input id="portal" type="checkbox" checked> Portal and distance stage</label>
 <label><input id="bounds" type="checkbox" checked> Enclosure boundary</label>
 <label><input id="connectors" type="checkbox" checked> Connector proxy</label>
-<p class="note"><small>All rail, capsule, holder and enclosure geometry is illustrative. Collision warnings cover microphone and connector exterior boundaries plus conceptual axis ranges, NOT internal rails, original mic clips, cables or moving fasteners.</small></p>
+<p class="note"><small>All rail, capsule, holder and enclosure geometry is illustrative. Collision warnings cover microphone/connector exterior boundaries, coarse portal, Z-stage and yaw-cassette envelope against enclosure walls, and conceptual axis ranges. Internal part-to-part clashes, original mic clips, cables and moving fasteners are NOT checked.</small></p>
 </aside></div>
 <script src="mechanical_layout.js"></script>
+<script src="interface_audit.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -98,7 +99,7 @@ function draw(){
   const carriage=OMB3.box(p.x,p.y,p.z,37.5,30,37.5,0);
   box(carriage,"#80b7a3","#4a857e23");
  }
- const report=OMB3.check(p,mic,plug,cfg);
+ const report=OMB4.audit(p,mic,plug,cfg);
  for(const [name,pts] of Object.entries(report.parts)){
   if(!$("connectors").checked&&name!=="microphone")continue;
   const color=name==="microphone"?"#dce6ec":"#e7b46b";
@@ -111,7 +112,7 @@ function draw(){
  $("status").className=r.length?"warnings":"";
  $("status").textContent=r.length?
   "REFERENCE WARNING: "+r.join(" · ")+" — not a complete collision check.":
-  "No exterior enclosure-boundary warnings for this pose. Internal mechanism and cable are not checked. NOT approved for physical motion.";
+  "No exterior enclosure-boundary warnings for this pose. Reference rigid portal/stage/cassette and external mic boundaries clear; internal structure interactions and cable are NOT checked. NOT approved for physical motion.";
 }
 for(const id of ["x","y","z","a","mic","plug","speaker","view","width","height","depth","margin","portal","bounds","connectors"])
  $(id).addEventListener("input",()=>{if(id==="speaker")$("y").value=$("speaker").value==="upper"?175:-175;draw()});
@@ -121,9 +122,9 @@ $("check").onclick=()=>{
  if(!start||start.mic!==$("mic").value||start.plug!==$("plug").value||start.conf!==JSON.stringify(customConfig())){
   $("move").textContent="Mark a starting pose with the same microphone, connector and enclosure first.";return;
  }
- const hits=OMB3.sweep(start.pose,pose(),$("mic").value,$("plug").value,120,customConfig());
+ const hits=OMB4.sweep(start.pose,pose(),$("mic").value,$("plug").value,120,customConfig());
  $("move").textContent=hits.length?"Sampled exterior warnings: "+hits.join(" · "):
- "No exterior warnings in 121 sampled poses. Internal structures, cables and continuous trajectory NOT certified.";
+ "No exterior warnings in 121 sampled poses. Internal self-intersections, cables and continuous trajectory NOT certified.";
 };
 $("save").onclick=()=>{
  const preset={schema:"openmicbot.xyza_reference.v03",hardware_enabled:false,
