@@ -31,6 +31,7 @@ shaft proxies for real metal components.
 | Example steel shaft | 8 mm diameter × 100 mm | Reference envelope, no fit/grade chosen |
 | Retainer fastener radius | 18 mm | Outside 22 mm bearing aperture |
 | Retainer diameter | 44 mm | 4-hole circle plus edge distance |
+| Retainer outer-race spigot | 21.8 mm OD / 19 mm ID | Unverified fit to outer race only; does not contact inner race |
 | GT2 pulley | 60-tooth pitch diameter ~38.20 mm | Placeholder, no teeth or belt profile |
 | Seat diametral clearance | 0.20 mm | Trial value only; fit test mandatory |
 | Axial clearance | 0.40 mm | Illustration, **not bearing preload specification** |
@@ -64,7 +65,7 @@ motor torque. The 1 kg value is a design target, not a measured payload.
 - Confirm stock before selecting 608 bearings or an 8 mm shaft.
 - Model a real shaft-to-rotor torque connection (key, clamp hub or equivalent).
 - Choose metal retaining collars and ensure there is no clash with covers.
-- Verify axial support of bearings and retainers without excessive preload.
+- Verify axial support of bearings and retainers without excessive preload. The modeled annular spigots reach the outer races but real 608 bearing race geometry, axial compression and printed-part stiffness are unknown.
 - Verify actual bearing-seating tolerances on the intended printed material.
 - Provide physical angle stops and a service-loop cable path.
 - Model the entire original-holder and XLR mounting geometry.
