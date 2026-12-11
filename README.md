@@ -142,6 +142,24 @@ virtual-only XYZA homing, rate/overtravel limits, manual clock,
 watchdog, stop and fault recovery. No motor or physical machine
 connection exists. See [state machine contract](software/MOTION_EMULATOR.md).
 
+## Unified v0.9 geometry kernel (Issue #23, in progress)
+
+The [unified scene contract](config/geometry_contract_v09.json) and
+[design notes](hardware/cad/UNIFIED_GEOMETRY_V09.md) now support
+profile-specific cabinet dimensions, speakers, portal, stage and
+SM57/MD421/e906 plus XLR reference envelopes in **both Python and
+JavaScript**. Parametric Rig Studio uses these same scene warnings
+and has editable X/Y/Z capsule alignment assumptions and a versioned
+scene JSON import/export. Legacy tools are not all migrated yet.
+
+## Named offline design profiles (issue #25)
+
+Parametric Rig Studio now saves and restores **multiple named cabinet/mic
+scenes** in browser-local storage (where available), with explicit prompts
+before overwriting, loading over unsaved work or deleting. Portable
+JSON import/export remains the recommended backup. See
+[offline scene management notes](software/SCENE_MANAGER_V09.md).
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
