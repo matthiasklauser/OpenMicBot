@@ -76,7 +76,27 @@ function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
  else{u=x+z*.55;w=-y+z*.20}
  return [origin[0]+u*scale,origin[1]+w*scale];
 }
-let cablePreview=null;
+let cablePreview=null,routeCandidates=[];
+$("route-suggest").onclick=()=>{
+ try{
+  const parse=id=>$(id).value.split(",").map(v=>v.trim()===""?NaN:Number(v));
+  const cable={fixed_point:parse("route-fixed"),moving_point:parse("route-moving"),available_length:Number($("route-length").value),diameter:Number($("cable-diameter").value),min_bend_radius:Number($("cable-radius").value)};
+  const origin=start&&start.profile===JSON.stringify(config)&&start.offset===JSON.stringify(capsuleOffset)&&start.mic===$("mic").value&&start.connector===$("connector").value?start.pose:pose;
+  const r=OMBCableRouteV09.suggest(sceneForCurrent(),OMBGeometryContractV09,origin,pose,cable,OMBGeometryV09,OMBCableProxyV09,OMBCableAnchorV09,OMBCableDynamicV09);
+  routeCandidates=r.candidates.filter(c=>c.report).map(c=>({...c,cable}));
+  $("route-select").replaceChildren();
+  for(const c of routeCandidates){const option=document.createElement("option");option.value=String(c.index);option.textContent="Route "+(c.index+1)+" · "+c.warning_samples+" warning samples · "+c.report.max_required_length_mm.toFixed(1)+" mm";$("route-select").append(option);}
+  $("route-select").disabled=!r.best;
+  if(!r.best)throw Error("No evaluable candidate");
+  $("route-select").value=String(r.best.index);$("route-select").onchange();
+ }catch(err){routeCandidates=[];$("route-select").disabled=true;$("route-status").textContent=err.message;}
+};
+$("route-select").onchange=()=>{
+ const c=routeCandidates.find(c=>String(c.index)===$("route-select").value);if(!c)return;
+ cablePreview={waypoints:c.waypoints,diameter:c.cable.diameter,radius:c.cable.min_bend_radius,availableLength:c.cable.available_length};
+ $("route-status").textContent="Candidate "+(c.index+1)+": "+c.warning_samples+" warning samples; rerun after scene changes. Not motion approval.";
+ draw();
+};
 $("cable-review").onclick=()=>{
  try{
  const points=$("cable-points").value.trim().split(/\r?\n/).map(line=>line.split(",").map(v=>v.trim()===""?NaN:Number(v)));
@@ -130,7 +150,7 @@ function draw(){
  $("cable-status").textContent="";
  if(cablePreview){
  try{
- const {points,diameter,radius}=cablePreview;
+ const {diameter,radius}=cablePreview; const points=cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points;
  const cable=OMBCableProxyV09.evaluate(points,diameter,radius,{min:[-W+e.margin,-H+e.margin,e.margin],max:[W-e.margin,H-e.margin,D-e.margin]});
  const overlap=OMBCableProxyV09.componentOverlaps(cable.segments,boxes);
  const affected=new Set(overlap.warnings.map(w=>w.segment));
@@ -145,7 +165,7 @@ function draw(){
   }
  }
  const messages=[...cable.warnings,...overlap.warnings.map(w=>"Segment "+w.segment+": possible overlap with "+w.component)];
- $("cable-status").textContent=(messages.join(" · ")||"No static cable proxy warnings.")+" Conservative component boxes may include intended connector contacts or empty space. Manual route only; no motion approval. Not saved in scene profiles.";
+ $("cable-status").textContent=(messages.join(" · ")||"No static cable proxy warnings.")+" Conservative component boxes may include intended connector contacts or empty space. Reference route only; no motion approval. Not saved in scene profiles.";
  }catch(err){$("cable-status").textContent="Cable review unavailable: "+err.message;}
  }
  const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
@@ -179,7 +199,29 @@ $("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textConte
 $("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),offset:JSON.stringify(capsuleOffset),mic:$("mic").value,connector:$("connector").value};$("sweep").disabled=false;$("result").textContent="Start pose marked. Keep profile unchanged."};
 $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.offset!==JSON.stringify(capsuleOffset)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBGeometryV09.sweep(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose);
  const warnings=r.warnings;
- $("result").textContent=warnings.length?"Sampled warnings: "+warnings.join(" · "):"No sampled exterior warnings. No motion approval."}catch(err){$("result").textContent=err.message}};
+ $("result").textContent=warnings.length?"Sampled warnings: "+warnings.join(" · "):"No sampled exterior warnings. No motion approval.";
+ if(cablePreview&&cablePreview.waypoints){
+  const c=OMBCableDynamicV09.review(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose,{waypoints:cablePreview.waypoints,diameter:cablePreview.diameter,min_bend_radius:cablePreview.radius,available_length:cablePreview.availableLength},OMBGeometryV09,OMBCableProxyV09,OMBCableAnchorV09);
+  $("result").textContent+=" Dynamic cable: "+c.warnings.map(w=>w.warning+" ("+w.sample_count+" samples)").join(" · ")+"; max length "+c.max_required_length_mm.toFixed(1)+" mm. No motion approval.";
+ }else if(cablePreview){
+  const c=OMBCableMotionV09.review(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose,{points:cablePreview.points,diameter:cablePreview.diameter,min_bend_radius:cablePreview.radius},OMBGeometryV09,OMBCableProxyV09);
+  const hits=c.overlaps.map(w=>"Segment "+w.segment+" / "+w.component+": "+(100*w.first_fraction).toFixed(1)+"–"+(100*w.last_fraction).toFixed(1)+"% ("+w.sample_count+" sampled hits)");
+  $("result").textContent+="\nFixed cable review: "+([...c.warnings,...hits].join(" · ")||"No sampled cable warnings.")+" Discrete samples only; no motion approval.";
+  const endpoint=clone(pose),origin=clone(start.pose);
+  for(const w of c.overlaps.slice(0,30)){
+   const button=document.createElement("button");
+   button.type="button";
+   button.textContent="Inspect segment "+w.segment+" / "+w.component+" at "+(100*w.first_fraction).toFixed(1)+"%";
+   button.onclick=()=>{
+    if(!start||start.profile!==JSON.stringify(config)||start.offset!==JSON.stringify(capsuleOffset)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Review again after changing the scene.";return;}
+    checkpoint();
+    for(const a of ["x","y","z","a"])pose[a]=origin[a]+(endpoint[a]-origin[a])*w.first_fraction;
+    renderPose();draw();
+   };
+   $("result").append(document.createTextNode(" "),button);
+  }
+  if(c.overlaps.length>30)$("result").append(document.createTextNode(" First 30 inspection shortcuts shown."));
+ }}catch(err){$("result").textContent=err.message}};
 $("save").onclick=()=>{const scene={...sceneForCurrent(),pose:clone(pose)};
  const output=OMBSceneProfileV09.exported(scene,OMBConfig);
  const url=URL.createObjectURL(new Blob([output],{type:"application/json"})),a=document.createElement("a");
