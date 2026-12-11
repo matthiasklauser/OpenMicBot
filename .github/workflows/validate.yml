@@ -20,11 +20,16 @@ jobs:
           node tests/mechanical_layout.test.js
           node tests/interface_audit.test.js
           node tests/rig_profiles.test.js
+          node tests/geometry_v09.test.js
+          node tests/scene_profile_v09.test.js
           node tests/parametric_ux.test.js
           node tests/brand_ux.test.js
           node --check software/mechanical_layout.js
           node --check software/interface_audit.js
           node --check software/rig_profiles.js
+          node --check software/geometry_v09.js
+          node --check software/geometry_contract_v09.js
+          node --check software/scene_profile_v09.js
           node --check software/rig_presets.js
           node --check software/parametric_studio.js
           node --check software/pivot_lab.js
@@ -44,13 +49,23 @@ jobs:
       - name: Validate GitHub Project plan and safe import dry run
         run: |
           python3 -m unittest discover -s tests -p "test_project_portfolio.py" -v
+      - name: Compare canonical geometry contract with offline bundle
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),vm=require('vm');
+          const canonical=JSON.parse(fs.readFileSync('config/geometry_contract_v09.json','utf8'));
+          const context={};vm.runInNewContext(fs.readFileSync('software/geometry_contract_v09.js','utf8'),context);
+          if(JSON.stringify(canonical)!==JSON.stringify(context.OMBGeometryContractV09))
+            throw Error('Offline geometry bundle differs from canonical JSON');
+          console.log('Geometry contract and browser bundle are identical');
+          JS
       - name: Smoke-test offline Studio pages with headless Chrome when installed
         run: python3 scripts/ux_browser_smoke.py
       - name: Test XLR and enclosure clearance sampler
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py scripts/ux_browser_smoke.py scripts/sync_github_project.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py scripts/geometry_v09.py scripts/ux_browser_smoke.py scripts/sync_github_project.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
