@@ -187,6 +187,16 @@ from Studio can be viewed using the **same component AABB bounds**.
 This is not a native Fusion 360 assembly, physical clip/cable model
 or source of print-ready parts.
 
+## Reference GLB 3D scene exports
+
+The new [canonical GLB exporter](scripts/export_scene_glb_v09.py) generates
+self-contained glTF 2.0 3D proxy scenes from the same unverified XYZA
+geometry report used by Studio and OpenSCAD. This supports any custom
+v0.9 cabinet scene, speaker positions, SM57/MD421/e906 and XLR variants.
+See [GLB export guidance](hardware/cad/CANONICAL_GLB_EXPORT_V09.md).
+This is a viewable 3D reference mesh, **not** verified physical CAD or
+a complete continuous collision model.
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
