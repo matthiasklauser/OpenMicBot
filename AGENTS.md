@@ -1,32 +1,31 @@
-# OpenMicBot contributor / agent workflow
+# OpenMicBot contributor and coding-agent workflow
 
-**Primary work queue: GitHub Project owned by the repository owner.** The owner created it on 2026-12-11. The exact board URL is to be recorded in `PROJECT_WORKFLOW.md` once available.
+## Single source of truth: GitHub Issues
 
-## Rules for every code assistant and contributor
+**The user has chosen GitHub Issues, not GitHub Projects, as the sole active OpenMicBot task list.** Do not create, import or maintain GitHub Projects cards. The owner-created Project may remain unused; it is not part of this workflow.
 
-1. **Start from the GitHub Project**, inspect the ordered open items and blockers. If the board cannot be accessed through your tool, fall back to the **linked repository GitHub Issues**, and explicitly disclose the inability to read or edit board fields. Do not treat this file as a live copy of the board.
-2. Before implementing new work, locate its Issue. If none exists, create one in `matthiasklauser/OpenMicBot` covering goal, acceptance criteria, risk/verification and dependencies. Add the Issue to the Project when technically possible.
-3. Pick highest-priority unblocked work that can actually be completed. Before changing files, confirm the relevant baseline and test setup.
-4. Work on a feature branch for nontrivial changes; link every pull request to Issue(s) with `Closes #N` when fully resolved or `Refs #N` for partial/investigative work.
-5. Keep Project status updated as Backlog → Ready → In Progress → Review → Done, or Blocked when appropriate. **Only claim a status change after GitHub confirms it.** Do not mark an Issue complete merely because sample/reference source code compiles.
-6. Merge only tested changes to main, after checking the relevant GitHub Actions runs on the exact PR head.
-7. Update docs, tests, and blockers in the same PR; keep `planning/project_portfolio.json` as an initial import ledger, **not** an ongoing separate kanban after GitHub Project is connected.
-8. No hardware movement or safety approval without measured mechanics, verified original microphone clips, cable strain relief, Y anti-drop, endstops and E-stop.
+Before every change:
+1. Read [open Issues](https://github.com/matthiasklauser/OpenMicBot/issues), their priorities, dependencies and acceptance criteria. Use Issues as the living queue, not a local JSON spreadsheet.
+2. Select the highest-priority **unblocked** task that can be progressed. Priorities are `P0` blockers/safety, `P1` next, `P2` later and `P3` future, recorded in Issue bodies/titles or repository labels.
+3. For any new feature, test, design, research question or defect, create or reference a GitHub Issue **before** implementation. Define area, goal, acceptance criteria, risk and dependencies. For broad work, split into linked child Issues rather than keeping a hidden to-do list.
+4. Work on a feature branch when appropriate; link PRs with `Closes #N` only if all acceptance criteria are satisfied, or `Refs #N` for partial work.
+5. Discuss progress on the Issue, set clear open/blocked/ready status in its description or labels, and close only when completion is genuinely demonstrated. Keep physically unverified tasks open even if a simulation script was merged.
+6. Merge tested PRs after checking GitHub Actions for the **exact head SHA**. Document limitations and follow-ups as Issues.
+7. For milestones and past work, use merged PRs and closed Issues, not a parallel task tracker. `planning/project_portfolio.json` is a historical bootstrap snapshot only and should not be updated.
 
-## Project scope and constraints
+## Hardware and software constraints
 
 - OpenMicBot is a reuse-first open-source four-axis guitar-cabinet microphone positioner.
-- Global coordinate frame: **X horizontal**, **Y vertical up**, **Z away from grille**, **A yaw about Y**.
-- Supports **arbitrary enclosure sizes and 1–16 freely positioned speakers** in conceptual reference tools.
-- Intended original SM57, MD 421 and e906 clips; capsule-to-clip centers and XLR dimensions are still unmeasured.
-- Salvaged CR-10 Mini/Prusa motors, rails and controller remain unverified. No flash/wiring/motor operations from simulation code.
-- Parametric Rig Studio and associated offline studies are advisory, not a physical digital twin certification.
-- Engineering source code and docs in **English**. Keep consistent OpenMicBot brand identity (see `assets/brand/BRAND_GUIDELINES.md`).
+- Machine frame: X horizontal, Y up, Z away from grille, A yaw around Y.
+- Support arbitrary enclosure dimensions and 1–16 freely positioned speakers as editable concepts.
+- Original SM57, MD 421 and e906 clips and exact capsule/XLR dimensions still require measurement.
+- Actual CR-10 Mini/Prusa hardware, board revision, rails, switches and drive mapping remain unverified.
+- **No physical motion approvals** without Y-axis passive anti-drop, verified mechanical travel and endstops, emergency stop, cable service loops and measured holder/load interfaces.
+- Engineering source code and docs in English, explanatory project conversations may be in Swedish. Keep [OpenMicBot identity](assets/brand/BRAND_GUIDELINES.md) consistent.
 
-## Discovery links
+## Useful links
 
-- [GitHub Issues](https://github.com/matthiasklauser/OpenMicBot/issues)
-- [Project work policy](PROJECT_WORKFLOW.md)
-- [Current inventory and completed reference work](planning/PROJECT_BOARD.md)
-- [Machine constraints](hardware/Design.md)
-- [UX and design profile](software/UX_REVIEW.md)
+- [Open Issues — living development backlog](https://github.com/matthiasklauser/OpenMicBot/issues)
+- [Issue-first project policy](PROJECT_WORKFLOW.md)
+- [Technical roadmap](ROADMAP.md)
+- [Merged PR history](https://github.com/matthiasklauser/OpenMicBot/pulls?q=is%3Apr+is%3Amerged)
