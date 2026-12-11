@@ -36,7 +36,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
@@ -120,6 +120,16 @@ jobs:
           assert sum(s['sampled_poses'] for s in r['results'])==972
           assert r['engineering_readiness']=='BLOCKED'
           assert all(not s['verified_safe_for_motion'] for s in r['results'])
+          PY
+      - name: Verify calibration template is deliberately incomplete
+        run: |
+          python3 scripts/calibration_validate.py > /tmp/omb-cad/calibration-missing-fields.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/omb-cad/calibration-missing-fields.json'))
+          assert not r['calibration_fields_complete']
+          assert not r['motion_authorized']
+          assert len(r['missing_or_unverified'])>20
           PY
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
