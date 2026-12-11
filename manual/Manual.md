@@ -209,3 +209,16 @@ verified before selecting components.
 
 See `hardware/cad/ENGINEERING_SCREENING_V06.md` for assumptions,
 commands and open design gates.
+
+## 17. Future microphone original-holder calibration data
+
+The project includes `config/calibration_template_v06.json` to record
+mic-specific original-clip, capsule and connected XLR dimensions, plus
+cabinet and safety hardware when access is restored. All values are initially
+unknown and remain `null`. Identify the actual MD 421 generation and clip
+before recording any measurements.
+
+Run `python3 scripts/calibration_validate.py` to list missing evidence.
+The validator only checks field completeness, never physical accuracy,
+mechanical integrity or approval for motion. No hardware testing has
+occurred in this release.
