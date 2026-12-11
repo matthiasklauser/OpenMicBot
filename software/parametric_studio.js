@@ -140,11 +140,12 @@ let manager=null;
 const savedButtons=["saveLocal","loadLocal","duplicateLocal","renameLocal","deleteLocal"];
 function storageMessage(s){$("storageStatus").textContent=s;}
 function refreshSaved(){
- const picker=$("savedSelect");picker.replaceChildren();
+ const picker=$("savedSelect"),previous=$("savedName").value.trim()||picker.value;picker.replaceChildren();
  if(!manager){for(const id of savedButtons)$(id).disabled=true;return;}
  const names=manager.list();
  for(const entry of names){const op=document.createElement("option");op.value=entry.name;
   op.textContent=entry.name;picker.append(op)}
+ if(names.some(e=>e.name===previous))picker.value=previous;
  for(const id of ["loadLocal","duplicateLocal","renameLocal","deleteLocal"])
   $(id).disabled=!names.length;
  $("saveLocal").disabled=false;
