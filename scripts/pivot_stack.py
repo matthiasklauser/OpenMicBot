@@ -9,7 +9,7 @@ import json
 DEFAULT = {
     "housing_top_mm":60,
     "shaft_bottom_mm":-10,
-    "shaft_length_mm":120,
+    "shaft_length_mm":112,
     "pulley_bottom_mm":64,
     "pulley_thickness_mm":9,
     "hub_bottom_mm":76,
