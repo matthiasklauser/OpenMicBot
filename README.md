@@ -4,7 +4,7 @@
 
 **Open-source robotic microphone positioning** · Reuse-first, four-axis experimental design · Offline studio tools
 
-[Parametric Rig Studio](software/parametric_studio.html) · [Brand guidelines](assets/brand/BRAND_GUIDELINES.md) · [Design assets](assets/brand) · [UX review](software/UX_REVIEW.md)
+[Start here: all offline design tools](software/index.html) · [Parametric Rig Studio](software/parametric_studio.html) · [Brand guidelines](assets/brand/BRAND_GUIDELINES.md) · [Design assets](assets/brand) · [UX review](software/UX_REVIEW.md)
 
 
 Open-source four-axis microphone positioner for guitar speaker cabinets, designed around recycled 3D-printer parts and an offline virtual studio.
