@@ -36,4 +36,7 @@ assert(js.includes('$("add").disabled=config.speakers.length>=16'));
 assert(js.includes('$("sweep").disabled=true'));
 assert(js.includes('$("apply").disabled=true'));
 assert(js.includes('safe_motion_approved')===false); // UI must not emit a fake safety pass.
+for(const id of ["cable-points","cable-diameter","cable-radius","cable-review","cable-clear","cable-status"])assert(get(id),"Missing cable control "+id);
+assert(js.includes("componentOverlaps(cable.segments,boxes)"));
+assert(js.includes("possible overlap with"));
 console.log("Parametric Studio UX static tests passed");
