@@ -145,6 +145,14 @@ JavaScript**. Parametric Rig Studio uses these same scene warnings
 and has editable X/Y/Z capsule alignment assumptions and a versioned
 scene JSON import/export. Legacy tools are not all migrated yet.
 
+## Named offline design profiles (issue #25)
+
+Parametric Rig Studio now saves and restores **multiple named cabinet/mic
+scenes** in browser-local storage (where available), with explicit prompts
+before overwriting, loading over unsaved work or deleting. Portable
+JSON import/export remains the recommended backup. See
+[offline scene management notes](software/SCENE_MANAGER_V09.md).
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
