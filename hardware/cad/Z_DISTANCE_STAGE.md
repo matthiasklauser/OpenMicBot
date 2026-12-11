@@ -13,7 +13,7 @@ a motor extending inline behind the microphone.
 | Candidate guide rods | 2 × 8 mm diameter, 160 mm long | Stock not inspected |
 | Candidate lead screw | 8 mm diameter, 160 mm long | Pitch, nut and end support unknown |
 | Guide rod spacing | 40 mm | Approximate |
-| Requested axis stroke | 85 mm | Not validated usable travel |
+| Requested axis stroke | 75 mm | Not validated usable travel |
 | Moving carriage | 62 × 55 × 10 mm | Structural design absent |
 | Motor side mount | NEMA 17 envelope | Availability and bolt pattern unverified |
 
