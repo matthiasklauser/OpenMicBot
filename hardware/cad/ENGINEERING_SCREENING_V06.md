@@ -62,3 +62,19 @@ See `hardware/measurement_template_v04.csv` for the measurement worksheet. **No 
 ## Automation
 
 GitHub Actions runs the unit checks and exports `pivot-feasibility-matrix.json` as a short-lived review artifact alongside CAD inspection artifacts. A successful CI run proves only that the reference calculations and files execute consistently.
+
+## 3. Calibrated source data is still missing
+
+`config/calibration_template_v06.json` is an explicit **unmeasured** data
+ledger for SM57, the unconfirmed MD 421 generation, and e906. It includes
+original-clip datums, actual XLR connector and cable dimensions, and
+machine enclosure/shaft and safety infrastructure fields.
+
+```bash
+python3 scripts/calibration_validate.py
+```
+
+The validator lists unknown inputs. It deliberately **never** grants motion
+permission, even if a future operator populates every field. Measurements
+require real physical verification and engineering review; a JSON record is
+not evidence of safe robot construction.
