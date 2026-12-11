@@ -136,3 +136,9 @@ The [calibration template](config/calibration_template_v06.json) explicitly
 keeps the original holders, capsules, XLR and enclosure dimensions **unknown**.
 Run `python3 scripts/calibration_validate.py` to identify missing inputs;
 this never enables machine motion.
+
+You can also run the [feasibility matrix](scripts/feasibility_matrix.py)
+with `--preset horizontal_2x12` or `--input openmicbot-custom-rig.json`.
+It samples poses derived from the chosen enclosure, target-speaker centers
+and candidate axis travel, while retaining the previous uncalibrated
+microphone and pivot bounding boxes.
