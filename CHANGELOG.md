@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — v0.9.0-dev
+- Added deterministic offline XYZA controller state-machine emulator and branded test UI; covers virtual homing, limits, rate, heartbeat/watchdog, stop and fault recovery without any hardware interfaces (Issue #29).
+- Added emulator regression tests and offline Chrome page loading smoke.
+
+
 ## Unreleased — v0.8.0-dev · Brand and UX integration
 - Adopted complete editable OpenMicBot brand identity (dark and light wordmarks, symbol, monochrome mark, GitHub banner, SVG favicon, design tokens and brand guide).
 - Shared offline UI stylesheet, logo header and favicon adopted across every existing browser tool.

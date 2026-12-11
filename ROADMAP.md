@@ -85,3 +85,11 @@ Design sources are local, editable SVG plus JSON/CSS tokens and are used by
 all existing HTML studios. An offline landing page connects the tools.
 Automated asset and accessible-color checks run in CI. Browser-device and
 screen-reader usability QA requires an actual target test environment.
+
+## v0.9 offline motion state machine (#29)
+
+Implemented the pure software simulation interface for XYZA move/reject,
+virtual homing, watchdog, stop and fault injection. There is deliberately no
+serial port, real controller interface, motor activation or physical safety
+validation. Real CR-10 Mini firmware remains blocked by hardware inspection
+and the independent Y-axis anti-drop/E-stop requirements.
