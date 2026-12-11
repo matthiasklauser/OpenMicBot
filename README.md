@@ -13,6 +13,18 @@ Open-source four-axis microphone positioner for guitar speaker cabinets, designe
 
 The design will use original microphone holders, a manually adjustable capsule-centered pivot, a motorized rotation stage, and explicit XLR connector and cable-clearance allowances. Current capsule positions, holders and cable envelopes are **approximate proxies**, not verified CAD data.
 
+## Current development work: v0.2.5-dev (draft PR #2)
+
+This branch includes experimental **non-production** mechanical development:
+OpenSCAD pivot and distance-stage sources, a JSON-driven Fusion 360
+reference-assembly generator, internal collision checks (including an
+identified e906/rail interference), and an offline visual Pivot Lab.
+
+Open `software/pivot_lab.html` locally for a **review-only** illustrated
+pivot with microphone, angled/straight XLR and tentative e906 holder-height
+controls. It does not control hardware, import native CAD solids or certify
+clearance. See `hardware/fusion360/README.md` before using the Fusion script.
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
