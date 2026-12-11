@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMicBot · Offline Motion Emulator</title>
+<link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+<link rel="stylesheet" href="brand.css">
+<style>
+body{margin:0;padding:24px}main{max-width:980px;margin:auto}.omb-app-header img{width:320px}
+h1{font-size:clamp(23px,3vw,34px)}h2{font-size:18px}
+.panel{padding:18px;margin:14px 0;background:var(--omb-slate);border:1px solid var(--omb-outline);border-radius:12px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:6px;color:var(--omb-muted);font-size:13px;font-weight:650}
+input,select{width:100%;padding:10px;background:var(--omb-slate-raised);color:var(--omb-mist);border:1px solid #7998a8;border-radius:8px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}button{background:var(--omb-slate-raised);color:var(--omb-mist);border:1px solid var(--omb-outline);border-radius:8px;padding:9px 14px;min-height:44px}
+button:hover{border-color:var(--omb-mint)}button:disabled{opacity:.5}
+#state{font-size:19px;font-weight:800}#output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border-left:4px solid var(--omb-mint);padding:10px}
+.badge{color:var(--omb-copper);font-size:13px;font-weight:700}
+.warning{color:var(--omb-danger)}
+#history{max-height:210px;overflow:auto;white-space:pre-wrap;font:12px/1.5 var(--omb-mono)}
+@media(max-width:670px){body{padding:12px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<header class="omb-app-header">
+<img src="../assets/brand/logo-primary.svg" alt="OpenMicBot" width="320" height="75">
+<span class="omb-header-copy"><span class="omb-chip">Offline simulation only · No hardware</span></span>
+</header>
+<h1>Motion state-machine emulator</h1>
+<p>Explore a simulated four-axis controller with strict virtual homing, speed limits, manual clock, watchdog, stop and fault recovery. <strong>These controls never connect to any physical motors.</strong></p>
+<section class="panel"><h2>1. Choose virtual limits</h2>
+<label for="preset">Illustrative rig preset
+<select id="preset"></select></label>
+<p class="badge">VIRTUAL CALIBRATION ONLY · DEFAULT LIMITS ARE NOT MEASURED</p>
+</section>
+<section class="panel"><h2>2. State and manual clock</h2>
+<p id="state" role="status" aria-live="polite">Disconnected</p>
+<p id="clock">Clock: 0 ms</p>
+<div class="actions">
+<button type="button" id="connect">Connect virtual rig</button>
+<button type="button" id="home">Home virtual axes</button>
+<button type="button" id="stop">Stop simulated motion</button>
+<button type="button" id="disconnect">Disconnect</button>
+<button type="button" id="reset">Reset simulated fault</button>
+</div></section>
+<section class="panel"><h2>3. Request an offline pose</h2>
+<div class="fields">
+<label for="x">X (mm)<input type="number" step="1" id="x" value="0"></label>
+<label for="y">Y (mm)<input type="number" step="1" id="y" value="0"></label>
+<label for="z">Z (mm)<input type="number" step="1" id="z" value="50"></label>
+<label for="a">A (degrees)<input type="number" step="1" id="a" value="0"></label>
+</div><p><label for="duration">Simulated move duration (ms)<input id="duration" type="number" min="100" step="100" value="10000"></label></p>
+<div class="actions"><button type="button" id="move">Start virtual move</button><button type="button" id="advance">Advance virtual time by 250 ms</button><button type="button" id="heartbeat">Send virtual heartbeat</button><button type="button" id="fault">Inject virtual motor stall</button></div>
+<p id="output" role="status" aria-live="polite">No physical axis commands exist in this tool.</p></section>
+<section class="panel"><h2>4. Local event log</h2><pre id="history" aria-label="Recent simulated events"></pre></section>
+<p class="omb-muted">To command real hardware in the future requires a separately reviewed controller and verified endstops, Y anti-drop, emergency stop, cable loops and mechanical assembly. This emulator provides no safe-motion approval.</p>
+</main>
+<script src="rig_presets.js"></script>
+<script src="motion_emulator.js"></script>
+<script src="motion_emulator_ui.js"></script>
+</body></html>
