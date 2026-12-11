@@ -17,7 +17,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py
           python - <<'PY'
           import json, pathlib
           for p in pathlib.Path('config').rglob('*.json'):
