@@ -1,0 +1,70 @@
+# One-shot clean-up. Delete this workflow after a successful cleanup.
+# Only allow-listed, exact-head legacy branches are eligible.
+name: Remove verified merged legacy branches
+on:
+  push:
+    paths:
+      - .github/workflows/cleanup-merged-branches.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    if: github.repository == 'matthiasklauser/OpenMicBot' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm merged PRs and delete only unchanged legacy refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.parse, urllib.request, urllib.error
+          BASE="https://api.github.com/repos/matthiasklauser/OpenMicBot"
+          HEADS={
+    "feature/parametric-pivot-v0.2.1": ("557078bee7594f182c229842cb02292ff2100480", 2),
+    "feature/v0.3-xyza-integration": ("50389a443c8de3096aa395cc4a9273549df28ae6", 7),
+    "feature/v0.4-mechanical-interfaces": ("e62c13634e2587fce5b0eb05e74085c91ff69bbf", 8),
+    "feature/v0.5-pivot-feasibility": ("f1f554f76d679e564e09a52a40e1c8bc83183913", 10),
+    "feature/v0.6-feasibility-matrix": ("e1cfb5043cd6a53bdf76a0699e1069eb099c50c3", 11),
+    "feature/v0.7-configurable-rigs": ("1753f95edc017bdbaec77e9a6a60a3954d64a032", 15),
+    "feature/ux-parametric-studio": ("ba2043d61f6bf1fec1b0bf418b588d6934edca4d", 15),
+    "feature/v0.8-brand-system-and-ux": ("d331b310eeb6fe73b31c2ed55d3fb1a2dabcaf4a", 16),
+          }
+          def api(method, endpoint):
+              req=urllib.request.Request(
+                  BASE+endpoint, method=method, headers={
+                      "Authorization":"Bearer "+os.environ["GH_TOKEN"],
+                      "Accept":"application/vnd.github+json",
+                      "X-GitHub-Api-Version":"2022-11-28",
+                      "User-Agent":"OpenMicBot-one-shot-branch-cleanup"
+                  })
+              with urllib.request.urlopen(req,timeout=30) as resp:
+                  raw=resp.read()
+                  return json.loads(raw) if raw else None
+
+          # Preflight: every PR merged, ref unchanged, v0.7 ancestor of merged UX PR.
+          for branch,(sha,pr_num) in HEADS.items():
+              pull=api("GET","/pulls/"+str(pr_num))
+              if not pull["merged_at"]:
+                  sys.exit("REFUSE: pull request #"+str(pr_num)+" not merged")
+              ref=api("GET","/git/ref/heads/"+urllib.parse.quote(branch,safe="/"))
+              if ref["object"]["sha"]!=sha:
+                  sys.exit("REFUSE: branch head changed since manual review: "+branch)
+              print("Preflight passed:",branch,sha[:8],"via PR #"+str(pr_num))
+          comp=api("GET","/compare/"+urllib.parse.quote("feature/v0.7-configurable-rigs",safe="")+
+                   "..."+urllib.parse.quote("feature/ux-parametric-studio",safe=""))
+          if comp["behind_by"]!=0 or comp["status"] not in ("ahead","identical"):
+              sys.exit("REFUSE: v0.7 branch not ancestor of merged UX branch")
+          if api("GET","/branches/main")["name"]!="main":
+              sys.exit("REFUSE: main branch unexpectedly absent")
+          print("Preflight complete; removing only verified legacy refs.")
+          for branch in HEADS:
+              endpoint="/git/refs/heads/"+urllib.parse.quote(branch,safe="/")
+              api("DELETE",endpoint)
+              print("DELETED",branch)
+          remaining=api("GET","/branches?per_page=100")
+          leftover=[x["name"] for x in remaining if x["name"] in HEADS]
+          if leftover:
+              sys.exit("Cleanup incomplete, still present: "+", ".join(leftover))
+          print("DONE: all 8 historical feature branches removed; main intact.")
+          PY
