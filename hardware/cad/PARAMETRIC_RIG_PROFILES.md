@@ -110,3 +110,25 @@ were already profile-dependent.
 
 For v0.7, this configuration layer is intentionally independent of
 motor firmware, and every exported file remains marked unverified.
+
+## Use custom profiles in the Python geometry matrix
+
+The existing Python feasibility matrix can now read the same editable rig
+profiles. Built-in examples:
+
+```bash
+python3 scripts/feasibility_matrix.py --preset compact_1x12 --out /tmp/compact-matrix.json
+python3 scripts/feasibility_matrix.py --preset horizontal_2x12 --out /tmp/horizontal-matrix.json
+```
+
+Or an exported profile:
+
+```bash
+python3 scripts/feasibility_matrix.py --input openmicbot-custom-rig.json --out /tmp/custom-matrix.json
+```
+
+Its sample positions are derived from the chosen travel bounds plus every
+individual speaker X/Y center, so scenario count varies with speaker layout.
+The matrix still uses **historic, uncalibrated microphone/XLR dimensions** and
+hypothetical pivot parts. It is not a continuous collision check or safe
+movement permission.
