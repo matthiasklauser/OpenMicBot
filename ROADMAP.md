@@ -38,3 +38,15 @@ offset-support design, original clip interfaces, fastener loads, actual
 measurements and Y anti-drop have NOT been resolved.
 
 This is not a mechanical production release or permission for physical motion.
+
+## v0.5 coaxial pivot feasibility (in progress)
+
+Compared the old cassette with a narrower Y-axis bearing support and
+alternative 20T-to-40T or 20T-to-60T pulley envelopes. This study clarifies
+that simply moving the bearing **shaft axis** rearward would invalidate
+capsule-centered yaw. The shaft remains coaxial; possible motor and bearing
+body displacement does not establish a safe shaft load path.
+
+The e906's downward connector still intersects the proposed lower support
+in one or more proxy arrangements. Actual clip dimensions, real bearing and
+pulley sizes, shafts, thrust support and belt guarding remain needed.
