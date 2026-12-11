@@ -57,3 +57,10 @@ for comparison. The script contains no kinematic or safety verification.
 
 Manufacturer and connector references: see
 `../cad/MICROPHONE_REFERENCES.md`. Full requirements: see issue #4.
+
+## e906 reference lift
+
+The e906 box is positioned at an illustrative 70 mm higher clip offset than
+the earlier uncorrected 3D preview, to explore room for a right-angle XLR.
+This is a clearance hypothesis, not a measured Sennheiser original-holder
+geometry. Its supporting clip bracket is not modeled or load-verified.
