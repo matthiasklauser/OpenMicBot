@@ -82,7 +82,7 @@ function draw(){
    const face=[vertices[0],vertices[1],vertices[3],vertices[2]];
    polygon(face,rgba,name==="microphone"?"#7c9fa831":"#cd985b30");
  }
- const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
+ const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
  ctx.fillStyle="#dce8ee";ctx.font="12px system-ui";ctx.fillText("Nominal yaw datum",px+9,py-6);
  const warnings=[...new Set([...report.warnings,...micReport.warnings.map(x=>"mic_xlr:"+x)])].sort();
  status.className=warnings.length?"error":"";
