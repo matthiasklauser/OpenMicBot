@@ -132,3 +132,12 @@ individual speaker X/Y center, so scenario count varies with speaker layout.
 The matrix still uses **historic, uncalibrated microphone/XLR dimensions** and
 hypothetical pivot parts. It is not a continuous collision check or safe
 movement permission.
+
+## Generate a v0.9 report-driven OpenSCAD proxy
+
+The original profile-driven `parametric_rig.scad` is an older illustrative
+layout. For a scene-derived reference that matches the canonical v0.9 AABB
+warning engine, use `scripts/export_scene_scad_v09.py` instead. See
+[`CANONICAL_SCENE_EXPORT_V09.md`](CANONICAL_SCENE_EXPORT_V09.md).
+The v0.9 exporter checks a complete unverified scene, including mic, XLR,
+yaw datum and manual capsule offset. It still cannot certify actual part fit.

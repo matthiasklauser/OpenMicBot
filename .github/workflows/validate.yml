@@ -75,7 +75,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py scripts/geometry_v09.py scripts/release_gate.py scripts/ux_browser_smoke.py scripts/sync_github_project.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py scripts/geometry_v09.py scripts/export_scene_scad_v09.py scripts/release_gate.py scripts/ux_browser_smoke.py scripts/sync_github_project.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
@@ -201,6 +201,13 @@ jobs:
           assert not r['powered_motion_authorized']
           assert not r['manufacturing_approved']
           PY
+      - name: Generate v0.9 CAD volumes from canonical geometry report
+        run: |
+          for rig in compact_1x12 vertical_2x12 horizontal_2x12 quad_4x12; do
+            python3 scripts/export_scene_scad_v09.py --preset "$rig"               --pose 0 0 50 30 --out "/tmp/omb-cad/canonical-$rig.scad"               --report "/tmp/omb-cad/canonical-$rig.json"
+            openscad -o "/tmp/omb-cad/canonical-$rig.csg"               "/tmp/omb-cad/canonical-$rig.scad"
+            test -s "/tmp/omb-cad/canonical-$rig.csg"
+          done
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
       - name: Upload conceptual CAD STLs for inspection
@@ -212,4 +219,5 @@ jobs:
             /tmp/omb-cad/*.csg
             /tmp/omb-cad/*.json
             /tmp/omb-cad/profile-*.scad
+            /tmp/omb-cad/canonical-*.scad
           retention-days: 7
