@@ -4,6 +4,8 @@
 
 **Open-source robotic microphone positioning** · Reuse-first, four-axis experimental design · Offline studio tools
 
+[Development board and task workflow](PROJECT_WORKFLOW.md) · [Current 33-item migration inventory](planning/PROJECT_BOARD.md) · [GitHub Issues](https://github.com/matthiasklauser/OpenMicBot/issues)
+
 [Start here: all offline design tools](software/index.html) · [Parametric Rig Studio](software/parametric_studio.html) · [Brand guidelines](assets/brand/BRAND_GUIDELINES.md) · [Design assets](assets/brand) · [UX review](software/UX_REVIEW.md)
 
 
@@ -18,6 +20,19 @@ as editable SVG files: [horizontal logo](assets/brand/logo-primary.svg),
 plus [colors and type tokens](assets/brand/tokens.json).
 All offline UI pages load [shared brand CSS](software/brand.css), without
 remote font or image dependencies.
+
+## Work planning and progress
+
+The **GitHub Project created by the owner is the intended single task board**.
+Before implementing new work, create or reference a repository Issue and
+include its acceptance criteria, risk and priority. The board URL and
+Projects-scoped access are still pending; see [PROJECT_WORKFLOW.md](PROJECT_WORKFLOW.md).
+The [seeded development inventory](planning/PROJECT_BOARD.md) contains
+26 open Issues and 7 merged PRs; its proposed fields are an import snapshot
+and **are not yet confirmed live in the user's GitHub Project**.
+
+For coding agents, [AGENTS.md](AGENTS.md) defines the GitHub Project-first
+workflow and fallback to GitHub Issues when board access is unavailable.
 
 ## Project status
 
