@@ -25,7 +25,7 @@
 <h2 id="preview-title">Live mechanical preview</h2>
 <div class="preview-toolbar">
 <label for="view">Camera view
-<select id="view"><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option></select>
+<select id="view"><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option><option value="orbit">Adjustable 3D orbit</option></select>
 </label>
 <label for="target">Speaker target<select id="target"></select></label>
 <label for="mic">Microphone
@@ -35,6 +35,14 @@
 <select id="connector"><option value="right-angle">Right-angle</option><option value="straight">Straight</option></select>
 </label>
 </div>
+<details><summary>3D camera controls</summary><div class="field-grid">
+<label>Yaw (degrees)<input id="camera-yaw" type="range" min="-180" max="180" value="35"></label>
+<label>Pitch (degrees)<input id="camera-pitch" type="range" min="-89" max="89" value="20"></label>
+<label>Zoom<input id="camera-zoom" type="range" min="0.25" max="3" step="0.05" value="1"></label>
+<label>Horizontal pan<input id="camera-panX" type="range" min="-450" max="450" value="0"></label>
+<label>Vertical pan<input id="camera-panY" type="range" min="-330" max="330" value="0"></label>
+<button id="camera-reset" type="button">Reset camera</button></div>
+<p class="helper">Keyboard-adjustable orthographic wireframe camera. Reference geometry only.</p></details>
 <canvas id="canvas" width="900" height="660" role="img" aria-label="Scale-aware illustrative cabinet, speakers, gantry, microphone and XLR. The status panel below contains text-based clearance warnings."></canvas>
 <p class="helper">Reference only. The green dot marks the nominal yaw datum; microphone/XLR bodies and structural volumes share one parameter source, but internal collisions and cable dynamics are not verified.</p>
 </div>
@@ -120,6 +128,15 @@ window.addEventListener("error", function(event) {
    node.textContent = "Offline Studio failed to initialize: " + (event.message || "unknown script error") + ". Check local files and refresh.";
  }
 });
+</script>
+<script>
+/* Compatibility for older Safari: this studio passes nodes to replaceChildren. */
+if (!Element.prototype.replaceChildren) {
+ Element.prototype.replaceChildren = function () {
+  while (this.firstChild) this.removeChild(this.firstChild);
+  for (var i=0;i<arguments.length;i++) this.appendChild(arguments[i] instanceof Node ? arguments[i] : document.createTextNode(String(arguments[i])));
+ };
+}
 </script>
 <script src="geometry_contract_v09.js"></script>
 <script src="geometry_v09.js"></script>

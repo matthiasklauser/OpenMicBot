@@ -67,10 +67,12 @@ function renderControls(){
  renderSpeakers();renderTravel();renderPose();renderTargets();renderCapsuleOffset();$("add").disabled=config.speakers.length>=16;
 }
 function resetProfile(key,record=true){if(record)checkpoint();config=clone(OMBPresetProfiles[key]);capsuleOffset=[0,0,0];pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw()}
+const camera={yaw:35,pitch:20,zoom:1,panX:0,panY:0};
 function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
  if(mode==="front"){u=x;w=-y}
  else if(mode==="top"){u=x;w=z}
  else if(mode==="side"){u=z;w=-y}
+ else if(mode==="orbit"){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;u=x*Math.cos(a)+z*Math.sin(a);w=-y*Math.cos(b)+(-x*Math.sin(a)+z*Math.cos(a))*Math.sin(b);scale*=camera.zoom;origin=[origin[0]+camera.panX,origin[1]+camera.panY]}
  else{u=x+z*.55;w=-y+z*.20}
  return [origin[0]+u*scale,origin[1]+w*scale];
 }
@@ -84,6 +86,7 @@ function draw(){
  const maxH=(mode==="top"?D:mode==="front"?e.height:mode==="side"?e.height:e.height+.2*D);
  const scale=Math.min(810/Math.max(1,maxW),550/Math.max(1,maxH));
  const origin=[450,mode==="top"?75:330];
+ if(mode==="orbit"){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;origin[0]-=D/2*Math.sin(a)*scale*camera.zoom;origin[1]-=D/2*Math.cos(a)*Math.sin(b)*scale*camera.zoom;}
  const p=pt=>project(pt,mode,scale,origin);
  function line(a,b,color="#94a9b5",width=1){ctx.beginPath();ctx.moveTo(...p(a));ctx.lineTo(...p(b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
  function polygon(points,color="#94a9b5",fill){ctx.beginPath();points.forEach((v,i)=>{const [x,y]=p(v);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()}
@@ -101,6 +104,7 @@ function draw(){
  for(const [name,b] of Object.entries(boxes)){
   if(!["depth_stage","pivot_cassette"].includes(name))continue;
   const min=b.min,max=b.max;const face=[[min[0],min[1],min[2]],[max[0],min[1],min[2]],[max[0],max[1],min[2]],[min[0],max[1],min[2]]];
+  if(mode==="orbit"){for(const x of [min[0],max[0]])for(const y of [min[1],max[1]])line([x,y,min[2]],[x,y,max[2]]);polygon(face.map(v=>[v[0],v[1],max[2]]));}
   polygon(face,name==="pivot_cassette"?"#e1b06b":"#7bb4ab",name==="pivot_cassette"?"#e1b06b35":"#7bb4ab25");
  }
  for(const name of ["microphone","xlr","xlr_elbow"]){
@@ -109,6 +113,7 @@ function draw(){
    const face=[[min[0],min[1],min[2]],[max[0],min[1],min[2]],
     [max[0],max[1],min[2]],[min[0],max[1],min[2]]];
    const rgba=name==="microphone"?"#bdd3df":"#d6a16c";
+   if(mode==="orbit"){for(const x of [min[0],max[0]])for(const y of [min[1],max[1]])line([x,y,min[2]],[x,y,max[2]],rgba);polygon(face.map(v=>[v[0],v[1],max[2]]),rgba);}
    polygon(face,rgba,name==="microphone"?"#7c9fa831":"#cd985b30");
  }
  const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
@@ -130,7 +135,10 @@ function draw(){
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
 }
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
-$("view").onchange=draw;$("mic").onchange=()=>{const before=snapshot();before.mic=lastMic;checkpoint(before);
+$("view").onchange=draw;
+for(const key of ["yaw","pitch","zoom","panX","panY"]){$("camera-"+key).oninput=function(){camera[key]=Number(this.value);$("view").value="orbit";draw();};}
+$("camera-reset").onclick=()=>{Object.assign(camera,{yaw:35,pitch:20,zoom:1,panX:0,panY:0});for(const key of Object.keys(camera))$("camera-"+key).value=camera[key];$("view").value="orbit";draw();};
+$("mic").onchange=()=>{const before=snapshot();before.mic=lastMic;checkpoint(before);
  lastMic=$("mic").value;start=null;$("sweep").disabled=true;draw()};$("connector").onchange=()=>{const before=snapshot();before.connector=lastConnector;checkpoint(before);
  lastConnector=$("connector").value;start=null;$("sweep").disabled=true;draw()};$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){checkpoint();pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
 $("add").onclick=()=>{if(config.speakers.length>=16)return;checkpoint();config.speakers.push({x:0,y:0,diameter:305});start=null;$("sweep").disabled=true;renderControls();draw()};
