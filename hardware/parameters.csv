@@ -1,0 +1,6 @@
+name,value,unit,status
+pivot_plate_length,180,mm,illustrative
+pivot_plate_width,40,mm,illustrative
+pivot_gear_reduction,3,ratio,target
+pivot_angle_limit,60,deg,target
+payload,1,kg,unverified
