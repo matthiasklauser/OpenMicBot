@@ -19,7 +19,9 @@ SOURCE = ROOT / "hardware" / "cad" / "parametric_rig.scad"
 def finite(v, name, strictly_positive=True, allow_negative=False):
     if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
         raise ValueError(name + " must be a finite number")
-    if allow_negative:\n        return v\n    if strictly_positive and v <= 0:
+    if allow_negative:
+        return v
+    if strictly_positive and v <= 0:
         raise ValueError(name + " must be > 0")
     if not strictly_positive and v < 0:
         raise ValueError(name + " must be >= 0")
