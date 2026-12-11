@@ -41,6 +41,9 @@
 <div class="status-section">
 <h2 id="review-title">Unified proxy envelope review</h2>
 <div id="status" role="status" aria-live="polite" aria-atomic="true">Checking reference envelopes…</div>
+<details id="warningPanel" open><summary>What the warnings mean</summary>
+<p class="helper">Distances describe unmeasured reference boxes, not real parts. A missing warning is not safety approval.</p>
+<ul id="warningDetails" aria-label="Explained reference warnings"></ul></details>
 <div class="row actions">
 <button id="mark" type="button">Mark start pose</button>
 <button id="sweep" type="button" class="primary" disabled>Review 121 poses</button>
@@ -86,6 +89,8 @@
 </section>
 <section class="panel" aria-labelledby="position-title">
 <h2 id="position-title">3. Explore a position</h2>
+<div class="row actions"><button id="undo" type="button" disabled title="Undo an offline design edit">Undo edit</button>
+<button id="redo" type="button" disabled title="Redo an offline design edit">Redo edit</button></div>
 <div id="pose" class="field-grid"></div>
 <details>
 <summary>Suggested axis range</summary>
@@ -122,5 +127,7 @@ window.addEventListener("error", function(event) {
 <script src="scene_manager_v09.js"></script>
 <script src="rig_profiles.js"></script>
 <script src="rig_presets.js"></script>
+<script src="warning_details_v09.js"></script>
+<script src="edit_history_v09.js"></script>
 <script src="parametric_studio.js"></script>
 </body></html>
