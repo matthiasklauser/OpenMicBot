@@ -13,13 +13,13 @@ show_hardware=true;
 bearing_od=22;
 bearing_id=8;
 bearing_width=7;
-bearing_separation=26; // distance between nominal bearing center planes
+bearing_separation=28; // distance between nominal bearing center planes
 shaft_d=8; // example precision-ground steel shaft; NOT printed
-shaft_length=84;
+shaft_length=100;
 seat_diametral_clearance=0.20; // trial value, print/fit test mandatory
 shaft_diametral_clearance=0.25;
 housing_width=75;
-housing_height=52;
+housing_height=60;
 housing_wall=7;
 mount_pitch=56;
 mount_d=5.5;
@@ -45,6 +45,10 @@ assert(lower_seat_z>cover_thickness && upper_seat_z+bearing_width<housing_height
 assert(bearing_od/2+housing_wall<housing_width/2,"Not enough bearing wall");
 assert(mount_pitch<housing_width,"Mount pitch exceeds housing");
 assert(shaft_d<=bearing_id,"Shaft larger than bearing bore");
+assert(lower_seat_z-collar_thickness-axial_stack_gap>=cover_thickness,
+  "Insufficient clearance between lower shaft collar and bottom retainer");
+assert(upper_seat_z+bearing_width+collar_thickness+axial_stack_gap<=housing_height-cover_thickness,
+  "Insufficient clearance between upper shaft collar and top retainer");
 assert(cover_fastener_pitch-cover_fastener_d/2>bearing_od/2+1,
   "Cover fastener holes overlap the bearing aperture");
 assert(cover_fastener_pitch+cover_fastener_d/2<(bearing_od+22)/2-1,
