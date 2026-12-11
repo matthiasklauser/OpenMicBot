@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — v0.8.0-dev · Brand and UX integration
+- Adopted complete editable OpenMicBot brand identity (dark and light wordmarks, symbol, monochrome mark, GitHub banner, SVG favicon, design tokens and brand guide).
+- Shared offline UI stylesheet, logo header and favicon adopted across every existing browser tool.
+- Added a branded offline landing page linking all design studios, updated README hero and linked design assets.
+- Added automated SVG/XML/contrast and cross-page asset-link tests; no new motor features.
+- Browser, screen-reader and macOS Catalina manual testing still require device verification.
+
+
 ## Unreleased — v0.7.0-dev
 - Added independent cabinet/portal parameters and 1–16 arbitrary speaker centers, plus 1×12/vertical-2×12/horizontal-2×12/4×12 example profiles.
 - Added fully offline editable Parametric Rig Studio with configurable structure/travel, size-adapted mic/XLR exterior warnings, profile import/export and optional suggested ranges.
