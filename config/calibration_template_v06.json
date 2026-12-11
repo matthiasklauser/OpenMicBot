@@ -1,0 +1,104 @@
+{
+  "schema": "openmicbot.microphone_calibration.v0.6",
+  "units": "mm",
+  "status": "NOT_MEASURED",
+  "robot_motion_authorized": false,
+  "instructions": "Enter measurements in millimeters only after verifying microphone generation, original clip, actual connectors and rig; null means unknown.",
+  "reference_frame": {
+    "origin": "Yaw spindle axis at calibrated acoustic capsule center",
+    "x": "horizontal right",
+    "y": "up",
+    "z": "away from grille",
+    "holder_translation_note": "Holder adjustment is manual; record offsets separately for each microphone"
+  },
+  "microphones": {
+    "SM57": {
+      "variant": "Shure SM57",
+      "original_clip_model": null,
+      "original_clip_thread": null,
+      "capsule_center_relative_to_clip_mm": {
+        "x": null,
+        "y": null,
+        "z": null
+      },
+      "clip_attachment_reference_mm": {
+        "x": null,
+        "y": null,
+        "z": null
+      },
+      "installed_xlr": {
+        "connector_model": null,
+        "orientation": null,
+        "boot_diameter_mm": null,
+        "connected_rear_extent_mm": null
+      },
+      "actual_cable_min_bend_radius_mm": null,
+      "measured": false,
+      "evidence": "unmeasured"
+    },
+    "MD421": {
+      "variant": "Sennheiser MD 421 (actual generation unconfirmed)",
+      "original_clip_model": null,
+      "original_clip_thread": null,
+      "capsule_center_relative_to_clip_mm": {
+        "x": null,
+        "y": null,
+        "z": null
+      },
+      "clip_attachment_reference_mm": {
+        "x": null,
+        "y": null,
+        "z": null
+      },
+      "installed_xlr": {
+        "connector_model": null,
+        "orientation": null,
+        "boot_diameter_mm": null,
+        "connected_rear_extent_mm": null
+      },
+      "actual_cable_min_bend_radius_mm": null,
+      "measured": false,
+      "evidence": "unmeasured"
+    },
+    "e906": {
+      "variant": "Sennheiser e906",
+      "original_clip_model": null,
+      "original_clip_thread": null,
+      "capsule_center_relative_to_clip_mm": {
+        "x": null,
+        "y": null,
+        "z": null
+      },
+      "clip_attachment_reference_mm": {
+        "x": null,
+        "y": null,
+        "z": null
+      },
+      "installed_xlr": {
+        "connector_model": null,
+        "orientation": null,
+        "boot_diameter_mm": null,
+        "connected_rear_extent_mm": null
+      },
+      "actual_cable_min_bend_radius_mm": null,
+      "measured": false,
+      "evidence": "unmeasured"
+    }
+  },
+  "hardware": {
+    "enclosure_inner_width_mm": null,
+    "enclosure_inner_height_mm": null,
+    "grille_to_rear_wall_mm": null,
+    "front_grille_reference_mm": null,
+    "bearing_selected_model": null,
+    "shaft_verified_diameter_mm": null,
+    "actual_cable_model": null,
+    "vertical_anti_drop_verified": false,
+    "physical_emergency_stop_verified": false
+  },
+  "caveats": [
+    "No entries in this template authorize physical movement",
+    "Acoustic capsule center is not necessarily a visible grille feature",
+    "MD 421 generation and clip must be identified, never assumed identical"
+  ]
+}

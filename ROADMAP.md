@@ -50,3 +50,12 @@ body displacement does not establish a safe shaft load path.
 The e906's downward connector still intersects the proposed lower support
 in one or more proxy arrangements. Actual clip dimensions, real bearing and
 pulley sizes, shafts, thrust support and belt guarding remain needed.
+
+## v0.6 pre-measurement engineering screening
+
+Created reproducible multi-scenario screening for SM57, MD 421 II and e906
+with both connector proxy variants and three coaxial yaw concepts. Created a
+simple steel shaft bending sensitivity model to identify whether unsupported
+shaft length could become a major risk. Both operate offline and produce
+unambiguous non-certification flags. They are **not** dimensionally
+validated designs; manufacturing/physical testing remains blocked.
