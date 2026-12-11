@@ -38,3 +38,13 @@ node tests/parametric_ux.test.js
 This feature fulfills the *offline profile management* acceptance criteria
 of Issue #25. Real machine configuration and calibration are separate and
 cannot be changed using these saved scenes.
+
+## XYZA Scene Viewer migration (v0.9)
+
+The historic `software/xyza_studio.html` now reads the **same v0.9
+scene/geometry contract** as Parametric Rig Studio. It supports the four
+illustrative rig presets, individual speaker X/Y selection, unverified manual
+capsule X/Y/Z offsets, saved v0.9 JSON scenes and sampling reports with the
+canonical warning taxonomy. It no longer calls the old v0.3/v0.4 mic and
+rig envelope checkers. Geometry remains an approximate proxy and must not
+be used for motor control or physical calibration.

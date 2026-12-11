@@ -18,7 +18,7 @@ PAGES={
     "index.html":("OpenMicBot","Parametric Rig Studio"),
     "motion_emulator.html":("OpenMicBot","Select a virtual rig, then connect"),
     "parametric_studio.html":("OpenMicBot","Reference warnings ("),
-    "xyza_studio.html":("OpenMicBot","No exterior enclosure-boundary warnings"),
+    "xyza_studio.html":("OpenMicBot","Reference warnings ("),
     "pivot_lab.html":("OpenMicBot","No threshold warning"),
     "pivot_feasibility.html":("OpenMicBot","Envelope-only minimum capsule depth"),
     "studio.html":("OpenMicBot","role=\"status\""),
