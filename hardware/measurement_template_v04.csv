@@ -1,0 +1,23 @@
+area,item,value_mm,measurement_status,notes
+enclosure,inner_width,,unmeasured,actual clear width at front grille
+enclosure,inner_height,,unmeasured,actual clear height inside isolation box
+enclosure,grille_to_rear_wall,,unmeasured,measure with doors closed and padding considered
+enclosure,grille_surface_z_offset,,unmeasured,reference Z zero offset
+cabinet,upper_speaker_center_y,,unmeasured,relative to grille reference center
+cabinet,lower_speaker_center_y,,unmeasured,relative to grille reference center
+hardware,mgn_rail_actual_length,,unmeasured,two nominal 400mm rails mentioned; measure model/block length
+hardware,2020_extrusion_length,,unmeasured,record each actual profile and count
+hardware,2040_extrusion_length,,unmeasured,record each actual profile and count
+hardware,round_rod_length,,unmeasured,available reused Prusa rods
+hardware,lead_screw_length,,unmeasured,including usable threaded stroke
+hardware,lead_screw_pitch,,unmeasured,pitch required to design drive
+hardware,shaft_actual_diameter,,unmeasured,no 8mm shaft selection yet
+hardware,bearing_actual_od,,unmeasured,candidate 608 only illustrative
+hardware,bearing_actual_id,,unmeasured,candidate 608 only illustrative
+microphone,sm57_capsule_to_original_clip_mm,,unmeasured,acoustic center may need calibration
+microphone,md421_capsule_to_original_clip_mm,,unmeasured,identify original versus II generation
+microphone,e906_capsule_to_original_clip_mm,,unmeasured,measure original holder installed vertically
+connector,straight_xlr_connected_envelope,,unmeasured,include boot and insertion clearance
+connector,right_angle_xlr_connected_envelope,,unmeasured,include rotational orientation
+connector,cable_outer_diameter,,unmeasured,real audio cable
+connector,cable_minimum_bend_radius,,unmeasured,manufacturer cable guidance or physical verification

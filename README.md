@@ -45,6 +45,14 @@ All enclosure, microphone and clip geometry is provisional. The full
 engineering gates are in [XYZA integration notes](hardware/cad/XYZA_INTEGRATION.md).
 **No claim of validated travel limits or collision-free physical movement.**
 
+## v0.4 mechanical interfaces — concept review
+
+The four-axis mechanical geometry audit now checks **portal, Z-stage and yaw-cassette reference envelopes**, in addition to microphone and XLR exterior bounds. The latest offline XYZA view uses `software/interface_audit.js` alongside `software/mechanical_layout.js`, and the matching Python tool is `scripts/interface_audit.py`.
+
+One concrete conflict is known: the 75 mm-deep yaw cassette, when centered on the uncalibrated capsule pivot at Z=30 mm, would extend *through the speaker grille plane*. The reference geometry is intentionally flagged rather than silently altered. The mount requires redesign or measured offsets.
+
+See [v0.4 interface and clearance notes](hardware/cad/INTERFACE_AUDIT_V04.md) and [measurement worksheet](hardware/measurement_template_v04.csv). The new [global-axis bracket preview](hardware/cad/world_interface_preview.scad) is not structurally engineered.
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.

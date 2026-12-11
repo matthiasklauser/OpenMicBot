@@ -1,0 +1,147 @@
+{
+  "schema": "openmicbot.mechanical_interfaces.v0.4",
+  "units": "mm",
+  "validated": false,
+  "world_frame": {
+    "origin": "grille center",
+    "x": "right",
+    "y": "up",
+    "z": "away from grille",
+    "a_axis": "world +Y"
+  },
+  "axes": {
+    "X": {
+      "parent": "Y_bridge",
+      "motion": "linear",
+      "world_direction": [
+        1,
+        0,
+        0
+      ],
+      "target_min": -120,
+      "target_max": 120
+    },
+    "Y": {
+      "parent": "frame",
+      "motion": "linear",
+      "world_direction": [
+        0,
+        1,
+        0
+      ],
+      "target_min": -240,
+      "target_max": 240
+    },
+    "Z": {
+      "parent": "X_carriage",
+      "motion": "linear",
+      "world_direction": [
+        0,
+        0,
+        1
+      ],
+      "target_min": 30,
+      "target_max": 96
+    },
+    "A": {
+      "parent": "Z_carriage",
+      "motion": "angular",
+      "world_axis": [
+        0,
+        1,
+        0
+      ],
+      "target_min": -60,
+      "target_max": 60
+    }
+  },
+  "datum_chain": [
+    "frame",
+    "Y_bridge",
+    "X_carriage",
+    "Z_carriage",
+    "yaw_pivot",
+    "mic_clip"
+  ],
+  "transform_contract": {
+    "pivot_only_scad_local_axis": [
+      0,
+      0,
+      1
+    ],
+    "local_to_world_rotation_x_deg": -90,
+    "transformed_axis": [
+      0,
+      1,
+      0
+    ],
+    "required_reference": "world pivot is nominal microphone capsule center, not calibrated acoustic center"
+  },
+  "mating_planes": {
+    "z_carriage": {
+      "world_normal": [
+        0,
+        0,
+        1
+      ],
+      "nominal_mount_width": 62,
+      "nominal_mount_height": 55,
+      "stage_mount_pattern": "unknown until salvaged stage is inspected"
+    },
+    "yaw_cassette": {
+      "world_normal": [
+        0,
+        1,
+        0
+      ],
+      "housing_reference_width": 75,
+      "nominal_four_bolt_pattern_mm": [
+        56,
+        56
+      ],
+      "fastener_clearance_diameter": 5.5,
+      "note": "cassette imported via -90 degree rotation around world X"
+    }
+  },
+  "candidate_interface": {
+    "name": "right_angle_z_to_yaw_support",
+    "sheet_thickness": 8,
+    "base_width": 96,
+    "base_depth": 60,
+    "vertical_height": 100,
+    "wall_thickness": 8,
+    "fillet_radius": 0,
+    "purpose": "spatial envelope only; not structurally engineered",
+    "gusset_required": true,
+    "z_carriage_mount": "unselected",
+    "yaw_bolt_pitch": 56
+  },
+  "collision_policy": {
+    "tested": [
+      "axis ranges",
+      "mic and connector box vs enclosure",
+      "simple stage envelopes",
+      "static portal against enclosure"
+    ],
+    "excluded": [
+      "real microphone original clips",
+      "bearing races and fastening heads",
+      "cable elasticity",
+      "stage-to-cassette contact solver",
+      "internal moving guide collisions",
+      "speaker dust cap / grille offset",
+      "power-off fall protection"
+    ],
+    "motion_approval": false
+  },
+  "hard_blocks": [
+    "Y anti-drop mechanism",
+    "real original-holder geometry",
+    "positive yaw limit stops",
+    "Z screw thrust support",
+    "physical enclosure measurements",
+    "measured cable service loops",
+    "metal shaft and hub joining"
+  ],
+  "notes": "These are reference contracts only. Actual carriage mounting patterns are not measured; never fabricate the bracket from these values."
+}
