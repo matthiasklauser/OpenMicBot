@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Idempotently seed the EXISTING OpenMicBot GitHub Project from repository Issues.
+"""ARCHIVED: old GitHub Projects import prototype, retained for provenance only.
 
 Designed for a user's authenticated GitHub CLI with the "project" OAuth scope.
-No GitHub token is stored in this repository. By default this is a DRY RUN.
+The owner chose GitHub Issues as the single task list. Imports are disabled.\nNo GitHub token is stored in this repository. By default this is a DRY RUN.
 
 Workflow:
   gh auth status
@@ -140,6 +140,8 @@ def set_field(number, owner, url, field, value, available):
 
 
 def sync(portfolio, owner, number, apply=False, create_fields=False):
+    if apply:
+        raise RuntimeError("GitHub Projects synchronization has been retired: use GitHub Issues only")
     items = portfolio["items"]
     print(f"Project owner={owner}, number={number}; total={len(items)}")
     if not apply:
@@ -184,7 +186,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-url", required=True,
                         help="URL of an already-created GitHub Projects v2 board")
-    parser.add_argument("--apply", action="store_true", help="Write cards to the project")
+    parser.add_argument("--apply", action="store_true", help="RETIRED: deliberately refuses Project writes")
     parser.add_argument("--create-fields", action="store_true",
                         help="Create missing Workflow/Priority/Area/Target version fields")
     args = parser.parse_args()
