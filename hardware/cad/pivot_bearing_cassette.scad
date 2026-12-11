@@ -1,0 +1,139 @@
+// OpenMicBot — dual-bearing yaw cassette concept v0.2.2
+// All dimensions mm. Provisional geometry, NOT a proven load-bearing assembly.
+// Z is the vertical pivot shaft axis. Upper end supports the microphone plate.
+// Show metal shaft, 2x illustrative 608 bearings, two shaft collar PROXIES,
+// two retaining rings, and a pulley ENVELOPE without GT2 teeth.
+// part = "assembly" | "body" | "lid" | "bottom_retainer" |
+//        "shaft_proxy" | "collar_proxy" | "pulley_proxy";
+$fn=96;
+part="assembly";
+exploded=true;
+show_bearings=true;
+show_hardware=true;
+bearing_od=22;
+bearing_id=8;
+bearing_width=7;
+bearing_separation=26; // distance between nominal bearing center planes
+shaft_d=8; // example precision-ground steel shaft; NOT printed
+shaft_length=84;
+seat_diametral_clearance=0.20; // trial value, print/fit test mandatory
+shaft_diametral_clearance=0.25;
+housing_width=75;
+housing_height=52;
+housing_wall=7;
+mount_pitch=56;
+mount_d=5.5;
+cover_thickness=4;
+cover_fastener_pitch=30;
+cover_fastener_d=3.4;
+cover_recess_d=7.0;
+collar_od=18;
+collar_thickness=6;
+pulley_tooth_count=60;
+belt_pitch=2;
+pulley_pitch_d=pulley_tooth_count*belt_pitch/PI; // GT2 pitch diameter ONLY
+pulley_od_proxy=pulley_pitch_d+2;
+pulley_thickness=9;
+axial_stack_gap=0.4; // illustration, not a validated preload
+lower_center=(housing_height-bearing_separation)/2;
+upper_center=(housing_height+bearing_separation)/2;
+lower_seat_z=lower_center-bearing_width/2;
+upper_seat_z=upper_center-bearing_width/2;
+assert(housing_height>2*bearing_width+bearing_separation-2,"Bearing stack does not fit");
+assert(lower_seat_z>cover_thickness && upper_seat_z+bearing_width<housing_height-cover_thickness,
+  "Bearing recess interferes with cover/recess");
+assert(bearing_od/2+housing_wall<housing_width/2,"Not enough bearing wall");
+assert(mount_pitch<housing_width,"Mount pitch exceeds housing");
+assert(shaft_d<=bearing_id,"Shaft larger than bearing bore");
+module bearing_envelope(){
+ color([.69,.75,.80,.75]) difference(){
+    cylinder(d=bearing_od,h=bearing_width,center=true);
+    cylinder(d=bearing_id,h=bearing_width+1,center=true);
+ }
+}
+module body(){
+ color([.46,.56,.63])
+ difference(){
+   translate([-housing_width/2,-housing_width/2,0])
+      cube([housing_width,housing_width,housing_height]);
+   // Continuous shaft path; bearing OD bores ONLY at the two support planes.
+   translate([0,0,-1]) cylinder(d=shaft_d+shaft_diametral_clearance,
+      h=housing_height+2);
+   for(z=[lower_seat_z,upper_seat_z])
+     translate([0,0,z]) cylinder(d=bearing_od+seat_diametral_clearance,
+       h=bearing_width+0.02);
+   // Lower and upper removable access recesses allow outer ring retention.
+   translate([0,0,-.01]) cylinder(d=bearing_od+seat_diametral_clearance,
+      h=lower_seat_z+0.02);
+   translate([0,0,upper_seat_z+bearing_width-.01])
+      cylinder(d=bearing_od+seat_diametral_clearance,
+        h=housing_height-(upper_seat_z+bearing_width)+.02);
+   // Main cassette mounting pattern
+   for(x=[-mount_pitch/2,mount_pitch/2],y=[-mount_pitch/2,mount_pitch/2])
+      translate([x,y,-1]) cylinder(d=mount_d,h=housing_height+2);
+   // Cover fasteners; bore through housing, nuts/inserts TBD
+   for(t=[0:3]) rotate([0,0,90*t])
+      translate([cover_fastener_pitch,0,-1])
+        cylinder(d=cover_fastener_d,h=housing_height+2);
+ }
+}
+module outer_retainer(){
+ color([.64,.72,.79]) difference(){
+    cylinder(d=bearing_od+12,h=cover_thickness);
+    translate([0,0,-1]) cylinder(d=bearing_id+2,h=cover_thickness+2);
+    // 4 fasteners in housing, at pitch radius 30 mm
+    for(t=[0:3]) rotate([0,0,t*90])
+      translate([cover_fastener_pitch,0,-1])
+        cylinder(d=cover_fastener_d,h=cover_thickness+2);
+ }
+}
+module shaft_proxy(){
+ color([.72,.75,.79]) cylinder(d=shaft_d,h=shaft_length,center=true);
+}
+module collar_proxy(){
+ // Illustrative split-clamp shaft collar, *without* clamping screw or strength.
+ color([.86,.68,.37]) difference(){
+   cylinder(d=collar_od,h=collar_thickness);
+   translate([0,0,-1]) cylinder(d=shaft_d+shaft_diametral_clearance,
+     h=collar_thickness+2);
+   // Cut makes clamp split visible; do NOT 3D print as a retaining collar.
+   translate([shaft_d/2,0,-1]) cube([collar_od,1.2,collar_thickness+2]);
+ }
+}
+module pulley_proxy(){
+ color([.30,.58,.52]) difference(){
+   cylinder(d=pulley_od_proxy,h=pulley_thickness);
+   translate([0,0,-1]) cylinder(d=shaft_d+shaft_diametral_clearance,
+     h=pulley_thickness+2);
+ }
+}
+module assembly(){
+   body();
+   if(show_hardware){
+     // Positive outer ring retention is illustrated by cover rings.
+     translate([0,0,exploded?-10:0]) outer_retainer();
+     translate([0,0,housing_height+(exploded?10:-cover_thickness)])
+       outer_retainer();
+   }
+   for(z=[lower_center,upper_center]){
+      if(show_bearings) translate([0,0,z]) bearing_envelope();
+   }
+   if(show_hardware){
+     // Inner-ring support: opposed collar proxies. Exact bearing/shaft
+     // clamping and preload are NOT established by this illustration.
+     translate([0,0,lower_center-bearing_width/2-collar_thickness-axial_stack_gap])
+        collar_proxy();
+     translate([0,0,upper_center+bearing_width/2+axial_stack_gap])
+        collar_proxy();
+     // Drive pulley envelope ABOVE the upper bearing; shaft coupling TBD.
+     translate([0,0,housing_height+cover_thickness+(exploded?12:0)])
+        pulley_proxy();
+   }
+   translate([0,0,housing_height/2]) shaft_proxy();
+}
+if(part=="body") body();
+else if(part=="lid"||part=="bottom_retainer") outer_retainer();
+else if(part=="shaft_proxy") shaft_proxy();
+else if(part=="collar_proxy") collar_proxy();
+else if(part=="pulley_proxy") pulley_proxy();
+else assembly();
