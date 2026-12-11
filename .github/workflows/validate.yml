@@ -15,7 +15,9 @@ jobs:
         with:
           node-version: "22"
       - name: Validate geometry reference tests
-        run: node tests/geometry.test.js
+        run: |
+          node tests/geometry.test.js
+          node --check software/pivot_lab.js
       - name: Test XLR and enclosure clearance sampler
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
