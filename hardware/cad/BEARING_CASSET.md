@@ -28,7 +28,7 @@ shaft proxies for real metal components.
 | Bearing envelope | 608 / 22 OD × 8 ID × 7 width | Familiar reference only, inventory unverified |
 | Bearing center spacing | 28 mm | Separate radial reactions |
 | Housing height | 60 mm | Leaves room for bearings, retainers, collars |
-| Example steel shaft | 8 mm diameter × 100 mm | Reference envelope, no fit/grade chosen |
+| Example steel shaft | 8 mm diameter × 112 mm | Axially packaged reference only, no fit/grade chosen |
 | Retainer fastener radius | 18 mm | Outside 22 mm bearing aperture |
 | Retainer diameter | 44 mm | 4-hole circle plus edge distance |
 | Retainer outer-race spigot | 21.8 mm OD / 19 mm ID | Unverified fit to outer race only; does not contact inner race |
