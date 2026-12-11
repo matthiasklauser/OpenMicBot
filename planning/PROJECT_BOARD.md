@@ -1,3 +1,11 @@
+# Historical onboarding inventory — archived
+
+**This is NOT a live task board.** OpenMicBot now uses [GitHub Issues](https://github.com/matthiasklauser/OpenMicBot/issues) as its sole task list, and [merged Pull Requests](https://github.com/matthiasklauser/OpenMicBot/pulls?q=is%3Apr+is%3Amerged) as the delivery history.
+
+The snapshot below was created while evaluating GitHub Projects. It is retained for provenance only; issue states, priorities and scope may have changed. Do not update it, import it into GitHub Projects or select work from this snapshot. Follow [PROJECT_WORKFLOW.md](../PROJECT_WORKFLOW.md).
+
+---
+
 # OpenMicBot — central development queue
 
 **Current state:** GitHub Issues and merged Pull Requests are inventoried. The owner has created a GitHub Project, but its URL and Projects-scoped connection are not yet available to this integration. The live board has **not** been populated by this file alone.
