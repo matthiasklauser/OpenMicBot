@@ -13,9 +13,11 @@ jobs:
           node-version: "22"
       - name: Validate geometry reference tests
         run: node tests/geometry.test.js
+      - name: Test XLR and enclosure clearance sampler
+        run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py
           python - <<'PY'
           import json, pathlib
           for p in pathlib.Path('config').rglob('*.json'):
@@ -33,3 +35,9 @@ jobs:
           done
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
+      - name: Upload conceptual CAD STLs for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: pivot-concept-stls-not-for-production
+          path: /tmp/omb-cad/*.stl
+          retention-days: 7
