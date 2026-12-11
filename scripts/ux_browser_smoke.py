@@ -39,6 +39,10 @@ def main():
             if proc.returncode or missing:
                 failed.append((page,proc.returncode,missing))
                 print("FAIL",page,missing,"chrome_exit",proc.returncode)
+                if page=="parametric_studio.html":
+                    at=output.find('id="status"')
+                    print("STATUS DOM:",output[at:at+750] if at>=0 else "missing status element")
+                    print("CHROME STDERR:",proc.stderr[-1300:])
             else:
                 print("PASS browser DOM",page)
         except subprocess.TimeoutExpired:
