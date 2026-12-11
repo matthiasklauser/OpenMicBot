@@ -12,13 +12,13 @@ const byName={width:"Inner width",height:"Inner height",depth:"Grille to back wa
  stage_width:"Z stage width",stage_height:"Z stage height",stage_length:"Z stage length",
  cassette_width:"Pivot cassette width",cassette_height:"Pivot cassette height",cassette_depth:"Pivot cassette depth",
  x:"X horizontal",y:"Y vertical",z:"Z depth",a:"A yaw"};
-function finiteValue(text){if(text.trim()==="")throw Error("Empty dimension");const n=Number(text);if(!Number.isFinite(n))throw Error("Not finite");return n}
-function field(name,value,fn,step=1){const l=document.createElement("label");l.textContent=(byName[name]||name)+" ";const n=document.createElement("input");n.type="number";n.step=step;n.value=value;n.onchange=()=>{try{fn(finiteValue(n.value));suggestion=null;draw()}catch(err){$("result").textContent=err.message}};l.append(n);return l}
+function finiteValue(text){if(text.trim()==="")throw Error("Enter a number in this field.");const n=Number(text);if(!Number.isFinite(n))throw Error("Please enter a finite number.");return n}
+function field(name,value,fn,step=1){const l=document.createElement("label");const caption=document.createElement("span");caption.textContent=(byName[name]||name)+" ";l.append(caption);const n=document.createElement("input");n.type="number";n.step=step;n.value=value;n.setAttribute("inputmode","decimal");n.onchange=()=>{try{fn(finiteValue(n.value));suggestion=null;$("apply").disabled=true;draw()}catch(err){$("result").textContent=err.message}};l.append(n);return l}
 function fillSection(id,obj,names){const el=$(id);el.replaceChildren();for(const key of names)el.append(field(key,obj[key],v=>obj[key]=v))}
 function renderSpeakers(){
  const el=$("speakers");el.replaceChildren();
- config.speakers.forEach((s,i)=>{const div=document.createElement("div");div.className="speaker";const heading=document.createElement("span");heading.textContent="Speaker "+(i+1)+" ";const remove=document.createElement("button");remove.textContent="Remove";remove.onclick=()=>{config.speakers.splice(i,1);renderControls();draw()};div.append(heading,remove);
- for(const key of ["x","y","diameter"])div.append(field(key,s[key],v=>{s[key]=v},1));el.append(div)});
+ config.speakers.forEach((s,i)=>{const div=document.createElement("div");div.className="speaker";const heading=document.createElement("span");heading.textContent="Speaker "+(i+1)+" ";const remove=document.createElement("button");remove.textContent="Remove";remove.type="button";remove.setAttribute("aria-label","Remove speaker "+(i+1));remove.disabled=config.speakers.length<=1;remove.onclick=()=>{if(config.speakers.length<=1)return;config.speakers.splice(i,1);start=null;$("sweep").disabled=true;renderControls();draw()};div.append(heading,remove);const grid=document.createElement("div");grid.className="field-grid";
+ for(const key of ["x","y","diameter"])grid.append(field(key,s[key],v=>{s[key]=v},1));div.append(grid);el.append(div)});
 }
 function renderTravel(){
  const el=$("travel");el.replaceChildren();
@@ -39,7 +39,7 @@ function renderControls(){
  fillSection("structure",config.structure,keysStructure);
  renderSpeakers();renderTravel();renderPose();renderTargets();
 }
-function resetProfile(key){config=clone(OMBPresetProfiles[key]);pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;renderControls();draw()}
+function resetProfile(key){config=clone(OMBPresetProfiles[key]);pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw()}
 function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
  if(mode==="front"){u=x;w=-y}
  else if(mode==="top"){u=x;w=z}
@@ -51,7 +51,7 @@ function draw(){
  const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
  const e=config.enclosure,s=config.structure,mode=$("view").value;
  const valid=OMBConfig.validate(config);const status=$("status");
- if(valid.length){status.className="error";status.textContent="INVALID PROFILE:\n"+valid.join("\n");return}
+ if(valid.length){status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
  const W=e.width/2,H=e.height/2,D=e.depth;
  const maxW=(mode==="side"?D:mode==="top"?e.width:mode==="front"?e.width:e.width+.55*D);
  const maxH=(mode==="top"?D:mode==="front"?e.height:mode==="side"?e.height:e.height+.2*D);
@@ -86,16 +86,16 @@ function draw(){
  ctx.fillStyle="#dce8ee";ctx.font="12px system-ui";ctx.fillText("Nominal yaw datum",px+9,py-6);
  const warnings=[...new Set([...report.warnings,...micReport.warnings.map(x=>"mic_xlr:"+x)])].sort();
  status.className=warnings.length?"error":"";
- status.textContent=warnings.length?"REFERENCE WARNINGS ("+warnings.length+"):\n"+warnings.join("\n"):
+ status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
    "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
 }
-const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);
+const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
 $("view").onchange=draw;$("mic").onchange=draw;$("connector").onchange=draw;$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
-$("add").onclick=()=>{config.speakers.push({x:0,y:0,diameter:305});renderControls();draw()};
-$("suggest").onclick=()=>{try{suggestion=OMBConfig.suggestedTravel(config);$("result").textContent=JSON.stringify(suggestion,null,2)}catch(err){$("result").textContent=err.message}};
-$("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textContent="Calculate a valid suggestion first.";return}for(const k of keys)config.travel[k]=clone(suggestion[k]);renderTravel();draw();$("result").textContent="Suggested bounds applied to THIS OFFLINE PROFILE ONLY. Not calibrated hardware limits."};
-$("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),mic:$("mic").value,connector:$("connector").value};$("result").textContent="Start pose marked. Keep profile unchanged."};
+$("add").onclick=()=>{if(config.speakers.length>=16)return;config.speakers.push({x:0,y:0,diameter:305});start=null;$("sweep").disabled=true;renderControls();draw()};
+$("suggest").onclick=()=>{try{suggestion=OMBConfig.suggestedTravel(config);$("apply").disabled=!suggestion.valid;$("result").textContent=suggestion.valid?"Suggested limits: X "+suggestion.x.join(" to ")+" mm · Y "+suggestion.y.join(" to ")+" mm · Z "+suggestion.z.join(" to ")+" mm. Apply only to this offline design.":"The enclosure leaves no valid suggested travel. Revise geometry.";}catch(err){$("result").textContent=err.message}};
+$("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textContent="Calculate a valid suggestion first.";return}for(const k of keys)config.travel[k]=clone(suggestion[k]);suggestion=null;$("apply").disabled=true;renderTravel();draw();$("result").textContent="Suggested bounds applied to THIS OFFLINE PROFILE ONLY. Not calibrated hardware limits."};
+$("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),mic:$("mic").value,connector:$("connector").value};$("sweep").disabled=false;$("result").textContent="Start pose marked. Keep profile unchanged."};
 $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBConfig.sweep(config,start.pose,pose);
  const c=OMBConfig.micCheckerConfig(config,OMB3.config);
  const m=OMB3.sweep(start.pose,pose,$("mic").value,$("connector").value,120,c);
@@ -104,6 +104,6 @@ $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start
 $("save").onclick=()=>{const obj={schema:"openmicbot.rig_profile.v1",units:"mm",verified:false,hardware_enabled:false,profile:config,pose:pose,microphone:$("mic").value,connector:$("connector").value};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="openmicbot-custom-rig.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.schema!=="openmicbot.rig_profile.v1"||payload.verified!==false||payload.hardware_enabled!==false)throw Error("Unrecognized or motion-enabled file");const errors=OMBConfig.validate(payload.profile);if(errors.length)throw Error(errors.join("; "));config=clone(payload.profile);pose=payload.pose&&keys.every(k=>Number.isFinite(payload.pose[k]))?clone(payload.pose):{...poseDefault};if(["SM57","MD421","e906"].includes(payload.microphone))$("mic").value=payload.microphone;
  if(["straight","right-angle"].includes(payload.connector))$("connector").value=payload.connector;
- suggestion=null;start=null;renderControls();draw();$("result").textContent="Imported profile for offline inspection only."}catch(err){$("result").textContent="Import rejected: "+err.message}};
+ suggestion=null;start=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw();$("result").textContent="Imported profile for offline inspection only."}catch(err){$("result").textContent="Import rejected: "+err.message}};
 resetProfile("vertical_2x12");
 })();
