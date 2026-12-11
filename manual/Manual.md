@@ -296,3 +296,16 @@ both new scenes and older profile exports.
 
 This is not a continuous full-part collision model or physical safe-motion
 approval. See `hardware/cad/UNIFIED_GEOMETRY_V09.md`.
+
+## 22. Multiple locally saved scenes in Parametric Studio
+
+Use **Save or reuse a design → Named local profiles** to save an editable
+v0.9 scene by name, reopen, duplicate, rename or delete it. Confirmations
+are required before overwriting an existing named scene, replacing the
+current unsaved editor contents, or deleting a saved design. Storage is
+browser-specific and may be disabled for local files in some browsers;
+use **Export JSON profile** as a portable backup.
+
+This never saves machine firmware configuration, enables motors, verifies
+original microphone clips or authorizes physical movement. For details,
+see `software/SCENE_MANAGER_V09.md`.
