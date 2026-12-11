@@ -8,6 +8,21 @@ sys.path.insert(0,str(ROOT))
 from scripts.export_scene_glb_v09 import generate, scene_from_profile, selected_profile
 
 class CableExport(unittest.TestCase):
+    def test_scad_parity(self):
+        from scripts.export_scene_scad_v09 import generate as scad
+        scene=scene_from_profile(selected_profile(name="compact_1x12"),"SM57","right-angle")
+        pose=dict(x=0,y=0,z=50,a=0)
+        cable=dict(points=[[0,0,20],[0,0,80]],diameter=4,min_bend_radius=20)
+        rendered,report=scad(scene,pose,cable=cable)
+        _,glb_report=generate(scene,pose,cable)
+        self.assertEqual(report["cable_reference"],glb_report["cable_reference"])
+        self.assertIn('if(part=="cable") reference_cable();',rendered)
+        self.assertIn("reference_capsule();reference_cable();}",rendered)
+        self.assertIn("// cable_segment_1",rendered)
+        plain,plain_report=scad(scene,pose)
+        self.assertNotIn("reference_cable",plain)
+        self.assertNotIn("cable_reference",plain_report)
+
     def test_optional_cable(self):
         scene=scene_from_profile(selected_profile(name="compact_1x12"),"SM57","right-angle")
         pose=dict(x=0,y=0,z=50,a=0)
