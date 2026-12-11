@@ -85,6 +85,13 @@ function suggestedTravel(profile){
   valid:x>0&&y>0&&zmax>zmin,
   method:"Conservative width/height and cassette-wall bounds; not mechanical stroke"};
 }
-const api={clone,validate,box,analyze,sweep,suggestedTravel};
+function micCheckerConfig(profile,reference){
+ const invalid=validate(profile);if(invalid.length)throw Error(invalid.join("; "));
+ if(!reference||!reference.mics)throw Error("Mic checker base configuration is required");
+ return {...clone(reference),width:profile.enclosure.width,height:profile.enclosure.height,
+   depth:profile.enclosure.depth,margin:profile.enclosure.margin,
+   speakerCenters:profile.speakers.map(s=>s.y),travel:clone(profile.travel)};
+}
+const api={clone,validate,box,analyze,sweep,suggestedTravel,micCheckerConfig};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBConfig=api;
 })(this);
