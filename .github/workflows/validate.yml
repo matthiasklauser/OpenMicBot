@@ -17,7 +17,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py
           python - <<'PY'
           import json, pathlib
           for p in pathlib.Path('config').rglob('*.json'):
@@ -32,6 +32,12 @@ jobs:
           for part in housing rotor rail carriage assembly; do
             openscad -o "/tmp/omb-cad/$part.stl" -D "part=\"$part\"" hardware/cad/openmicbot_universal_pivot.scad
             test -s "/tmp/omb-cad/$part.stl"
+          done
+      - name: Render dual-bearing cassette and reference parts
+        run: |
+          for part in body lid bottom_retainer shaft_proxy collar_proxy pulley_proxy assembly; do
+            openscad -o "/tmp/omb-cad/cassette-$part.stl" -D "part=\"$part\"" hardware/cad/pivot_bearing_cassette.scad
+            test -s "/tmp/omb-cad/cassette-$part.stl"
           done
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
