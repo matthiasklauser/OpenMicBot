@@ -22,6 +22,15 @@ jobs:
           node --check software/mechanical_layout.js
           node --check software/interface_audit.js
           node --check software/pivot_lab.js
+          node - <<'JS'
+          const fs=require('fs'),vm=require('vm');
+          const html=fs.readFileSync('software/pivot_feasibility.html','utf8');
+          const match=html.match(/<script>([\\s\\S]*?)<\\/script>/);
+          if(!match)throw Error('Missing local Pivot Feasibility Lab JS');
+          new vm.Script(match[1]);
+          if(/<script\\s+src=[\\"']https?:/i.test(html))throw Error('Remote script');
+          console.log('Pivot Feasibility Lab offline script syntax passed');
+          JS
       - name: Test XLR and enclosure clearance sampler
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
