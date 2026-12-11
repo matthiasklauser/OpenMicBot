@@ -177,6 +177,16 @@ historic independently coded v0.3/v0.4 geometry warnings, while retaining
 all simulation-only physical safety caveats. Different speaker layouts,
 manual capsule offsets and v0.9 scene import/export are now supported.
 
+## Canonical scene-to-CAD reference exporter
+
+The [v0.9 scene exporter](scripts/export_scene_scad_v09.py) now creates
+[OpenSCAD concept geometry](hardware/cad/CANONICAL_SCENE_EXPORT_V09.md)
+from the same canonical Python bounding-box report used by the unified
+XYZA/speaker/mic/XLR warning model. A custom unverified v0.9 scene exported
+from Studio can be viewed using the **same component AABB bounds**.
+This is not a native Fusion 360 assembly, physical clip/cable model
+or source of print-ready parts.
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
