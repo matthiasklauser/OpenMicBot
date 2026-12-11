@@ -17,11 +17,11 @@ small{font-size:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}asi
 <main><h1>OpenMicBot · Parametric Rig Studio</h1>
 <p class="note">v0.7 concept · Any cabinet layout · Fully offline · No machine connection or safe-motion certification</p>
 <div class="grid"><section><div class="row"><label>View <select id="view"><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option></select></label>
-<label>Target speaker <select id="target"></select></label></div>
+<label>Target speaker <select id="target"></select></label><label>Microphone <select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select></label><label>XLR <select id="connector"><option value="right-angle">Right-angle</option><option value="straight">Straight</option></select></label></div>
 <canvas id="canvas" width="900" height="660" aria-label="Dimension-adjustable cabinet with speaker centers and portal"></canvas>
 <div id="status" role="status"></div>
 <div class="row"><button id="mark">Mark starting pose</button><button id="sweep">Check sampled move</button><button id="save">Export JSON profile</button><label>Import profile <input type="file" id="import" accept=".json,application/json"></label></div>
-<p class="note" id="result">Warning samples include coarse enclosure and frame envelopes only. Internal interference, XLR and cables are not modeled here.</p></section>
+<p class="note" id="result">Warning samples include coarse enclosure and frame envelopes only. Mic and XLR exterior proxies are included; detailed clip and flexible cable motion are still unmodeled.</p></section>
 <aside>
 <label>Example profile <select id="profile"></select></label>
 <p class="note"><small>Example dimensions are not real cabinet measurements. You can edit all values; the software never assumes these are physically verified.</small></p>
@@ -33,5 +33,5 @@ small{font-size:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}asi
 <p class="note"><small>Calculated travel is a geometric suggestion, not a homing range. Never apply it to a real controller without machine measurements and independent limits.</small></p>
 <h2>Pose</h2><div id="pose"></div>
 </aside></div>
-<script src="rig_profiles.js"></script><script src="rig_presets.js"></script><script src="parametric_studio.js"></script>
+<script src="mechanical_layout.js"></script><script src="rig_profiles.js"></script><script src="rig_presets.js"></script><script src="parametric_studio.js"></script>
 </main></html>
