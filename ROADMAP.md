@@ -26,3 +26,15 @@ reference generator and OpenSCAD portal are available. These are **concepts**
 with provisional dimensions and no mechanically mated assembly. Prior v0.2
 component drafts have different local axis conventions and still require
 proper coordinate transforms, real clip geometry and interference resolution.
+
+## v0.4 mechanical interfaces (concept)
+
+Implemented reference datum chain and axis transforms from pivot-only Z-up
+OpenSCAD to full-machine Y-up world coordinates. Added candidate support
+bracket preview, consistent Python/JavaScript external enclosure-envelope
+audits and regression checks. **Important:** a nominal Z=30 pose places the
+previously centered yaw-cassette proxy across the grille plane. Real
+offset-support design, original clip interfaces, fastener loads, actual
+measurements and Y anti-drop have NOT been resolved.
+
+This is not a mechanical production release or permission for physical motion.
