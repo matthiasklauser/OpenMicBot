@@ -1,0 +1,39 @@
+# OpenMicBot
+
+Open-source four-axis microphone positioner for guitar speaker cabinets, designed around recycled 3D-printer parts and an offline virtual studio.
+
+## Project status
+
+**Early mechanical concept / simulation only.** No production-ready CAD, firmware, or validated physical robot exists yet. The initial prototype targets a single microphone, a vertically oriented 2×12 cabinet, and the original Creality CR-10 Mini control box. Hardware commands are disabled in the preview.
+
+### Supported reference microphones
+- Shure SM57
+- Sennheiser MD 421 II
+- Sennheiser e906
+
+The design will use original microphone holders, a manually adjustable capsule-centered pivot, a motorized rotation stage, and explicit XLR connector and cable-clearance allowances. Current capsule positions, holders and cable envelopes are **approximate proxies**, not verified CAD data.
+
+## Try the offline preview
+
+Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
+
+The preview includes configurable enclosure dimensions, X/Y/Z/A poses, three microphone proxies, connector options, cable allowances, enclosure warnings, a sampled move check and JSON preset export. **A clear preview does not authorize hardware motion.**
+
+## Tests
+
+With Node.js installed, run `node tests/geometry.test.js`. These are reference-geometry tests only, not hardware safety tests.
+
+## Documentation
+
+- [Manual](manual/Manual.md)
+- [Mechanical design](hardware/Design.md)
+- [Pivot concept](hardware/Pivot_Design.md)
+- [Roadmap](ROADMAP.md)
+
+## License
+
+**Not selected yet.** Public access does not automatically grant an open-source license. Code and hardware licensing will be chosen before a formal public release.
+
+## Safety
+
+Do not connect the simulation to motors, repurpose heater outputs, or flash a CR-10 controller using these files. Physical motion requires board identification, homing, mechanical endstops, emergency-stop planning, anti-drop measures, cable-clearance verification, and testing.
