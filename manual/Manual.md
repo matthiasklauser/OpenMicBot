@@ -79,3 +79,31 @@ XLR connector. Design and test a physical limit stop, cable service loop,
 strain relief, anti-drop measures for vertical motion and a real emergency
 stop. Only then make an approved bill of materials, print set, cut list and
 full assembly procedure.
+
+## 11. Fusion and compact Z-stage preview (v0.2.5-dev)
+
+The new Fusion script and JSON configuration reside in `hardware/fusion360`.
+See `hardware/fusion360/README.md`. This creates **editable, separate,
+simplified component solids** in a new Fusion document when run inside the
+Autodesk Fusion API. It has not been tested inside Fusion; the JSON is a
+regeneration-time configuration, not a fully constrained native feature
+parameter set.
+
+The proposed perpendicular Z-distance axis is shown in
+`hardware/cad/z_distance_stage.scad` and described in
+`hardware/cad/Z_DISTANCE_STAGE.md`. It is only an envelope of reusable rods,
+a center screw, a side-mounted motor and carriage. Motor-to-screw belt drive,
+thrust bearings, couplings, moving bushings and printable fit tolerances
+have not been engineered.
+
+The internal collision sampler
+`scripts/pivot_internal_interference.py` detects collisions between
+simplified XLR/microphone boxes and the fixed pivot/motor bodies.
+**The current nominal e906 downward XLR proxy conflicts with the bearing
+cassette**. This must be resolved by a revised e906 mounting design and
+physical clip/connector verification, not by disabling the warning.
+See `hardware/cad/INTERNAL_COLLISIONS.md`.
+
+All geometry inputs in this release are defaults for engineering discussion,
+not measurements of your isolation box. Do not mount microphones, cut
+extrusions or energize the proposed mechanism using these files.
