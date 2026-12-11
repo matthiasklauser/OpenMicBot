@@ -1,37 +1,98 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>OpenMicBot · Parametric Rig Studio</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#111b24;color:#e3edf3;font:14px system-ui,sans-serif;padding:18px}
-main{max-width:1250px;margin:auto}h1{font-size:26px;margin:0}h2{font-size:16px;margin:12px 0}
-.note{color:#afbdc8}.grid{display:grid;grid-template-columns:minmax(370px,2fr) minmax(290px,1fr);gap:18px}
-canvas{width:100%;height:auto;background:#202e3a;border-radius:12px;border:1px solid #536575}
-aside{background:#1b2a34;padding:14px;border-radius:12px;max-height:85vh;overflow-y:auto}
-label{display:block;margin:8px 0}input,select,button{background:#314856;color:#ecf5f8;padding:6px;border:1px solid #7d919e;border-radius:6px}
-input[type=number]{width:90px}input[type=range]{width:100%}button{cursor:pointer}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
-#status{border:1px solid #6c8691;padding:12px;margin:8px 0;border-radius:8px;white-space:pre-wrap}
-.error{color:#ffcbab;border-color:#cf8469!important}.speaker{padding:7px;border:1px solid #627887;margin:5px 0;border-radius:6px}
-small{font-size:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}aside{max-height:none}}
-</style>
-<main><h1>OpenMicBot · Parametric Rig Studio</h1>
-<p class="note">v0.7 concept · Any cabinet layout · Fully offline · No machine connection or safe-motion certification</p>
-<div class="grid"><section><div class="row"><label>View <select id="view"><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option></select></label>
-<label>Target speaker <select id="target"></select></label><label>Microphone <select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select></label><label>XLR <select id="connector"><option value="right-angle">Right-angle</option><option value="straight">Straight</option></select></label></div>
-<canvas id="canvas" width="900" height="660" aria-label="Dimension-adjustable cabinet with speaker centers and portal"></canvas>
-<div id="status" role="status"></div>
-<div class="row"><button id="mark">Mark starting pose</button><button id="sweep">Check sampled move</button><button id="save">Export JSON profile</button><label>Import profile <input type="file" id="import" accept=".json,application/json"></label></div>
-<p class="note" id="result">Warning samples include coarse enclosure and frame envelopes only. Mic and XLR exterior proxies are included; detailed clip and flexible cable motion are still unmodeled.</p></section>
-<aside>
-<label>Example profile <select id="profile"></select></label>
-<p class="note"><small>Example dimensions are not real cabinet measurements. You can edit all values; the software never assumes these are physically verified.</small></p>
-<h2>Internal enclosure dimensions (mm)</h2><div id="enclosure"></div>
-<h2>Speaker centers and diameters (mm)</h2><div id="speakers"></div><button id="add">Add speaker</button>
-<h2>Mechanical envelope parameters (mm)</h2><div id="structure"></div>
-<h2>Candidate axis travel (mm / degrees)</h2><div id="travel"></div>
-<div class="row"><button id="suggest">Calculate suggested bounds</button><button id="apply">Apply suggestions</button></div>
-<p class="note"><small>Calculated travel is a geometric suggestion, not a homing range. Never apply it to a real controller without machine measurements and independent limits.</small></p>
-<h2>Pose</h2><div id="pose"></div>
-</aside></div>
-<script src="mechanical_layout.js"></script><script src="rig_profiles.js"></script><script src="rig_presets.js"></script><script src="parametric_studio.js"></script>
-</main></html>
+<link rel="stylesheet" href="parametric_studio.css">
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">OpenMicBot / Design workspace</p>
+<h1>Parametric Rig Studio</h1>
+<p class="note intro">Explore cabinets of any size without hardware or measured dimensions. Every profile is a reference design, not verified machine travel.</p>
+<ol class="workflow" aria-label="Suggested workflow">
+<li>1. Choose a cabinet</li><li>2. Edit speaker positions</li><li>3. Inspect clearances</li><li>4. Save your profile</li>
+</ol>
+</header>
+<div class="grid">
+<section class="preview" aria-labelledby="preview-title">
+<div class="preview-surface">
+<h2 id="preview-title">Live mechanical preview</h2>
+<div class="preview-toolbar">
+<label for="view">Camera view
+<select id="view"><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option></select>
+</label>
+<label for="target">Speaker target<select id="target"></select></label>
+<label for="mic">Microphone
+<select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select>
+</label>
+<label for="connector">XLR connector
+<select id="connector"><option value="right-angle">Right-angle</option><option value="straight">Straight</option></select>
+</label>
+</div>
+<canvas id="canvas" width="900" height="660" role="img" aria-label="Scale-aware illustrative cabinet, speakers, gantry, microphone and XLR. The status panel below contains text-based clearance warnings."></canvas>
+<p class="helper">Reference only. The green dot marks the nominal yaw datum; dimensions and part collisions are not physically verified.</p>
+</div>
+<div class="status-section">
+<h2 id="review-title">Reference clearance review</h2>
+<div id="status" role="status" aria-live="polite" aria-atomic="true">Checking reference envelopes…</div>
+<div class="row actions">
+<button id="mark" type="button">Mark start pose</button>
+<button id="sweep" type="button" class="primary" disabled>Review 121 poses</button>
+</div>
+<p id="result" class="note" role="status" aria-live="polite">Adjust the selected setup, then save an editable copy.</p>
+</div>
+<div class="panel">
+<h2>Save or reuse a design</h2>
+<p class="helper">Export a JSON profile to edit or compare later. Import does not affect a real machine.</p>
+<div class="row actions">
+<button id="save" type="button" class="primary">Export JSON profile</button>
+<label for="import">Import a profile (.json)<input type="file" id="import" accept=".json,application/json"></label>
+</div>
+</div>
+</section>
+<aside aria-label="Rig configuration">
+<section class="panel profile-panel" aria-labelledby="setup-title">
+<h2 id="setup-title">1. Cabinet setup</h2>
+<label for="profile">Example layout<select id="profile"></select></label>
+<div class="row"><button id="reset" type="button">Restore selected example</button></div>
+<p class="helper">Example sizes are placeholders. Changes are local and editable.</p>
+<h3 id="enclosure-title">Inner enclosure dimensions (mm)</h3>
+<div id="enclosure" class="field-grid" role="group" aria-labelledby="enclosure-title"></div>
+<details open>
+<summary id="speakers-title">2. Speaker arrangement</summary>
+<p class="helper">Edit each speaker center X/Y and diameter. Add up to 16 speakers.</p>
+<div id="speakers" aria-labelledby="speakers-title"></div>
+<button id="add" type="button">+ Add speaker</button>
+</details>
+</section>
+<section class="panel" aria-labelledby="position-title">
+<h2 id="position-title">3. Explore a position</h2>
+<div id="pose" class="field-grid"></div>
+<details>
+<summary>Suggested axis range</summary>
+<p class="helper">Optional geometric estimates; never firmware or homing limits.</p>
+<div id="travel"></div>
+<div class="row actions"><button id="suggest" type="button">Calculate limits</button><button id="apply" type="button" disabled>Apply to this profile</button></div>
+</details>
+</section>
+<section class="panel" aria-labelledby="advanced-title">
+<h2 id="advanced-title">4. Advanced geometry</h2>
+<p class="helper">Only for changing the illustrative gantry, carriage and pivot envelopes.</p>
+<details>
+<summary>Edit structural parameters (mm)</summary>
+<div id="structure" class="field-grid"></div>
+</details>
+</section>
+</aside>
+</div>
+<footer><p class="helper">Offline design tool · Motion control disabled · Approximate exterior checks only · Original microphone clips, cable bending and load cases require separate validation.</p></footer>
+</main>
+<script src="mechanical_layout.js"></script>
+<script src="rig_profiles.js"></script>
+<script src="rig_presets.js"></script>
+<script src="parametric_studio.js"></script>
+</body></html>
