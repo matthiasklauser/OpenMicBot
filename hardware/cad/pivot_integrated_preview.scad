@@ -4,6 +4,7 @@
 // Integrates existing cassette and metal hub reference geometry using 'use'.
 // Shaft/hub/pulley clearances are governed by scripts/pivot_stack.py.
 // Flexible cable shown as a STATIC GUIDE only; NOT mechanically solved.
+// e906 needs a taller original-clip support and angled XLR; both unverified.
 use <pivot_bearing_cassette.scad>
 use <pivot_split_clamp_hub.scad>
 $fn=72;
@@ -11,6 +12,7 @@ mic="MD421";          // "SM57", "MD421", "e906"
 connector="angle";   // "straight", "angle"
 yaw_deg=25;          // -60 to +60 for preview
 manual_slide_mm=0;   // zero is UNCALIBRATED nominal capsule alignment
+e906_lift_mm=70;      // illustrative extra clip height to clear XLR/rail, NOT engineered
 show_cable=true;
 show_motor=true;
 show_enclosure=false;
@@ -105,16 +107,23 @@ module carriage_and_mic(){
       // Original mic holder envelope not available; NOT a real clip.
       color([.85,.67,.40,.7]) translate([-14,-14,carriage_z+carriage_height])
         cube([28,28,12]);
-      translate([0,0,carriage_z+carriage_height+18]){
+      translate([0,0,carriage_z+carriage_height+18+(is_side(mic)?e906_lift_mm:0)]){
         capsule_mark();
         if(is_side(mic)){
           // e906 long dimension is vertical, XLR exits DOWN (z-).
           color([.16,.19,.23,.7])
             translate([-mic_width(mic)/2,-mic_thick(mic)/2,-mic_length(mic)/2])
               cube([mic_width(mic),mic_thick(mic),mic_length(mic)]);
-          color([.72,.74,.77,.8])
-            translate([-10,-12,-mic_length(mic)/2-55])
-              cube([20,24,55]);
+          if(connector=="straight")
+            color([.72,.74,.77,.8])
+              translate([-10,-12,-mic_length(mic)/2-55])
+                cube([20,24,55]);
+          else color([.72,.74,.77,.8]){
+            translate([-11,-12,-mic_length(mic)/2-28])
+              cube([22,24,28]);
+            translate([0,-10,-mic_length(mic)/2-28])
+              cube([75,20,22]);
+          }
         }else{
           color([.16,.19,.23,.7])
             translate([-mic_width(mic)/2,-18,-mic_thick(mic)/2])
@@ -135,10 +144,10 @@ module cable_illustration(){
   // Unverified control points, purely visual. Do not infer valid bend radius.
   a=yaw_deg;
   mic_r=mic_length(mic);
-  ex=is_side(mic)?0:(connector=="straight"?0:75);
+  ex=is_side(mic)?(connector=="straight"?0:75):(connector=="straight"?0:75);
   ey=is_side(mic)?0:(connector=="straight"?mic_r-18+80:mic_r+2);
-  ez=is_side(mic)?-mic_r/2-55:0;
-  base_z=carriage_z+carriage_height+18;
+  ez=is_side(mic)?-mic_r/2-(connector=="straight"?55:28):0;
+  base_z=carriage_z+carriage_height+18+(is_side(mic)?e906_lift_mm:0);
   p0=[ex*cos(a)-ey*sin(a),manual_slide_mm+ex*sin(a)+ey*cos(a),base_z+ez];
   p1=[p0[0]+22,p0[1]+35,p0[2]+10];
   p2=[motor_pitch_center_mm+48,115,rail_z+50];
