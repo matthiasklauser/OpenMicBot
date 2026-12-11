@@ -20,6 +20,22 @@ class InternalInterferenceTests(unittest.TestCase):
     def test_rotated_overlap(self):
         self.assertTrue(poly_overlap(aabb_rect(0,0,10,10),
                                      aabb_rect(2,0,10,10)))
+    def test_e906_body_intersects_manual_rail_at_nominal_height(self):
+        r=evaluate(mic="e906",connector="angle",angle_min=0,angle_max=0)
+        self.assertIn("mic_body intersects rotating_adjustment_rail",
+                      r["internal_proxy_clashes"])
+    def test_e906_angle_and_lift_can_clear_rail_at_zero_yaw(self):
+        r=evaluate(mic="e906",connector="angle",angle_min=0,angle_max=0,
+                   height_lift=70)
+        self.assertNotIn("mic_body intersects rotating_adjustment_rail",
+                         r["internal_proxy_clashes"])
+        self.assertNotIn("xlr_proxy intersects rotating_adjustment_rail",
+                         r["internal_proxy_clashes"])
+    def test_straight_xlr_still_crosses_rail_with_moderate_lift(self):
+        r=evaluate(mic="e906",connector="straight",angle_min=0,angle_max=0,
+                   height_lift=70)
+        self.assertIn("xlr_proxy intersects rotating_adjustment_rail",
+                      r["internal_proxy_clashes"])
     def test_not_certified(self):
         self.assertFalse(evaluate()["certified"])
 
