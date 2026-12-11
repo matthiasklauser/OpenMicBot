@@ -1,0 +1,17 @@
+const assert=require("node:assert/strict");
+const {review}=require("../software/cable_motion_v09.js");
+const proxy=require("../software/cable_proxy_v09.js");
+const scene={rig:{enclosure:{width:100,height:100,depth:100,margin:0}}};
+const geometry={sceneCheck:(s,c,p)=>({aabbs_mm:{moving:{min:[p.x-1,-1,49],max:[p.x+1,1,51]}}})};
+const start={x:-20,y:0,z:50,a:0},end={...start,x:20};
+const cable={points:[[0,-10,50],[0,10,50]],diameter:2,min_bend_radius:5};
+const r=review(scene,{},start,end,cable,geometry,proxy,20);
+assert.equal(r.samples,21);
+assert.equal(r.overlaps.length,1);
+assert.equal(r.overlaps[0].first_fraction,.45);
+assert.equal(r.overlaps[0].last_fraction,.55);
+assert.equal(r.overlaps[0].sample_count,3);
+assert.equal(r.safe_motion_approved,false);
+assert.equal(r.physically_verified,false);
+assert.throws(()=>review(scene,{},start,end,cable,geometry,proxy,0));
+assert.throws(()=>review(scene,{},start,{...end,x:NaN},cable,geometry,proxy));
