@@ -60,7 +60,9 @@ def main():
         except subprocess.TimeoutExpired:
             failed.append((page,"timeout",[]))
             print("FAIL timeout",page)
-    server.shutdown()\n    server.server_close()\n    return 1 if failed else 0
+    server.shutdown()
+    server.server_close()
+    return 1 if failed else 0
 
 if __name__=="__main__":
     sys.exit(main())
