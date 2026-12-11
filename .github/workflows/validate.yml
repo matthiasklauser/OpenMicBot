@@ -1,0 +1,35 @@
+name: Validate foundation and pivot preview
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate geometry reference tests
+        run: node tests/geometry.test.js
+      - name: Validate Python syntax and JSON files
+        run: |
+          python -m py_compile software/diagnostics.py
+          python - <<'PY'
+          import json, pathlib
+          for p in pathlib.Path('config').rglob('*.json'):
+              json.loads(p.read_text())
+              print('Valid JSON:', p)
+          PY
+      - name: Install OpenSCAD
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends openscad
+      - name: Compile conceptual CAD components
+        run: |
+          mkdir -p /tmp/omb-cad
+          for part in housing rotor rail carriage assembly; do
+            openscad -o "/tmp/omb-cad/$part.stl" -D "part=\"$part\"" hardware/cad/openmicbot_universal_pivot.scad
+            test -s "/tmp/omb-cad/$part.stl"
+          done
+      - name: Verify all generated CAD files exist
+        run: ls -lh /tmp/omb-cad/*.stl
