@@ -5,6 +5,9 @@
 - Added simple shaft-bending sensitivity estimator, load/diameter scaling tests, and explicit assumption ledger.
 - GitHub Actions now checks and publishes review-only JSON reports as workflow artifacts.
 - No manufactured or electrically controlled hardware, material certification or safe-motion approval.
+- Added explicit unmeasured original-holder and XLR calibration JSON template,
+  completeness diagnostics and no-motion-authorization regression tests.
+
 
 
 ## Unreleased — v0.5.0-dev
