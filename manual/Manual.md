@@ -222,3 +222,32 @@ Run `python3 scripts/calibration_validate.py` to list missing evidence.
 The validator only checks field completeness, never physical accuracy,
 mechanical integrity or approval for motion. No hardware testing has
 occurred in this release.
+
+## 18. Configurable rig and speaker profiles (v0.7-dev)
+
+Open `software/parametric_studio.html` with its neighboring scripts.
+Select an example 1×12, vertical 2×12, horizontal 2×12 or 4×12, then
+edit internal enclosure measurements, individual speaker X/Y coordinates
+and diameter, extrusions, stage envelopes and four-axis candidate ranges.
+Add or remove speakers (1–16) without changing code.
+
+The Studio displays a reference enclosure/gantry and supports separate
+pose and target-speaker controls. It uses simplified microphone/XLR
+proxy boundary checks from the earlier mechanical geometry library, adapted
+to the selected enclosure and travel. Warning checks do NOT model original
+clip shape, moving cables, actual motor/guide clearance or safe travel.
+
+Use **Calculate suggested bounds** to view conservative geometry-based
+ranges; these are never applied automatically and are NOT motor or firmware
+limits. Export the profile as JSON and re-import it later.
+
+To produce an OpenSCAD reference from a browser-exported profile:
+```bash
+python3 scripts/export_rig_scad.py \
+  --input openmicbot-custom-rig.json \
+  --out /tmp/your-rig.scad
+```
+
+This supports different cabinet sizes without any real measurements now,
+but no example profile is a verified design. Consult
+`hardware/cad/PARAMETRIC_RIG_PROFILES.md` before using the output.
