@@ -135,6 +135,13 @@ Use [profile schema examples](config/rig_profiles_v1.json), the
 OpenSCAD models from exported JSON without measured hardware.
 This does not make the models structurally validated or print-ready.
 
+## Offline motion state emulator (issue #29)
+
+[Open the motion emulator](software/motion_emulator.html) to exercise
+virtual-only XYZA homing, rate/overtravel limits, manual clock,
+watchdog, stop and fault recovery. No motor or physical machine
+connection exists. See [state machine contract](software/MOTION_EMULATOR.md).
+
 ## Try the offline preview
 
 Open [`software/studio.html`](software/studio.html) in a browser with [`software/geometry.js`](software/geometry.js) in the same folder. It works offline and does not connect to a real machine.
