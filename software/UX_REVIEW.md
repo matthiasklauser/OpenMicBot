@@ -61,3 +61,17 @@ page (`software/index.html`) linking all five historical/current studios.
 The repository README uses the same SVG identity. Automated tests cover the
 brand asset files, local paths and selected readable color pairs. This
 **does not replace** device-specific keyboard, browser or screen-reader QA.
+
+## Explainable warnings and undo history (v0.9 issue #27)
+
+Parametric Rig Studio now provides approximate millimeter overflow explanations
+for each canonical enclosure warning; named component labels, axis limits,
+speaker-circle bounds and off-axis microphone alignment are explicitly
+identified. All results remain **unmeasured bounding-box approximations**.
+
+The offline editor also supports bounded 60-step undo/redo for geometry
+inputs, scene loading and selections, without altering saved browser files,
+GitHub or controller state. Keyboard shortcuts Ctrl/Cmd+Z and Ctrl/Cmd+Y
+work outside editable form controls so native text-input undo is preserved.
+Browser and screen-reader testing on the target Catalina-era Mac remains
+open under #26. No success badge implies verified real physical clearance.
