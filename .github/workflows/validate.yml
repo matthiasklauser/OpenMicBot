@@ -40,7 +40,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
@@ -142,6 +142,18 @@ jobs:
             openscad -o "/tmp/omb-cad/profile-$preset.csg" "/tmp/omb-cad/profile-$preset.scad"
             test -s "/tmp/omb-cad/profile-$preset.csg"
           done
+      - name: Check feasibility matrix with different rig dimensions
+        run: |
+          python3 scripts/feasibility_matrix.py --preset compact_1x12 --out /tmp/omb-cad/profile-matrix-1x12.json > /dev/null
+          python3 scripts/feasibility_matrix.py --preset horizontal_2x12 --out /tmp/omb-cad/profile-matrix-2x12.json > /dev/null
+          python3 - <<'PY'
+          import json
+          compact=json.load(open('/tmp/omb-cad/profile-matrix-1x12.json'))
+          horizontal=json.load(open('/tmp/omb-cad/profile-matrix-2x12.json'))
+          assert compact['results'][0]['sampled_poses']==27
+          assert horizontal['results'][0]['sampled_poses']==45
+          assert compact['engineering_readiness']==horizontal['engineering_readiness']=='BLOCKED'
+          PY
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
       - name: Upload conceptual CAD STLs for inspection
