@@ -72,3 +72,11 @@ their own illustrative defaults.
 
 Real joint geometry, calibrated original clips, cable sweep, effective rail
 strokes and hardware power-loss protection remain unresolved.
+
+## v0.8 design identity and UX consistency
+
+Implemented a shared visual identity for software, README and documentation.
+Design sources are local, editable SVG plus JSON/CSS tokens and are used by
+all existing HTML studios. An offline landing page connects the tools.
+Automated asset and accessible-color checks run in CI. Browser-device and
+screen-reader usability QA requires an actual target test environment.
