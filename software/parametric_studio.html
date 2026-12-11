@@ -43,6 +43,12 @@
 <label>Vertical pan<input id="camera-panY" type="range" min="-330" max="330" value="0"></label>
 <button id="camera-reset" type="button">Reset camera</button></div>
 <p class="helper">Keyboard-adjustable orthographic wireframe camera. Reference geometry only.</p></details>
+<details><summary>Static cable clearance experiment</summary>
+<p class="helper">Enter a manually chosen cable centerline in world coordinates (mm), one X,Y,Z point per line. This is not an automatic route or a verified bend simulation.</p>
+<label>Cable centerline<textarea id="cable-points" rows="4" placeholder="0,0,100&#10;0,50,150"></textarea></label>
+<div class="field-grid"><label>Diameter (mm)<input id="cable-diameter" type="number" min="0.1" step="0.1"></label><label>Minimum bend radius (mm)<input id="cable-radius" type="number" min="0.1" step="0.1"></label></div>
+<button id="cable-review" type="button">Review cable</button><button id="cable-clear" type="button">Clear cable preview</button>
+<p id="cable-status" role="status" aria-live="polite"></p></details>
 <canvas id="canvas" width="900" height="660" role="img" aria-label="Scale-aware illustrative cabinet, speakers, gantry, microphone and XLR. The status panel below contains text-based clearance warnings."></canvas>
 <p class="helper">Reference only. The green dot marks the nominal yaw datum; microphone/XLR bodies and structural volumes share one parameter source, but internal collisions and cable dynamics are not verified.</p>
 </div>
@@ -146,5 +152,6 @@ if (!Element.prototype.replaceChildren) {
 <script src="rig_presets.js"></script>
 <script src="warning_details_v09.js"></script>
 <script src="edit_history_v09.js"></script>
+<script src="cable_proxy_v09.js"></script>
 <script src="parametric_studio.js"></script>
 </body></html>
