@@ -76,6 +76,17 @@ function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
  else{u=x+z*.55;w=-y+z*.20}
  return [origin[0]+u*scale,origin[1]+w*scale];
 }
+let cablePreview=null;
+$("cable-review").onclick=()=>{
+ try{
+ const points=$("cable-points").value.trim().split(/\r?\n/).map(line=>line.split(",").map(finiteValue));
+ const diameter=finiteValue($("cable-diameter").value),radius=finiteValue($("cable-radius").value);
+ const e=config.enclosure;
+ OMBCableProxyV09.evaluate(points,diameter,radius,{min:[-e.width/2+e.margin,-e.height/2+e.margin,e.margin],max:[e.width/2-e.margin,e.height/2-e.margin,e.depth-e.margin]});
+ cablePreview={points,diameter,radius};draw();
+ }catch(err){cablePreview=null;draw();$("cable-status").textContent="Cable review refused: "+err.message;}
+};
+$("cable-clear").onclick=()=>{cablePreview=null;draw();};
 function draw(){
  const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
  const e=config.enclosure,s=config.structure,mode=$("view").value;
@@ -115,6 +126,15 @@ function draw(){
    const rgba=name==="microphone"?"#bdd3df":"#d6a16c";
    if(mode==="orbit"){for(const x of [min[0],max[0]])for(const y of [min[1],max[1]])line([x,y,min[2]],[x,y,max[2]],rgba);polygon(face.map(v=>[v[0],v[1],max[2]]),rgba);}
    polygon(face,rgba,name==="microphone"?"#7c9fa831":"#cd985b30");
+ }
+ $("cable-status").textContent="";
+ if(cablePreview){
+ try{
+ const {points,diameter,radius}=cablePreview;
+ const cable=OMBCableProxyV09.evaluate(points,diameter,radius,{min:[-W+e.margin,-H+e.margin,e.margin],max:[W-e.margin,H-e.margin,D-e.margin]});
+ for(let i=1;i<points.length;i++)line(points[i-1],points[i],cable.warnings.length?"#e1b06b":"#67b3a5",Math.max(2,Math.min(16,diameter*scale)));
+ $("cable-status").textContent=(cable.warnings.join(" · ")||"No static cable proxy warnings.")+" Manual route only; no motion approval. Not saved in scene profiles.";
+ }catch(err){$("cable-status").textContent="Cable review unavailable: "+err.message;}
  }
  const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
  ctx.fillStyle="#dce8ee";ctx.font="12px system-ui";ctx.fillText("Nominal yaw datum",px+9,py-6);

@@ -1,0 +1,10 @@
+const assert=require("assert");
+const {evaluate}=require("../software/cable_proxy_v09.js");
+const bounds={min:[0,0,0],max:[100,100,100]};
+assert.deepStrictEqual(evaluate([[10,10,10],[90,10,10]],4,10,bounds).warnings,[]);
+assert(evaluate([[1,10,10],[90,10,10]],4,10,bounds).warnings.includes("cable:segment:1:outside_enclosure"));
+assert(evaluate([[10,10,10],[15,10,10],[15,15,10]],4,20,bounds).warnings.includes("cable:vertex:1:insufficient_bend_space"));
+assert.strictEqual(evaluate([[10,10,10],[90,10,10]],4,10,bounds).safe_motion_approved,false);
+assert.throws(()=>evaluate([[10,10,10],[10,10,10]],4,10,bounds));
+assert.throws(()=>evaluate([[10,10,10],[90,10,10]],-4,10,bounds));
+console.log("Cable proxy regression cases passed");
