@@ -7,10 +7,10 @@ const numeric=(v,n)=>{if(typeof v!=="number"||!Number.isFinite(v))throw Error(n+
 function validate(profile){
  const errors=[],e=profile&&profile.enclosure,s=profile&&profile.structure,t=profile&&profile.travel;
  if(!e||!s||!t||!Array.isArray(profile.speakers)){return ["Missing enclosure/structure/travel/speakers"];}
- for(const [k,v] of Object.entries(e)){
+ for(const k of ["width","height","depth","margin"]){const v=e[k];
   if(typeof v!=="number"||!Number.isFinite(v)|| (k==="margin"?v<0:v<=0))errors.push("Invalid enclosure."+k);
  }
- for(const [k,v] of Object.entries(s)){
+ for(const k of ["profile","side_inset","top_inset","gantry_z","bridge_depth","carriage_width","carriage_height","stage_width","stage_height","stage_length","cassette_width","cassette_height","cassette_depth"]){const v=s[k];
   if(typeof v!=="number"||!Number.isFinite(v)||v<=0)errors.push("Invalid structure."+k);
  }
  for(const k of ["x","y","z","a"]){
