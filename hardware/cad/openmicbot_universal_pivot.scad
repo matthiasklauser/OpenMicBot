@@ -31,7 +31,7 @@ envelope=1; // 1 shows mic body and connector clearance proxies
 mic="MD421"; // "SM57", "MD421", "e906"
 xlr="angle"; // "straight" or "angle"; illustrative proxies
 angle=0;
-manual_slide=18; // distance of carriage from nominal center (preview only)
+manual_slide=18; // capsule proxy offset from yaw axis; zero aligns nominal centers
 function miclen(m)=m=="SM57"?157:m=="MD421"?215:134;
 function micwidth(m)=m=="SM57"?32:m=="MD421"?49:55;
 function micdepth(m)=m=="SM57"?32:m=="MD421"?46:34;
@@ -89,22 +89,29 @@ module carriage(){
   }
 }
 module mic_proxy(){
-  // Black box for clearance illustration, NOT manufacturer CAD or capsule datum.
+  // World axes for preview: X cabinet horizontal, Y distance away from grille,
+  // Z vertical (yaw axis). The preview plate and XY mic footprint lie in XY.
+  // Nominal manufacturer outer dimensions only, NOT original clip geometry.
   if(is_side(mic)){
-    color([.13,.16,.18,.55]) translate([-micwidth(mic)/2,-miclen(mic)*.25,-micdepth(mic)/2])
-      cube([micwidth(mic),miclen(mic),micdepth(mic)]);
-    color([.85,.56,.15,.65]) translate([0,-miclen(mic)*.25-45,0])
-      cube([20,70,26],center=true); // downward cable
+    // e906: broad front faces -Y, long body hangs vertically (Z).
+    color([.13,.16,.18,.55])
+      translate([-micwidth(mic)/2,-micdepth(mic)/2,-miclen(mic)/2])
+        cube([micwidth(mic),micdepth(mic),miclen(mic)]);
+    // XLR exits downward on -Z; no bend radius represented.
+    color([.85,.56,.15,.65])
+      translate([-11,-13,-miclen(mic)/2-65]) cube([22,26,65]);
   }else{
-    color([.13,.16,.18,.55]) translate([-micwidth(mic)/2,-micdepth(mic)/2,-18])
-      cube([micwidth(mic),micdepth(mic),miclen(mic)]);
+    // SM57 and MD 421: front near -Y, rear and XLR point toward +Y.
+    color([.13,.16,.18,.55])
+      translate([-micwidth(mic)/2,-18,-micdepth(mic)/2])
+        cube([micwidth(mic),miclen(mic),micdepth(mic)]);
     if(xlr=="straight"){
-      color([.85,.56,.15,.65]) translate([0,0,miclen(mic)-18+40])
-        cylinder(d=20,h=80,center=true);
+      color([.85,.56,.15,.65])
+        translate([-10,miclen(mic)-18,-10]) cube([20,80,20]);
     }else{
       color([.85,.56,.15,.65]){
-        translate([0,0,miclen(mic)-18+13]) cylinder(d=23,h=26,center=true);
-        translate([34,0,miclen(mic)-18+14]) cube([68,20,20],center=true);
+        translate([-11,miclen(mic)-18,-11]) cube([22,28,22]);
+        translate([0,miclen(mic)-6,-11]) cube([80,20,22]);
       }
     }
   }
@@ -115,6 +122,8 @@ module assembly(){
   rotate([0,0,angle])
     translate([0,0,housing_thickness+rotor_thickness+(exploded?22:0)]){
       rail();
+      // Green cross at nominal yaw center. Orange cross moves with carriage.
+      translate([0,0,rail_thickness+1]) color([.15,.85,.56]) capsule_cross();
       translate([0,manual_slide,rail_thickness+(exploded?6:0)]){
         carriage();
         if(envelope) translate([0,0,carriage_thickness+4]){
