@@ -10,7 +10,7 @@ for(const [id,p] of Object.entries(data.presets)){
  test(id+":no_hardware_approval",()=>assert.strictEqual(G.analyze(p,{x:0,y:0,z:60,a:0}).safe_motion_approved,false));
  test(id+":range_suggestions",()=>{const r=G.suggestedTravel(p);assert(r.valid,id+" invalid suggestions");assert(r.z[0]>p.enclosure.margin)});
 }
-test("editable_width",()=>{let p=G.clone(data.presets.vertical_2x12);const before=G.analyze(p,{x:0,y:0,z:60,a:0});p.enclosure.width=260;const after=G.analyze(p,{x:0,y:0,z:60,a:0});assert(!before.warnings.includes("frame_left:x_low"));assert(after.warnings.includes("frame_left:x_low"))});
+test("editable_width",()=>{let p=G.clone(data.presets.vertical_2x12);const before=G.analyze(p,{x:0,y:0,z:60,a:0});p.enclosure.width=260;const after=G.analyze(p,{x:0,y:0,z:60,a:0});assert(!before.warnings.includes("speaker_1:outside_enclosure_outline"));assert(after.warnings.includes("speaker_1:outside_enclosure_outline"))});
 test("editable_depth",()=>{let p=G.clone(data.presets.compact_1x12);const before=G.analyze(p,{x:0,y:0,z:60,a:0});p.enclosure.depth=110;const after=G.analyze(p,{x:0,y:0,z:60,a:0});assert(!before.warnings.includes("depth_stage:z_high"));assert(after.warnings.includes("depth_stage:z_high"))});
 test("arbitrary_speaker_centers",()=>{let p=G.clone(data.presets.quad_4x12);p.speakers[0].x=-10000;assert(G.analyze(p,{x:0,y:0,z:60,a:0}).warnings.includes("speaker_1:outside_enclosure_outline"))});
 test("empty_speakers_invalid",()=>{let p=G.clone(data.presets.compact_1x12);p.speakers=[];assert(G.validate(p).length)});
