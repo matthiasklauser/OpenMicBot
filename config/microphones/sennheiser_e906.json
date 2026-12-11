@@ -1,0 +1,14 @@
+{
+  "model": "sennheiser_e906",
+  "dimensions_mm": [
+    134,
+    55,
+    34
+  ],
+  "weight_g": 140,
+  "address": "side",
+  "capsule_offset_mm": null,
+  "holder_offset_mm": null,
+  "calibrated": false,
+  "source_status": "manufacturer nominal values from project discussion; verification pending"
+}
