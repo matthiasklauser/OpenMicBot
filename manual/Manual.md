@@ -144,3 +144,30 @@ assemblies or adding physically mated joints.
 Run `python3 scripts/mechanical_layout.py` for JSON pose warnings and
 `node tests/mechanical_layout.test.js` for lightweight browser geometry
 regressions. A complete, measured rig and safe-motion system do not exist.
+
+## 14. v0.4 mechanical interface audit (development)
+
+Open `software/xyza_studio.html` with the adjacent `mechanical_layout.js`
+and `interface_audit.js`. The current warning engine checks the
+mic/connector **and** portal/Z-stage/yaw-cassette reference boxes against
+the conceptual enclosure. It still cannot detect mechanical self-contact,
+original clips, flexible XLR cable contact, or unknown grille and cone
+geometry. Neither the 121-pose sampler nor an empty warning list
+authorizes physical motion.
+
+Run `python3 scripts/interface_audit.py --mic SM57 --z 30` to see the
+current grille-plane risk for the **75 mm-depth cassette centered at the
+nominal yaw pivot**. This is a real contradiction of the *current concept
+geometry*, not a measurement of the actual rig. The yaw cassette may
+need a mechanically engineered offset support or a different location.
+
+Open `hardware/cad/world_interface_preview.scad` to inspect the proposed
+local Z-up → global Y-up coordinate conversion, with a not-yet-engineered
+right-angle mounting bracket. Do not 3D-print and use this bracket as a
+load-bearing component.
+
+For future fabrication, record the real dimensions of the isolation
+cabinet, extrusion, guide rods, 3D-printer parts, original microphone
+clips and XLR connectors using
+`hardware/measurement_template_v04.csv`. No CR10 Mini tests are
+possible yet; none are claimed in this release.
