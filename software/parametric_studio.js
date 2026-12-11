@@ -129,5 +129,71 @@ $("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;
    migrated.warnings.join(" "):"Imported unverified scene for offline inspection only.";
  }catch(err){$("result").textContent="Import rejected: "+err.message}
 };
+function applySavedScene(scene){
+ config=clone(scene.rig);pose=clone(scene.pose);
+ capsuleOffset=clone(scene.manual_capsule_offset_mm);
+ $("mic").value=scene.microphone;$("connector").value=scene.connector;
+ suggestion=null;start=null;$("sweep").disabled=true;$("apply").disabled=true;
+ renderControls();draw();
+}
+let manager=null;
+const savedButtons=["saveLocal","loadLocal","duplicateLocal","renameLocal","deleteLocal"];
+function storageMessage(s){$("storageStatus").textContent=s;}
+function refreshSaved(){
+ const picker=$("savedSelect");picker.replaceChildren();
+ if(!manager){for(const id of savedButtons)$(id).disabled=true;return;}
+ const names=manager.list();
+ for(const entry of names){const op=document.createElement("option");op.value=entry.name;
+  op.textContent=entry.name;picker.append(op)}
+ for(const id of ["loadLocal","duplicateLocal","renameLocal","deleteLocal"])
+  $(id).disabled=!names.length;
+ $("saveLocal").disabled=false;
+}
+function savedAction(fn){
+ if(!manager)return;
+ try{fn();refreshSaved()}catch(err){storageMessage("Local profile action refused: "+err.message)}
+}
+try{
+ const storage=window.localStorage,probe="openmicbot.storage_probe";
+ storage.setItem(probe,"test");storage.removeItem(probe);
+ manager=new OMBSceneManagerV09.Manager(storage,OMBSceneProfileV09,OMBConfig);
+ storageMessage("Local designs are stored only in this browser. Export JSON to keep a portable backup.");
+}catch(err){
+ storageMessage("Browser storage unavailable. Export and import JSON files instead.");
+}
+$("saveLocal").onclick=()=>savedAction(()=>{
+ const name=$("savedName").value.trim();
+ const existing=manager.list().some(e=>e.name===name);
+ if(existing&&!window.confirm("Overwrite the existing local profile “"+name+"”?"))return;
+ const value=manager.save(name,{...sceneForCurrent(),pose:clone(pose)},{overwrite:existing});
+ $("savedSelect").value=value;
+ storageMessage("Saved “"+value+"” locally; this is not physical calibration.");
+});
+$("loadLocal").onclick=()=>savedAction(()=>{
+ const name=$("savedSelect").value;
+ if(!window.confirm("Replace the current editor contents with “"+name+"”? Export unsaved changes first."))return;
+ applySavedScene(manager.load(name));
+ $("savedName").value=name;
+ storageMessage("Loaded “"+name+"”. Motion hardware remains disabled.");
+});
+$("duplicateLocal").onclick=()=>savedAction(()=>{
+ const name=$("savedSelect").value,other=window.prompt("New name for duplicate",name+" copy");
+ if(other===null)return;
+ const created=manager.duplicate(name,other);$("savedName").value=created;
+ storageMessage("Duplicated “"+name+"” as “"+created+"”.");
+});
+$("renameLocal").onclick=()=>savedAction(()=>{
+ const name=$("savedSelect").value,other=window.prompt("Rename local profile",name);
+ if(other===null)return;
+ const newName=manager.rename(name,other);$("savedName").value=newName;
+ storageMessage("Renamed local profile to “"+newName+"”.");
+});
+$("deleteLocal").onclick=()=>savedAction(()=>{
+ const name=$("savedSelect").value;
+ if(!window.confirm("Permanently delete the browser-local design “"+name+"”?"))return;
+ manager.remove(name,{confirmed:true});
+ storageMessage("Deleted the local design “"+name+"”. Exported JSON files are unaffected.");
+});
+refreshSaved();
 resetProfile("vertical_2x12");
 })();
