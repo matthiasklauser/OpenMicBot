@@ -20,3 +20,62 @@ Disassembly, CAD, print settings, assembly, wiring, firmware recovery, calibrati
 
 ## Offline mechanical preview (v0.2)
 Set enclosure width, height, depth and speaker spacing. Choose microphone and XLR type. Adjust the manual capsule offset to visualize alignment error. The preview uses rectangular proxies and estimated connector/holder geometry. Warnings cover enclosure boundaries only, not internal mechanism or flexible cable collisions. Mark a start and check a sampled move with identical setup. Never use a clear result as permission to move physical hardware. Export presets for later use.
+
+## 10. Parametric pivot and bearing cassette (development preview)
+
+The project includes editable OpenSCAD sources:
+
+- `hardware/cad/openmicbot_universal_pivot.scad` — bearing plate, rotor,
+  slotted manual-adjustment rail and original-holder carriage.
+- `hardware/cad/pivot_bearing_cassette.scad` — separate two-bearing yaw
+  cassette with shaft and retaining-component placeholders.
+
+These are **concept models**. Do not mount a microphone, power a motor, or
+print these parts for operational service. The actual bearing/shaft selection,
+shaft-to-rotor torque connection, mic-clip retention, GT2 drive coupling and
+enclosure clearance remain unresolved.
+
+### Rendering and inspection
+
+Install an OpenSCAD version compatible with your operating system or inspect
+the CAD-generated STL artifacts attached to the GitHub Actions validation
+workflow (artifacts expire after seven days). Example commands:
+
+```bash
+openscad -o /tmp/pivot-concept.stl \
+  hardware/cad/openmicbot_universal_pivot.scad
+
+openscad -o /tmp/cassette-concept.stl \
+  hardware/cad/pivot_bearing_cassette.scad
+```
+
+The generated solids are review aids, not manufactured or validated parts.
+The Fusion 360 native assembly is still planned.
+
+### Reference clearance and load studies
+
+From the repository root:
+
+```bash
+python3 scripts/check_pivot_envelope.py \
+  --microphone md421 --connector straight \
+  --pivot-distance-mm 35
+
+python3 scripts/pivot_load_case.py \
+  --mass-kg 1 --offset-mm 180 \
+  --bearing-spacing-mm 28 --factor 3
+```
+
+These estimate enclosure boundary warnings and an idealized bearing-reaction
+couple, respectively. Their inputs are examples, not measured dimensions of
+this particular isolation cabinet. Neither program is a safety certification.
+
+### Before physical assembly
+
+Identify actual bearings, precision shaft, metal shaft collars, bearing
+preload/retention, clip threads, fastener engagement and the enclosure
+dimensions. Check the MD 421 original clip's retention and the e906's downward
+XLR connector. Design and test a physical limit stop, cable service loop,
+strain relief, anti-drop measures for vertical motion and a real emergency
+stop. Only then make an approved bill of materials, print set, cut list and
+full assembly procedure.
