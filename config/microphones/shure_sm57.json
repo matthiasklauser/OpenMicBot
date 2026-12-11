@@ -1,0 +1,14 @@
+{
+  "model": "shure_sm57",
+  "dimensions_mm": [
+    157,
+    32,
+    32
+  ],
+  "weight_g": 284,
+  "address": "end",
+  "capsule_offset_mm": null,
+  "holder_offset_mm": null,
+  "calibrated": false,
+  "source_status": "manufacturer nominal values from project discussion; verification pending"
+}
