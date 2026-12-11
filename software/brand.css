@@ -1,0 +1,44 @@
+/* OpenMicBot Design System 1.0 — locally bundled, no font/network requests.
+   Source of truth: assets/brand/tokens.json, and BRAND_GUIDELINES.md. */
+:root{
+ --omb-midnight:#0E1720;
+ --omb-slate:#223543;
+ --omb-slate-raised:#30495B;
+ --omb-mint:#69D5B9;
+ --omb-blue:#78C7FF;
+ --omb-copper:#F2B35D;
+ --omb-mist:#EEF6FA;
+ --omb-muted:#B7C8D1;
+ --omb-outline:#47687D;
+ --omb-danger:#FFB4A5;
+ --omb-focus:#FFDB91;
+ --omb-font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --omb-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+ --omb-radius:12px;
+ color-scheme:dark;
+}
+body{background:var(--omb-midnight);color:var(--omb-mist);font-family:var(--omb-font)}
+h1,h2,h3{letter-spacing:-.02em}
+button,input,select,textarea{font:inherit}
+input,select,textarea{accent-color:var(--omb-mint)}
+button{cursor:pointer;min-height:40px}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--omb-focus);outline-offset:3px}
+a{color:var(--omb-blue);text-underline-offset:3px}
+a:hover{color:var(--omb-mint)}
+.omb-app-header{display:flex;align-items:center;gap:14px;max-width:1320px;margin:0 auto 18px;padding:8px 0 15px;border-bottom:1px solid var(--omb-outline)}
+.omb-app-header img{width:min(360px,100%);height:auto;max-height:90px;object-fit:contain;object-position:left center;flex:0 1 360px}
+.omb-header-copy{font-size:13px;color:var(--omb-muted);margin-left:auto;text-align:right}
+.omb-app-subtitle{color:var(--omb-muted);font-size:13px}
+.omb-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--omb-outline);border-radius:100px;background:var(--omb-slate);color:var(--omb-muted);font-size:12px}
+.omb-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--omb-copper)}
+.omb-wordmark{font-weight:800;letter-spacing:-.03em}.omb-wordmark span{color:var(--omb-mint)}
+.omb-panel{background:var(--omb-slate);border:1px solid var(--omb-outline);border-radius:var(--omb-radius)}
+.omb-technical{font-family:var(--omb-mono);font-variant-numeric:tabular-nums}
+.omb-muted{color:var(--omb-muted)}
+@media(max-width:680px){
+ .omb-app-header{gap:8px;align-items:flex-start;flex-wrap:wrap}
+ .omb-app-header img{width:240px;max-width:100%}
+ .omb-header-copy{width:100%;margin-left:0;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}

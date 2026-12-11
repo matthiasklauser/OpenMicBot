@@ -1,6 +1,23 @@
+<p align="center"><img src="assets/brand/github-banner.svg" alt="OpenMicBot — open-source robotic microphone positioning" width="100%"></p>
+
 # OpenMicBot
 
+**Open-source robotic microphone positioning** · Reuse-first, four-axis experimental design · Offline studio tools
+
+[Start here: all offline design tools](software/index.html) · [Parametric Rig Studio](software/parametric_studio.html) · [Brand guidelines](assets/brand/BRAND_GUIDELINES.md) · [Design assets](assets/brand) · [UX review](software/UX_REVIEW.md)
+
+
 Open-source four-axis microphone positioner for guitar speaker cabinets, designed around recycled 3D-printer parts and an offline virtual studio.
+
+## Brand & design system
+
+The [OpenMicBot identity](assets/brand/BRAND_GUIDELINES.md) is maintained
+as editable SVG files: [horizontal logo](assets/brand/logo-primary.svg),
+[standalone mark](assets/brand/logo-symbol.svg),
+[favicon](assets/brand/favicon.svg), [GitHub header](assets/brand/github-banner.svg),
+plus [colors and type tokens](assets/brand/tokens.json).
+All offline UI pages load [shared brand CSS](software/brand.css), without
+remote font or image dependencies.
 
 ## Project status
 

@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>OpenMicBot · Parametric Rig Studio</title>
+<link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+<link rel="stylesheet" href="brand.css">
 <link rel="stylesheet" href="parametric_studio.css">
 </head>
 <body>
 <main>
 <header>
-<p class="eyebrow">OpenMicBot / Design workspace</p>
+<div class="omb-app-header"><img src="../assets/brand/logo-primary.svg" alt="OpenMicBot" width="360" height="83"><span class="omb-header-copy"><span class="omb-chip">Offline concept studio</span></span></div><p class="eyebrow">Mechanical design workspace</p>
 <h1>Parametric Rig Studio</h1>
 <p class="note intro">Explore cabinets of any size without hardware or measured dimensions. Every profile is a reference design, not verified machine travel.</p>
 <ol class="workflow" aria-label="Suggested workflow">
@@ -91,6 +93,15 @@
 </div>
 <footer><p class="helper">Offline design tool · Motion control disabled · Approximate exterior checks only · Original microphone clips, cable bending and load cases require separate validation.</p></footer>
 </main>
+<script>
+window.addEventListener("error", function(event) {
+ var node = document.getElementById("status");
+ if (node) {
+   node.className = "error";
+   node.textContent = "Offline Studio failed to initialize: " + (event.message || "unknown script error") + ". Check local files and refresh.";
+ }
+});
+</script>
 <script src="mechanical_layout.js"></script>
 <script src="rig_profiles.js"></script>
 <script src="rig_presets.js"></script>

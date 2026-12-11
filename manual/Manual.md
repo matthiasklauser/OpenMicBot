@@ -266,3 +266,15 @@ This adapts enclosure dimensions, speaker center coordinates and proposed
 axis ranges. All original microphone/connector bounding proxies remain
 illustrative. No verified cable, mechanical joint or hardware limits are
 inferred from a custom rig file.
+
+## 20. OpenMicBot identity and offline tool launcher
+
+Open `software/index.html` to navigate between the project's design tools.
+All five existing browser previews now load the same `software/brand.css`,
+OpenMicBot wordmark and SVG favicon without accessing the network. The logo
+and color specifications are in `assets/brand/BRAND_GUIDELINES.md`, with
+editable source vectors in `assets/brand`.
+
+The teal targeting reticle is branding, not a sensor readout, actual verified
+capsule center or safe-motion indicator. No design-system change enables
+hardware movement. Mac Catalina/Safari manual validation remains pending.
