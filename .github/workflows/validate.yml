@@ -75,7 +75,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py scripts/geometry_v09.py scripts/export_scene_scad_v09.py scripts/release_gate.py scripts/ux_browser_smoke.py scripts/sync_github_project.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py scripts/profile_adapter.py scripts/geometry_v09.py scripts/export_scene_scad_v09.py scripts/holder_alignment_v09.py scripts/release_gate.py scripts/ux_browser_smoke.py scripts/sync_github_project.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
@@ -208,6 +208,19 @@ jobs:
             openscad -o "/tmp/omb-cad/canonical-$rig.csg"               "/tmp/omb-cad/canonical-$rig.scad"
             test -s "/tmp/omb-cad/canonical-$rig.csg"
           done
+      - name: Report missing original-clip adjustment evidence
+        run: |
+          python3 scripts/holder_alignment_v09.py --mic SM57 > /tmp/omb-cad/holder-alignment-sm57.json
+          python3 scripts/holder_alignment_v09.py --mic MD421 > /tmp/omb-cad/holder-alignment-md421.json
+          python3 scripts/holder_alignment_v09.py --mic e906 > /tmp/omb-cad/holder-alignment-e906.json
+          python3 - <<'PY'
+          import json,glob
+          for p in glob.glob('/tmp/omb-cad/holder-alignment-*.json'):
+            report=json.load(open(p))
+            assert report['status']=='BLOCKED_MISSING_MEASUREMENTS'
+            assert not report['safe_motion_approved']
+            assert report['required_manual_adjustment_mm'] is None
+          PY
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
       - name: Upload conceptual CAD STLs for inspection
