@@ -19,8 +19,12 @@ jobs:
           node tests/geometry.test.js
           node tests/mechanical_layout.test.js
           node tests/interface_audit.test.js
+          node tests/rig_profiles.test.js
           node --check software/mechanical_layout.js
           node --check software/interface_audit.js
+          node --check software/rig_profiles.js
+          node --check software/rig_presets.js
+          node --check software/parametric_studio.js
           node --check software/pivot_lab.js
           node - <<'JS'
           const fs=require('fs'),vm=require('vm');
@@ -36,7 +40,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate Python syntax and JSON files
         run: |
-          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
+          python -m py_compile software/diagnostics.py scripts/check_pivot_envelope.py scripts/pivot_load_case.py scripts/pivot_belt_layout.py scripts/pivot_stack.py scripts/pivot_cable_preview.py scripts/pivot_internal_interference.py scripts/mechanical_layout.py scripts/interface_audit.py scripts/pivot_feasibility.py scripts/feasibility_matrix.py scripts/shaft_bending.py scripts/calibration_validate.py scripts/export_rig_scad.py hardware/fusion360/OpenMicBotConcept.py hardware/fusion360/OpenMicBotXYZAConcept.py
           python - <<'PY'
           import json, pathlib
           for root in (pathlib.Path('config'), pathlib.Path('hardware/fusion360')):
@@ -131,6 +135,13 @@ jobs:
           assert not r['motion_authorized']
           assert len(r['missing_or_unverified'])>20
           PY
+      - name: Generate and compile all dimension-variant rig examples
+        run: |
+          for preset in compact_1x12 vertical_2x12 horizontal_2x12 quad_4x12; do
+            python3 scripts/export_rig_scad.py --preset "$preset" --out "/tmp/omb-cad/profile-$preset.scad"
+            openscad -o "/tmp/omb-cad/profile-$preset.csg" "/tmp/omb-cad/profile-$preset.scad"
+            test -s "/tmp/omb-cad/profile-$preset.csg"
+          done
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
       - name: Upload conceptual CAD STLs for inspection
@@ -141,4 +152,5 @@ jobs:
             /tmp/omb-cad/*.stl
             /tmp/omb-cad/*.csg
             /tmp/omb-cad/*.json
+            /tmp/omb-cad/profile-*.scad
           retention-days: 7
