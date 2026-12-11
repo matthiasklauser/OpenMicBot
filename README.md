@@ -112,3 +112,8 @@ With Node.js installed, run `node tests/geometry.test.js`. These are reference-g
 ## Safety
 
 Do not connect the simulation to motors, repurpose heater outputs, or flash a CR-10 controller using these files. Physical motion requires board identification, homing, mechanical endstops, emergency-stop planning, anti-drop measures, cable-clearance verification, and testing.
+
+The [calibration template](config/calibration_template_v06.json) explicitly
+keeps the original holders, capsules, XLR and enclosure dimensions **unknown**.
+Run `python3 scripts/calibration_validate.py` to identify missing inputs;
+this never enables machine motion.
