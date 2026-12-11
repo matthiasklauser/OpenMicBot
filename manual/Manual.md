@@ -123,3 +123,24 @@ preview. No motors or hardware commands are available in Pivot Lab.
 **e906 caution:** a 70 mm holder lift and right-angle XLR are still only
 an idea; do not make a printed spacer or buy an angle connector until the
 actual original clip, physical clearance and loads have been verified.
+
+## 13. v0.3 mechanical integration studio
+
+Open `software/xyza_studio.html` in a compatible offline browser. Choose
+microphone, XLR type, upper/lower speaker, front/top/side/isometric view and
+the X/Y/Z/A pose. Mark a start pose and use **Check 121 sampled poses**.
+The button checks **only rectangular microphone and connector proxies**
+against the illustrative enclosure boundary, plus hypothetical travel bounds.
+It does **not** check internal rails, original microphone clips, cable
+bending or exact physical components. It never authorizes or commands motors.
+
+`config/mechanical_layout_v03.json` is the authoritative reference
+convention for full-machine world coordinates in this branch:
+X horizontally across grille, Y vertically up, Z perpendicular away from
+grille, and A yaw around Y. Older pivot-only SCAD references use local
+Z-up coordinates. See `hardware/cad/XYZA_INTEGRATION.md` before combining
+assemblies or adding physically mated joints.
+
+Run `python3 scripts/mechanical_layout.py` for JSON pose warnings and
+`node tests/mechanical_layout.test.js` for lightweight browser geometry
+regressions. A complete, measured rig and safe-motion system do not exist.
