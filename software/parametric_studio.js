@@ -18,7 +18,7 @@ function fillSection(id,obj,names){const el=$(id);el.replaceChildren();for(const
 function renderSpeakers(){
  const el=$("speakers");el.replaceChildren();
  config.speakers.forEach((s,i)=>{const div=document.createElement("div");div.className="speaker";const heading=document.createElement("span");heading.textContent="Speaker "+(i+1)+" ";const remove=document.createElement("button");remove.textContent="Remove";remove.type="button";remove.setAttribute("aria-label","Remove speaker "+(i+1));remove.disabled=config.speakers.length<=1;remove.onclick=()=>{if(config.speakers.length<=1)return;config.speakers.splice(i,1);start=null;$("sweep").disabled=true;renderControls();draw()};div.append(heading,remove);const grid=document.createElement("div");grid.className="field-grid";
- for(const key of ["x","y","diameter"])grid.append(field(key,s[key],v=>{s[key]=v},1));div.append(grid);el.append(div)});
+ for(const key of ["x","y","diameter"])grid.append(field(key,s[key],v=>{s[key]=v;renderTargets()},1));div.append(grid);el.append(div)});
 }
 function renderTravel(){
  const el=$("travel");el.replaceChildren();
@@ -37,7 +37,7 @@ function renderTargets(){
 function renderControls(){
  fillSection("enclosure",config.enclosure,keysEnclosure);
  fillSection("structure",config.structure,keysStructure);
- renderSpeakers();renderTravel();renderPose();renderTargets();
+ renderSpeakers();renderTravel();renderPose();renderTargets();$("add").disabled=config.speakers.length>=16;
 }
 function resetProfile(key){config=clone(OMBPresetProfiles[key]);pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw()}
 function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
@@ -91,7 +91,7 @@ function draw(){
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
 }
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
-$("view").onchange=draw;$("mic").onchange=draw;$("connector").onchange=draw;$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
+$("view").onchange=draw;$("mic").onchange=()=>{start=null;$("sweep").disabled=true;draw()};$("connector").onchange=()=>{start=null;$("sweep").disabled=true;draw()};$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
 $("add").onclick=()=>{if(config.speakers.length>=16)return;config.speakers.push({x:0,y:0,diameter:305});start=null;$("sweep").disabled=true;renderControls();draw()};
 $("suggest").onclick=()=>{try{suggestion=OMBConfig.suggestedTravel(config);$("apply").disabled=!suggestion.valid;$("result").textContent=suggestion.valid?"Suggested limits: X "+suggestion.x.join(" to ")+" mm · Y "+suggestion.y.join(" to ")+" mm · Z "+suggestion.z.join(" to ")+" mm. Apply only to this offline design.":"The enclosure leaves no valid suggested travel. Revise geometry.";}catch(err){$("result").textContent=err.message}};
 $("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textContent="Calculate a valid suggestion first.";return}for(const k of keys)config.travel[k]=clone(suggestion[k]);suggestion=null;$("apply").disabled=true;renderTravel();draw();$("result").textContent="Suggested bounds applied to THIS OFFLINE PROFILE ONLY. Not calibrated hardware limits."};
