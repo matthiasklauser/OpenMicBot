@@ -309,3 +309,12 @@ use **Export JSON profile** as a portable backup.
 This never saves machine firmware configuration, enables motors, verifies
 original microphone clips or authorizes physical movement. For details,
 see `software/SCENE_MANAGER_V09.md`.
+
+## 23. Release evidence is not permission for hardware motion
+
+Open `hardware/RELEASE_READINESS.md` for two independent evidence tracks:
+software source validation versus actual physical rig validation. The
+`scripts/release_gate.py` report lists all currently unknown hardware
+release requirements and **always** returns powered-motion and
+manufacturing approval as false. No source-only CI result can certify
+passive fall protection, original mic holders or emergency-stop behavior.
