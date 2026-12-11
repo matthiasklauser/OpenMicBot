@@ -1,0 +1,67 @@
+{
+  "schema": "openmicbot.holder_adjustment.v0.9",
+  "units": "mm",
+  "validated": false,
+  "reference_frame": "World X right, Y up, Z away from grille. A yaw about +Y. Shaft axis at intended acoustic capsule X/Z datum.",
+  "assumptions": [
+    "Each original microphone clip is mounted on a separately lockable manual X/Y/Z stage; this is a geometric design requirement, not a built mechanism.",
+    "Measured capsule_center_relative_to_clip_mm and clip_attachment_reference_mm must share the same world-parallel zero-yaw coordinate frame.",
+    "Adjustment ranges remain null until a real holder/slide selection and physical measurement.",
+    "No threaded insert or original microphone clip is yet selected/verified.",
+    "Y-offset changes capsule height, but only X/Z residual creates yaw arc."
+  ],
+  "ranges": {
+    "SM57": {
+      "x": [
+        null,
+        null
+      ],
+      "y": [
+        null,
+        null
+      ],
+      "z": [
+        null,
+        null
+      ]
+    },
+    "MD421": {
+      "x": [
+        null,
+        null
+      ],
+      "y": [
+        null,
+        null
+      ],
+      "z": [
+        null,
+        null
+      ]
+    },
+    "e906": {
+      "x": [
+        null,
+        null
+      ],
+      "y": [
+        null,
+        null
+      ],
+      "z": [
+        null,
+        null
+      ]
+    }
+  },
+  "required_mechanical_features": [
+    "original clip retained without modification",
+    "3/8-16 or 5/8-27 interface after original holder thread is identified",
+    "positive manual X/Y/Z locks",
+    "graduated adjustment scales",
+    "metal shaft and reliable retention",
+    "no XLR or cable conflict across yaw sweep"
+  ],
+  "safe_motion_approved": false,
+  "manufacturing_approved": false
+}
