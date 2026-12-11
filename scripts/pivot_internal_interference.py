@@ -46,10 +46,14 @@ def rotate_center(x,y,angle):
 def mic_boxes(mic,connector,slide,z_capsule=144):
     if mic=="e906":
         # e906 has body height 134 mm centered on capsule datum.
-        return {
-            "mic_body":(0,slide,55,34,z_capsule-67,z_capsule+67),
-            "xlr_proxy":(0,slide,20,24,z_capsule-67-55,z_capsule-67)
-        }
+        bottom=z_capsule-67
+        boxes={"mic_body":(0,slide,55,34,bottom,z_capsule+67)}
+        if connector=="straight":
+            boxes["xlr_proxy"]=(0,slide,20,24,bottom-55,bottom)
+        else:
+            boxes["xlr_proxy"]=(0,slide,22,24,bottom-28,bottom)
+            boxes["angled_cable_exit"]=(37.5,slide,75,20,bottom-28,bottom-6)
+        return boxes
     length=157 if mic=="sm57" else 215
     width=32 if mic=="sm57" else 49
     thick=32 if mic=="sm57" else 46
@@ -66,12 +70,12 @@ def mic_boxes(mic,connector,slide,z_capsule=144):
     return boxes
 
 def evaluate(mic="e906",connector="angle",slide=0,angle_min=-60,
-             angle_max=60,samples=120,z_capsule=144):
+             angle_max=60,samples=120,z_capsule=144,height_lift=0):
     if mic not in ("e906","sm57","md421") or connector not in ("angle","straight"):
         raise ValueError("invalid microphone or connector")
     if samples<1 or angle_max<angle_min:
         raise ValueError("invalid angular sampling")
-    boxes=mic_boxes(mic,connector,slide,z_capsule)
+    boxes=mic_boxes(mic,connector,slide,z_capsule+height_lift)
     warnings=set()
     examples=[]
     for i in range(samples+1):
@@ -86,13 +90,21 @@ def evaluate(mic="e906",connector="angle",slide=0,angle_min=-60,
                     if tag not in warnings:
                         examples.append({"collision":tag,"yaw_deg":round(angle,2)})
                     warnings.add(tag)
+            # Rail follows yaw angle with the microphone, at Z=109..117 mm.
+            rail=moved_rect(0,0,42,180,angle)
+            if min(z2,117)>max(z1,109) and poly_overlap(moving,rail):
+                tag=moving_name+" intersects rotating_adjustment_rail"
+                if tag not in warnings:
+                    examples.append({"collision":tag,"yaw_deg":round(angle,2)})
+                warnings.add(tag)
     return {"mic":mic,"connector":connector,"angle_deg":[angle_min,angle_max],
             "samples":samples+1,"z_capsule_mm":z_capsule,
+            "height_lift_mm":height_lift,
             "internal_proxy_clashes":sorted(warnings),
             "first_detected_samples":examples,
             "certified":False,
             "limitations":["only rectangular body approximations",
-                           "holder, GT2 belt, rails, wires, original XLR and cabin not modeled",
+                           "holder, GT2 belt, guide bearings, wires, original XLR and cabin not modeled",
                            "not a continuous sweep, no clearance margin",
                            "no validated reference datums or physically measured parts"]}
 
@@ -105,6 +117,7 @@ def main():
     p.add_argument("--angle-max",type=float,default=60)
     p.add_argument("--samples",type=int,default=120)
     p.add_argument("--z-capsule",type=float,default=144)
+    p.add_argument("--height-lift",type=float,default=0)
     args=p.parse_args()
     print(json.dumps(evaluate(**{k.replace("-","_"):v for k,v in vars(args).items()}),indent=2))
 
