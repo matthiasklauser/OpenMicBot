@@ -21,14 +21,14 @@ jobs:
           import json, os, sys, urllib.parse, urllib.request, urllib.error
           BASE="https://api.github.com/repos/matthiasklauser/OpenMicBot"
           HEADS={
-    "feature/parametric-pivot-v0.2.1": ("557078bee7594f182c229842cb02292ff2100480", 2),
-    "feature/v0.3-xyza-integration": ("50389a443c8de3096aa395cc4a9273549df28ae6", 7),
-    "feature/v0.4-mechanical-interfaces": ("e62c13634e2587fce5b0eb05e74085c91ff69bbf", 8),
-    "feature/v0.5-pivot-feasibility": ("f1f554f76d679e564e09a52a40e1c8bc83183913", 10),
-    "feature/v0.6-feasibility-matrix": ("e1cfb5043cd6a53bdf76a0699e1069eb099c50c3", 11),
-    "feature/v0.7-configurable-rigs": ("1753f95edc017bdbaec77e9a6a60a3954d64a032", 15),
-    "feature/ux-parametric-studio": ("ba2043d61f6bf1fec1b0bf418b588d6934edca4d", 15),
-    "feature/v0.8-brand-system-and-ux": ("d331b310eeb6fe73b31c2ed55d3fb1a2dabcaf4a", 16),
+          "feature/parametric-pivot-v0.2.1": ("557078bee7594f182c229842cb02292ff2100480", 2),
+          "feature/v0.3-xyza-integration": ("50389a443c8de3096aa395cc4a9273549df28ae6", 7),
+          "feature/v0.4-mechanical-interfaces": ("e62c13634e2587fce5b0eb05e74085c91ff69bbf", 8),
+          "feature/v0.5-pivot-feasibility": ("f1f554f76d679e564e09a52a40e1c8bc83183913", 10),
+          "feature/v0.6-feasibility-matrix": ("e1cfb5043cd6a53bdf76a0699e1069eb099c50c3", 11),
+          "feature/v0.7-configurable-rigs": ("1753f95edc017bdbaec77e9a6a60a3954d64a032", 15),
+          "feature/ux-parametric-studio": ("ba2043d61f6bf1fec1b0bf418b588d6934edca4d", 15),
+          "feature/v0.8-brand-system-and-ux": ("d331b310eeb6fe73b31c2ed55d3fb1a2dabcaf4a", 16),
           }
           def api(method, endpoint):
               req=urllib.request.Request(
