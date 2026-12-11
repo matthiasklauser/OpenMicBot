@@ -1,12 +1,12 @@
 name: OpenMicBot development task
-description: Planned work for the OpenMicBot GitHub Project (CAD, simulation, software, hardware, UX, etc.)
+description: Planned work for OpenMicBot tracked in GitHub Issues (CAD, simulation, software, hardware, UX, etc.)
 title: "[Area] Short task outcome"
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        **Single work queue:** link this Issue to the OpenMicBot GitHub Project.
+        **Single work queue:** GitHub Issues. Do not duplicate tasks in GitHub Projects.
         Document real acceptance criteria. Concept-code CI does not authorize hardware motion.
   - type: dropdown
     id: area
