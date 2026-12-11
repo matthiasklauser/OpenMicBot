@@ -1,7 +1,14 @@
 # Roadmap
 
-The current development branch (`feature/parametric-pivot-v0.2.1`) is
-**v0.2.5-dev**, not a released or physically validated robot.
+The current development baseline is **v0.8.0-dev** on `main`.
+All software/geometry development remains a conceptual preview,
+**not a released, manufactured or physically validated robot**.
+
+**Active development priorities and completion status are tracked in the
+[GitHub Project workflow](PROJECT_WORKFLOW.md) and its
+[open linked Issues](https://github.com/matthiasklauser/OpenMicBot/issues).
+This roadmap summarizes technical directions but is no longer the execution
+queue.**
 
 1. **Foundation — implemented as an offline preview.** Basic configuration, manual, software geometry and read-only CR10 diagnostics.
 2. **Mechanics — in progress.** OpenSCAD pivot, bearing cassette, drive and Z stage. Fusion API concept generator exists but has not run inside Fusion. Mechanical joints, real mic clips, axial supports, hard stops and manufacturable tolerance stacks are not engineered.
@@ -11,7 +18,9 @@ The current development branch (`feature/parametric-pivot-v0.2.1`) is
 6. **Physical build — blocked.** No cut list, validated printed parts, emergency stop, anti-drop hardware or complete BOM.
 7. **Studio release — future.** Mac Catalina compatibility, repeatability, acoustic noise, Cubase workflow, documentation and safety review remain untested.
 
-Tracked work: #1 (pivot), #3 (cable), #4 (native Fusion assembly), #5 (Z stage).
+Tracked work: #1, #3, #4, #5, #6, #9 for mechanical/CAD blockers; #17 for
+GitHub Project onboarding; #23 for the unified parametric geometry kernel,
+plus the full plan in [planning/PROJECT_BOARD.md](planning/PROJECT_BOARD.md).
 
 ## Long term
 Two independent microphone positioning assemblies, Raspberry Pi, MIDI/Cubase
