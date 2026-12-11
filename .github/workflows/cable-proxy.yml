@@ -18,3 +18,4 @@ jobs:
           python-version: '3.12'
       - run: python tests/cable_proxy_parity.py
       - run: python tests/cable_glb_export.py
+      - run: node tests/cable_anchor_v09.test.js
