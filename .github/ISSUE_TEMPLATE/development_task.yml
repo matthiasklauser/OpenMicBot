@@ -1,0 +1,78 @@
+name: OpenMicBot development task
+description: Planned work for the OpenMicBot GitHub Project (CAD, simulation, software, hardware, UX, etc.)
+title: "[Area] Short task outcome"
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Single work queue:** link this Issue to the OpenMicBot GitHub Project.
+        Document real acceptance criteria. Concept-code CI does not authorize hardware motion.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Planning
+        - Simulation
+        - Mechanical
+        - CAD
+        - Cable
+        - Safety
+        - Hardware
+        - Firmware
+        - Software
+        - UX
+        - DAW
+        - Audio
+        - QA
+        - Documentation
+        - Future
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: ["P0 - blocker/safety", "P1 - next", "P2 - later", "P3 - future"]
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target version
+      placeholder: "v0.9, v1.0, v1.1, Future, Ongoing"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Goal and rationale
+      description: Explain what the user or system can do after this work.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Include objective tests and review criteria.
+      placeholder: |
+        - [ ] Expected behavior implemented
+        - [ ] Tests pass
+        - [ ] Docs and affected profiles updated
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies, blockers and assumptions
+      description: Link existing Issue numbers, missing physical measurements and safety limits.
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Physical motion and safety
+      options:
+        - label: I understand that passing software tests does not certify CAD, original microphone holders, cables, motor control, or physical movement.
+          required: true
