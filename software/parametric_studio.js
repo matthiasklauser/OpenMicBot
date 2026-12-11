@@ -6,8 +6,8 @@ const keys=["x","y","z","a"],poseDefault={x:0,y:0,z:60,a:0};
 function sceneForCurrent(){return {schema:"openmicbot.scene.v0.9",units:"mm",
  hardware_enabled:false,verified:false,rig:clone(config),
  microphone:$("mic").value,connector:$("connector").value,
- manual_capsule_offset_mm:[0,0,0]};}
-let config=clone(OMBPresetProfiles.vertical_2x12),pose={...poseDefault},start=null,suggestion=null;
+ manual_capsule_offset_mm:clone(capsuleOffset)};}
+let config=clone(OMBPresetProfiles.vertical_2x12),pose={...poseDefault},start=null,suggestion=null,capsuleOffset=[0,0,0];
 const keysEnclosure=["width","height","depth","margin"];
 const keysStructure=["profile","side_inset","top_inset","gantry_z","bridge_depth","carriage_width","carriage_height","stage_width","stage_height","stage_length","cassette_width","cassette_height","cassette_depth"];
 const byName={width:"Inner width",height:"Inner height",depth:"Grille to back wall",margin:"Clearance margin",
@@ -29,6 +29,13 @@ function renderTravel(){
  for(const a of keys){const row=document.createElement("div");row.className="row";const n=document.createElement("strong");n.textContent=a.toUpperCase()+" ";row.append(n);
  for(let i=0;i<2;i++)row.append(field(i?"Max":"Min",config.travel[a][i],v=>{config.travel[a][i]=v},1));el.append(row)}
 }
+function renderCapsuleOffset(){
+ const el=$("manualOffset");el.replaceChildren();
+ for(const [i,a] of ["X","Y","Z"].entries())
+  el.append(field("Capsule "+a+" offset",capsuleOffset[i],value=>{
+   capsuleOffset[i]=value;start=null;$("sweep").disabled=true;
+  },.1));
+}
 function renderPose(){
  const el=$("pose");el.replaceChildren();
  for(const a of keys)el.append(field(a,pose[a],v=>{pose[a]=v},a==="a"?1:1));
@@ -41,9 +48,9 @@ function renderTargets(){
 function renderControls(){
  fillSection("enclosure",config.enclosure,keysEnclosure);
  fillSection("structure",config.structure,keysStructure);
- renderSpeakers();renderTravel();renderPose();renderTargets();$("add").disabled=config.speakers.length>=16;
+ renderSpeakers();renderTravel();renderPose();renderTargets();renderCapsuleOffset();$("add").disabled=config.speakers.length>=16;
 }
-function resetProfile(key){config=clone(OMBPresetProfiles[key]);pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw()}
+function resetProfile(key){config=clone(OMBPresetProfiles[key]);capsuleOffset=[0,0,0];pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw()}
 function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
  if(mode==="front"){u=x;w=-y}
  else if(mode==="top"){u=x;w=z}
@@ -101,8 +108,8 @@ $("view").onchange=draw;$("mic").onchange=()=>{start=null;$("sweep").disabled=tr
 $("add").onclick=()=>{if(config.speakers.length>=16)return;config.speakers.push({x:0,y:0,diameter:305});start=null;$("sweep").disabled=true;renderControls();draw()};
 $("suggest").onclick=()=>{try{suggestion=OMBConfig.suggestedTravel(config);$("apply").disabled=!suggestion.valid;$("result").textContent=suggestion.valid?"Suggested limits: X "+suggestion.x.join(" to ")+" mm · Y "+suggestion.y.join(" to ")+" mm · Z "+suggestion.z.join(" to ")+" mm. Apply only to this offline design.":"The enclosure leaves no valid suggested travel. Revise geometry.";}catch(err){$("result").textContent=err.message}};
 $("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textContent="Calculate a valid suggestion first.";return}for(const k of keys)config.travel[k]=clone(suggestion[k]);suggestion=null;$("apply").disabled=true;renderTravel();draw();$("result").textContent="Suggested bounds applied to THIS OFFLINE PROFILE ONLY. Not calibrated hardware limits."};
-$("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),mic:$("mic").value,connector:$("connector").value};$("sweep").disabled=false;$("result").textContent="Start pose marked. Keep profile unchanged."};
-$("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBGeometryV09.sweep(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose);
+$("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),offset:JSON.stringify(capsuleOffset),mic:$("mic").value,connector:$("connector").value};$("sweep").disabled=false;$("result").textContent="Start pose marked. Keep profile unchanged."};
+$("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.offset!==JSON.stringify(capsuleOffset)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBGeometryV09.sweep(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose);
  const warnings=r.warnings;
  $("result").textContent=warnings.length?"Sampled warnings: "+warnings.join(" · "):"No sampled exterior warnings. No motion approval."}catch(err){$("result").textContent=err.message}};
 $("save").onclick=()=>{const scene={...sceneForCurrent(),pose:clone(pose)};
@@ -114,7 +121,7 @@ $("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;
  try{
   const payload=JSON.parse(await file.text());
   const migrated=OMBSceneProfileV09.normalize(payload,OMBConfig),scene=migrated.scene;
-  config=clone(scene.rig);pose=clone(scene.pose);
+  config=clone(scene.rig);pose=clone(scene.pose);capsuleOffset=clone(scene.manual_capsule_offset_mm);
   $("mic").value=scene.microphone;$("connector").value=scene.connector;
   suggestion=null;start=null;$("sweep").disabled=true;$("apply").disabled=true;
   renderControls();draw();
