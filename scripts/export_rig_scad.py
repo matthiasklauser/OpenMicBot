@@ -71,10 +71,13 @@ def selected_profile(name=None, input_path=None):
         obj = json.loads(EXAMPLES.read_text(encoding="utf-8"))
         return validate_profile(obj["presets"][name])
     obj = json.loads(Path(input_path).read_text(encoding="utf-8"))
-    if (obj.get("schema") != "openmicbot.rig_profile.v1" or
+    if (obj.get("schema") not in ("openmicbot.rig_profile.v1",
+                                   "openmicbot.scene.v0.9") or
+        obj.get("units") != "mm" or
         obj.get("verified") is not False or obj.get("hardware_enabled") is not False):
-        raise ValueError("JSON must be a simulation-only exported rig profile")
-    return validate_profile(obj["profile"])
+        raise ValueError("JSON must be a simulation-only v0.7 or v0.9 scene")
+    return validate_profile(obj["profile"] if obj["schema"]=="openmicbot.rig_profile.v1"
+                            else obj["rig"])
 
 
 def render(profile, source=None):
