@@ -1,0 +1,44 @@
+:root{color-scheme:dark;--bg:#0e1720;--surface:#182733;--surface2:#223543;--outline:#4a6575;--text:#eef6fa;--muted:#b7c8d1;--accent:#69d5b9;--warn:#ffd0ad;--focus:#ffdb91;--radius:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:clamp(12px,3vw,30px)}
+main{max-width:1320px;margin:auto}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.03em;margin:0}h2{font-size:17px;margin:6px 0 12px}h3{font-size:15px;margin:14px 0 8px}
+p{margin:8px 0 14px}.note,.helper{color:var(--muted)}.helper{font-size:13px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--accent);font-weight:700}
+.intro{max-width:76ch}.workflow{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px;padding:0;list-style:none}
+.workflow li{padding:7px 12px;border:1px solid var(--outline);border-radius:100px;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(295px,1fr);gap:20px;align-items:start}
+.preview{min-width:0}.preview-surface,.panel{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius);padding:16px}
+.preview-surface{padding:12px}canvas{display:block;width:100%;height:auto;background:#202e3a;border-radius:8px}
+.preview-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.preview-toolbar label{margin:0;min-width:138px;flex:1}
+aside{display:grid;gap:12px;min-width:0}
+label{display:flex;flex-direction:column;gap:4px;margin:9px 0;font-weight:550;font-size:13px}
+input,select,button{background:#304858;color:var(--text);padding:10px 11px;border:1px solid #738b9a;border-radius:8px;max-width:100%;font:inherit}
+input[type=number]{width:100%;min-width:0;font-variant-numeric:tabular-nums}
+input[type=file]{font-size:12px;width:100%}select{width:100%}
+button{cursor:pointer;font-weight:650;transition:background .12s,border-color .12s}
+button:hover{background:#426477;border-color:#94b1c1}
+button:disabled{opacity:.52;cursor:not-allowed}
+button.primary{background:#167961;border-color:#55c2a5;color:#fff}
+button.primary:hover{background:#1b9377}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row>*{flex:1 1 120px}.actions{margin-top:12px}.actions button{flex:1 1 150px}
+#status{background:#162b31;border:1px solid #6f9e96;padding:14px;margin:12px 0;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+#status.error{background:#3d2927;color:var(--warn);border-color:#cf8469}
+.status-title{font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;font-weight:700}
+#result{min-height:24px;overflow-wrap:anywhere}
+.panel details{border-top:1px solid #456071;padding-top:12px;margin-top:12px}
+details summary{cursor:pointer;font-weight:700;padding:5px 0}
+details summary:hover{color:var(--accent)}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.speaker{padding:12px;background:var(--surface2);border:1px solid var(--outline);border-radius:8px;margin:8px 0}
+.speaker .row>*{flex:0 1 auto}.speaker .field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.speaker button{font-size:12px;padding:5px 9px}
+.screen-reader-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#travel .row strong{flex:0 0 30px}
+#travel .row label{flex:1 1 75px}
+small{font-size:12px}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(2,minmax(0,1fr))}.panel.profile-panel{grid-column:span 2}}
+@media(max-width:620px){body{padding:12px}.grid{gap:12px}aside{display:block}.panel{margin-bottom:12px;padding:13px}.field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.speaker .field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.preview-toolbar label{min-width:100%}.workflow li{font-size:12px}.row.actions{display:grid;grid-template-columns:1fr 1fr}.row.actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none}}

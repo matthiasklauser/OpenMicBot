@@ -59,3 +59,16 @@ simple steel shaft bending sensitivity model to identify whether unsupported
 shaft length could become a major risk. Both operate offline and produce
 unambiguous non-certification flags. They are **not** dimensionally
 validated designs; manufacturing/physical testing remains blocked.
+
+## v0.7 fully editable cabinet geometry (development)
+
+Introduced independent rig profiles for any positive enclosure width,
+height and depth; any 1–16 per-speaker center coordinates/diameters;
+custom portal/stage sizes and user-specified candidate travel. New offline
+Parametric Rig Studio can export/import profile JSON and generate reference
+OpenSCAD layouts through a CLI. The existing microphone/XLR bounding checker
+adapts to the selected enclosure, while old historic studies still use
+their own illustrative defaults.
+
+Real joint geometry, calibrated original clips, cable sweep, effective rail
+strokes and hardware power-loss protection remain unresolved.

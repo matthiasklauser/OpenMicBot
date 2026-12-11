@@ -1,0 +1,109 @@
+/* OpenMicBot Parametric Rig Studio: independent offline profile editor. */
+(function(){"use strict";
+const $=id=>document.getElementById(id);
+const clone=OMBConfig.clone;
+const keys=["x","y","z","a"],poseDefault={x:0,y:0,z:60,a:0};
+let config=clone(OMBPresetProfiles.vertical_2x12),pose={...poseDefault},start=null,suggestion=null;
+const keysEnclosure=["width","height","depth","margin"];
+const keysStructure=["profile","side_inset","top_inset","gantry_z","bridge_depth","carriage_width","carriage_height","stage_width","stage_height","stage_length","cassette_width","cassette_height","cassette_depth"];
+const byName={width:"Inner width",height:"Inner height",depth:"Grille to back wall",margin:"Clearance margin",
+ profile:"Extrusion profile",side_inset:"Side inset",top_inset:"Top/bottom inset",gantry_z:"Portal from grille",
+ bridge_depth:"Moving bridge depth",carriage_width:"X carriage width",carriage_height:"X carriage height",
+ stage_width:"Z stage width",stage_height:"Z stage height",stage_length:"Z stage length",
+ cassette_width:"Pivot cassette width",cassette_height:"Pivot cassette height",cassette_depth:"Pivot cassette depth",
+ x:"X horizontal",y:"Y vertical",z:"Z depth",a:"A yaw"};
+function finiteValue(text){if(text.trim()==="")throw Error("Enter a number in this field.");const n=Number(text);if(!Number.isFinite(n))throw Error("Please enter a finite number.");return n}
+function field(name,value,fn,step=1){const l=document.createElement("label");const caption=document.createElement("span");caption.textContent=(byName[name]||name)+" ";l.append(caption);const n=document.createElement("input");n.type="number";n.step=step;n.value=value;n.setAttribute("inputmode","decimal");n.onchange=()=>{try{fn(finiteValue(n.value));suggestion=null;$("apply").disabled=true;draw()}catch(err){$("result").textContent=err.message}};l.append(n);return l}
+function fillSection(id,obj,names){const el=$(id);el.replaceChildren();for(const key of names)el.append(field(key,obj[key],v=>obj[key]=v))}
+function renderSpeakers(){
+ const el=$("speakers");el.replaceChildren();
+ config.speakers.forEach((s,i)=>{const div=document.createElement("div");div.className="speaker";const heading=document.createElement("span");heading.textContent="Speaker "+(i+1)+" ";const remove=document.createElement("button");remove.textContent="Remove";remove.type="button";remove.setAttribute("aria-label","Remove speaker "+(i+1));remove.disabled=config.speakers.length<=1;remove.onclick=()=>{if(config.speakers.length<=1)return;config.speakers.splice(i,1);start=null;$("sweep").disabled=true;renderControls();draw()};div.append(heading,remove);const grid=document.createElement("div");grid.className="field-grid";
+ for(const key of ["x","y","diameter"])grid.append(field(key,s[key],v=>{s[key]=v;renderTargets()},1));div.append(grid);el.append(div)});
+}
+function renderTravel(){
+ const el=$("travel");el.replaceChildren();
+ for(const a of keys){const row=document.createElement("div");row.className="row";const n=document.createElement("strong");n.textContent=a.toUpperCase()+" ";row.append(n);
+ for(let i=0;i<2;i++)row.append(field(i?"Max":"Min",config.travel[a][i],v=>{config.travel[a][i]=v},1));el.append(row)}
+}
+function renderPose(){
+ const el=$("pose");el.replaceChildren();
+ for(const a of keys)el.append(field(a,pose[a],v=>{pose[a]=v},a==="a"?1:1));
+}
+function renderTargets(){
+ const t=$("target"),v=t.value;t.replaceChildren();
+ config.speakers.forEach((s,i)=>{const op=document.createElement("option");op.value=String(i);op.textContent="Speaker "+(i+1)+" ("+s.x+", "+s.y+")";t.append(op)});
+ if(config.speakers.length)t.value=Number(v)<config.speakers.length?v:"0";
+}
+function renderControls(){
+ fillSection("enclosure",config.enclosure,keysEnclosure);
+ fillSection("structure",config.structure,keysStructure);
+ renderSpeakers();renderTravel();renderPose();renderTargets();$("add").disabled=config.speakers.length>=16;
+}
+function resetProfile(key){config=clone(OMBPresetProfiles[key]);pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw()}
+function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
+ if(mode==="front"){u=x;w=-y}
+ else if(mode==="top"){u=x;w=z}
+ else if(mode==="side"){u=z;w=-y}
+ else{u=x+z*.55;w=-y+z*.20}
+ return [origin[0]+u*scale,origin[1]+w*scale];
+}
+function draw(){
+ const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
+ const e=config.enclosure,s=config.structure,mode=$("view").value;
+ const valid=OMBConfig.validate(config);const status=$("status");
+ if(valid.length){status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
+ const W=e.width/2,H=e.height/2,D=e.depth;
+ const maxW=(mode==="side"?D:mode==="top"?e.width:mode==="front"?e.width:e.width+.55*D);
+ const maxH=(mode==="top"?D:mode==="front"?e.height:mode==="side"?e.height:e.height+.2*D);
+ const scale=Math.min(810/Math.max(1,maxW),550/Math.max(1,maxH));
+ const origin=[450,mode==="top"?75:330];
+ const p=pt=>project(pt,mode,scale,origin);
+ function line(a,b,color="#94a9b5",width=1){ctx.beginPath();ctx.moveTo(...p(a));ctx.lineTo(...p(b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+ function polygon(points,color="#94a9b5",fill){ctx.beginPath();points.forEach((v,i)=>{const [x,y]=p(v);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()}
+ for(const z of [0,D])polygon([[-W,-H,z],[W,-H,z],[W,H,z],[-W,H,z]],"#607b8b");
+ for(const x of [-W,W])for(const y of [-H,H])line([x,y,0],[x,y,D],"#526672");
+ const ring=Array.from({length:48},(_,i)=>i*Math.PI/24);
+ if(mode!=="side"&&mode!=="top")config.speakers.forEach((sp,i)=>{polygon(ring.map(a=>[sp.x+sp.diameter/2*Math.cos(a),sp.y+sp.diameter/2*Math.sin(a),1]),"#668e9b",i===Number($("target").value)?"#4d879333":"#485a6330")});
+ const report=OMBConfig.analyze(config,pose),boxes=report.geometry;
+ const micConfig=OMBConfig.micCheckerConfig(config,OMB3.config);
+ const micReport=OMB3.check(pose,$("mic").value,$("connector").value,micConfig);
+ const half=report.frame;
+ const fx=half.half_width,fy=half.half_height,fz=s.gantry_z;
+ if(fx>0&&fy>0){for(const x of [-fx,fx])line([x,-fy,fz],[x,fy,fz],"#b8c5cb",6);
+  line([-fx,fy,fz],[fx,fy,fz],"#879ba9",6);line([-fx,-fy,fz],[fx,-fy,fz],"#879ba9",6);
+  line([-fx,pose.y,fz+s.profile],[fx,pose.y,fz+s.profile],"#67b3a5",7)}
+ for(const [name,b] of Object.entries(boxes)){
+  if(!["depth_stage","pivot_cassette"].includes(name))continue;
+  const min=b.min,max=b.max;const face=[[min[0],min[1],min[2]],[max[0],min[1],min[2]],[max[0],max[1],min[2]],[min[0],max[1],min[2]]];
+  polygon(face,name==="pivot_cassette"?"#e1b06b":"#7bb4ab",name==="pivot_cassette"?"#e1b06b35":"#7bb4ab25");
+ }
+ for(const [name,vertices] of Object.entries(micReport.parts)){
+   const rgba=name==="microphone"?"#bdd3df":"#d6a16c";
+   const face=[vertices[0],vertices[1],vertices[3],vertices[2]];
+   polygon(face,rgba,name==="microphone"?"#7c9fa831":"#cd985b30");
+ }
+ const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
+ ctx.fillStyle="#dce8ee";ctx.font="12px system-ui";ctx.fillText("Nominal yaw datum",px+9,py-6);
+ const warnings=[...new Set([...report.warnings,...micReport.warnings.map(x=>"mic_xlr:"+x)])].sort();
+ status.className=warnings.length?"error":"";
+ status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
+   "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
+ ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
+}
+const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
+$("view").onchange=draw;$("mic").onchange=()=>{start=null;$("sweep").disabled=true;draw()};$("connector").onchange=()=>{start=null;$("sweep").disabled=true;draw()};$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
+$("add").onclick=()=>{if(config.speakers.length>=16)return;config.speakers.push({x:0,y:0,diameter:305});start=null;$("sweep").disabled=true;renderControls();draw()};
+$("suggest").onclick=()=>{try{suggestion=OMBConfig.suggestedTravel(config);$("apply").disabled=!suggestion.valid;$("result").textContent=suggestion.valid?"Suggested limits: X "+suggestion.x.join(" to ")+" mm · Y "+suggestion.y.join(" to ")+" mm · Z "+suggestion.z.join(" to ")+" mm. Apply only to this offline design.":"The enclosure leaves no valid suggested travel. Revise geometry.";}catch(err){$("result").textContent=err.message}};
+$("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textContent="Calculate a valid suggestion first.";return}for(const k of keys)config.travel[k]=clone(suggestion[k]);suggestion=null;$("apply").disabled=true;renderTravel();draw();$("result").textContent="Suggested bounds applied to THIS OFFLINE PROFILE ONLY. Not calibrated hardware limits."};
+$("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),mic:$("mic").value,connector:$("connector").value};$("sweep").disabled=false;$("result").textContent="Start pose marked. Keep profile unchanged."};
+$("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBConfig.sweep(config,start.pose,pose);
+ const c=OMBConfig.micCheckerConfig(config,OMB3.config);
+ const m=OMB3.sweep(start.pose,pose,$("mic").value,$("connector").value,120,c);
+ const warnings=[...new Set([...r.warnings,...m.map(x=>"mic_xlr:"+x)])].sort();
+ $("result").textContent=warnings.length?"Sampled warnings: "+warnings.join(" · "):"No sampled exterior warnings. No motion approval."}catch(err){$("result").textContent=err.message}};
+$("save").onclick=()=>{const obj={schema:"openmicbot.rig_profile.v1",units:"mm",verified:false,hardware_enabled:false,profile:config,pose:pose,microphone:$("mic").value,connector:$("connector").value};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="openmicbot-custom-rig.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.schema!=="openmicbot.rig_profile.v1"||payload.verified!==false||payload.hardware_enabled!==false)throw Error("Unrecognized or motion-enabled file");const errors=OMBConfig.validate(payload.profile);if(errors.length)throw Error(errors.join("; "));config=clone(payload.profile);pose=payload.pose&&keys.every(k=>Number.isFinite(payload.pose[k]))?clone(payload.pose):{...poseDefault};if(["SM57","MD421","e906"].includes(payload.microphone))$("mic").value=payload.microphone;
+ if(["straight","right-angle"].includes(payload.connector))$("connector").value=payload.connector;
+ suggestion=null;start=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw();$("result").textContent="Imported profile for offline inspection only."}catch(err){$("result").textContent="Import rejected: "+err.message}};
+resetProfile("vertical_2x12");
+})();

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — v0.7.0-dev
+- Added independent cabinet/portal parameters and 1–16 arbitrary speaker centers, plus 1×12/vertical-2×12/horizontal-2×12/4×12 example profiles.
+- Added fully offline editable Parametric Rig Studio with configurable structure/travel, size-adapted mic/XLR exterior warnings, profile import/export and optional suggested ranges.
+- Added standalone OpenSCAD rig generation from example or exported custom JSON, with variant compilation and regression checks.
+- All dimensions remain unmeasured; no machine motion or fabrication approved.
+
+
 ## Unreleased — v0.6.0-dev
 - Added deterministic 18-scenario by 54-pose feasibility matrix for three pivot concepts, three microphones and two XLR proxy choices.
 - Added simple shaft-bending sensitivity estimator, load/diameter scaling tests, and explicit assumption ledger.

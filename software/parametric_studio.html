@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>OpenMicBot · Parametric Rig Studio</title>
+<link rel="stylesheet" href="parametric_studio.css">
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">OpenMicBot / Design workspace</p>
+<h1>Parametric Rig Studio</h1>
+<p class="note intro">Explore cabinets of any size without hardware or measured dimensions. Every profile is a reference design, not verified machine travel.</p>
+<ol class="workflow" aria-label="Suggested workflow">
+<li>1. Choose a cabinet</li><li>2. Edit speaker positions</li><li>3. Inspect clearances</li><li>4. Save your profile</li>
+</ol>
+</header>
+<div class="grid">
+<section class="preview" aria-labelledby="preview-title">
+<div class="preview-surface">
+<h2 id="preview-title">Live mechanical preview</h2>
+<div class="preview-toolbar">
+<label for="view">Camera view
+<select id="view"><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option></select>
+</label>
+<label for="target">Speaker target<select id="target"></select></label>
+<label for="mic">Microphone
+<select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select>
+</label>
+<label for="connector">XLR connector
+<select id="connector"><option value="right-angle">Right-angle</option><option value="straight">Straight</option></select>
+</label>
+</div>
+<canvas id="canvas" width="900" height="660" role="img" aria-label="Scale-aware illustrative cabinet, speakers, gantry, microphone and XLR. The status panel below contains text-based clearance warnings."></canvas>
+<p class="helper">Reference only. The green dot marks the nominal yaw datum; dimensions and part collisions are not physically verified.</p>
+</div>
+<div class="status-section">
+<h2 id="review-title">Reference clearance review</h2>
+<div id="status" role="status" aria-live="polite" aria-atomic="true">Checking reference envelopes…</div>
+<div class="row actions">
+<button id="mark" type="button">Mark start pose</button>
+<button id="sweep" type="button" class="primary" disabled>Review 121 poses</button>
+</div>
+<p id="result" class="note" role="status" aria-live="polite">Adjust the selected setup, then save an editable copy.</p>
+</div>
+<div class="panel">
+<h2>Save or reuse a design</h2>
+<p class="helper">Export a JSON profile to edit or compare later. Import does not affect a real machine.</p>
+<div class="row actions">
+<button id="save" type="button" class="primary">Export JSON profile</button>
+<label for="import">Import a profile (.json)<input type="file" id="import" accept=".json,application/json"></label>
+</div>
+</div>
+</section>
+<aside aria-label="Rig configuration">
+<section class="panel profile-panel" aria-labelledby="setup-title">
+<h2 id="setup-title">1. Cabinet setup</h2>
+<label for="profile">Example layout<select id="profile"></select></label>
+<div class="row"><button id="reset" type="button">Restore selected example</button></div>
+<p class="helper">Example sizes are placeholders. Changes are local and editable.</p>
+<h3 id="enclosure-title">Inner enclosure dimensions (mm)</h3>
+<div id="enclosure" class="field-grid" role="group" aria-labelledby="enclosure-title"></div>
+<details open>
+<summary id="speakers-title">2. Speaker arrangement</summary>
+<p class="helper">Edit each speaker center X/Y and diameter. Add up to 16 speakers.</p>
+<div id="speakers" aria-labelledby="speakers-title"></div>
+<button id="add" type="button">+ Add speaker</button>
+</details>
+</section>
+<section class="panel" aria-labelledby="position-title">
+<h2 id="position-title">3. Explore a position</h2>
+<div id="pose" class="field-grid"></div>
+<details>
+<summary>Suggested axis range</summary>
+<p class="helper">Optional geometric estimates; never firmware or homing limits.</p>
+<div id="travel"></div>
+<div class="row actions"><button id="suggest" type="button">Calculate limits</button><button id="apply" type="button" disabled>Apply to this profile</button></div>
+</details>
+</section>
+<section class="panel" aria-labelledby="advanced-title">
+<h2 id="advanced-title">4. Advanced geometry</h2>
+<p class="helper">Only for changing the illustrative gantry, carriage and pivot envelopes.</p>
+<details>
+<summary>Edit structural parameters (mm)</summary>
+<div id="structure" class="field-grid"></div>
+</details>
+</section>
+</aside>
+</div>
+<footer><p class="helper">Offline design tool · Motion control disabled · Approximate exterior checks only · Original microphone clips, cable bending and load cases require separate validation.</p></footer>
+</main>
+<script src="mechanical_layout.js"></script>
+<script src="rig_profiles.js"></script>
+<script src="rig_presets.js"></script>
+<script src="parametric_studio.js"></script>
+</body></html>
