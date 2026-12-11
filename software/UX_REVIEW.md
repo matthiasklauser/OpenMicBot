@@ -52,3 +52,12 @@ No automated test verifies actual motor limits or a complete mechanical
 assembly. The UX work intentionally leaves those areas unchanged.
 
 Tracking issue: #13.
+
+## Brand and multi-studio integration (v0.8)
+
+The UX workstream now also includes a shared app header, local SVG favicon,
+consistent Midnight/Slate/Aqua Mint interface tokens and an offline landing
+page (`software/index.html`) linking all five historical/current studios.
+The repository README uses the same SVG identity. Automated tests cover the
+brand asset files, local paths and selected readable color pairs. This
+**does not replace** device-specific keyboard, browser or screen-reader QA.
