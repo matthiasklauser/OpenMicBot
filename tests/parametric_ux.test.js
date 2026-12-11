@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const root=path.join(__dirname,"../software");
 const html=fs.readFileSync(path.join(root,"parametric_studio.html"),"utf8");
-const js=fs.readFileSync(path.join(root,"parametric_studio.js"),"utf8");
+const js=fs.readFileSync(path.join(root,"cable_proxy_v09.js", "parametric_studio.js"),"utf8");
 const css=fs.readFileSync(path.join(root,"parametric_studio.css"),"utf8");
 const get=id=>new RegExp('id="'+id+'"').test(html);
 for(const id of ["profile","view","target","mic","connector","canvas","status","result",
