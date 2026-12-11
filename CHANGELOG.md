@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — v0.6.0-dev
+- Added deterministic 18-scenario by 54-pose feasibility matrix for three pivot concepts, three microphones and two XLR proxy choices.
+- Added simple shaft-bending sensitivity estimator, load/diameter scaling tests, and explicit assumption ledger.
+- GitHub Actions now checks and publishes review-only JSON reports as workflow artifacts.
+- No manufactured or electrically controlled hardware, material certification or safe-motion approval.
+
+
 ## Unreleased — v0.5.0-dev
 - Added comparative coaxial Y-axis yaw support feasibility study.
 - Flagged a crucial kinematic invariant: moving the shaft axis rearward cannot preserve capsule-centered yaw using a simple single revolute joint.
