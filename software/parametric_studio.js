@@ -65,6 +65,8 @@ function draw(){
  const ring=Array.from({length:48},(_,i)=>i*Math.PI/24);
  if(mode!=="side"&&mode!=="top")config.speakers.forEach((sp,i)=>{polygon(ring.map(a=>[sp.x+sp.diameter/2*Math.cos(a),sp.y+sp.diameter/2*Math.sin(a),1]),"#668e9b",i===Number($("target").value)?"#4d879333":"#485a6330")});
  const report=OMBConfig.analyze(config,pose),boxes=report.geometry;
+ const micConfig=OMBConfig.micCheckerConfig(config,OMB3.config);
+ const micReport=OMB3.check(pose,$("mic").value,$("connector").value,micConfig);
  const half=report.frame;
  const fx=half.half_width,fy=half.half_height,fz=s.gantry_z;
  if(fx>0&&fy>0){for(const x of [-fx,fx])line([x,-fy,fz],[x,fy,fz],"#b8c5cb",6);
@@ -75,21 +77,33 @@ function draw(){
   const min=b.min,max=b.max;const face=[[min[0],min[1],min[2]],[max[0],min[1],min[2]],[max[0],max[1],min[2]],[min[0],max[1],min[2]]];
   polygon(face,name==="pivot_cassette"?"#e1b06b":"#7bb4ab",name==="pivot_cassette"?"#e1b06b35":"#7bb4ab25");
  }
+ for(const [name,vertices] of Object.entries(micReport.parts)){
+   const rgba=name==="microphone"?"#bdd3df":"#d6a16c";
+   const face=[vertices[0],vertices[1],vertices[3],vertices[2]];
+   polygon(face,rgba,name==="microphone"?"#7c9fa831":"#cd985b30");
+ }
  const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
  ctx.fillStyle="#dce8ee";ctx.font="12px system-ui";ctx.fillText("Nominal yaw datum",px+9,py-6);
- status.className=report.warnings.length?"error":"";
+ const warnings=[...new Set([...report.warnings,...micReport.warnings.map(x=>"mic_xlr:"+x)])].sort();
+ status.className=warnings.length?"error":"";
  status.textContent=report.warnings.length?"REFERENCE WARNINGS ("+report.warnings.length+"):\n"+report.warnings.join("\n"):
-   "No reference envelope warnings at this pose. Real mic/XLR/clip and internal moving collisions are NOT tested. Never approve machine motion from this preview.";
+   "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
 }
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);
-$("view").onchange=draw;$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
+$("view").onchange=draw;$("mic").onchange=draw;$("connector").onchange=draw;$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
 $("add").onclick=()=>{config.speakers.push({x:0,y:0,diameter:305});renderControls();draw()};
 $("suggest").onclick=()=>{try{suggestion=OMBConfig.suggestedTravel(config);$("result").textContent=JSON.stringify(suggestion,null,2)}catch(err){$("result").textContent=err.message}};
 $("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textContent="Calculate a valid suggestion first.";return}for(const k of keys)config.travel[k]=clone(suggestion[k]);renderTravel();draw();$("result").textContent="Suggested bounds applied to THIS OFFLINE PROFILE ONLY. Not calibrated hardware limits."};
-$("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config)};$("result").textContent="Start pose marked. Keep profile unchanged."};
-$("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBConfig.sweep(config,start.pose,pose);$("result").textContent=r.warnings.length?"Sampled warnings: "+r.warnings.join(" · "):"No sampled exterior warnings. No motion approval."}catch(err){$("result").textContent=err.message}};
-$("save").onclick=()=>{const obj={schema:"openmicbot.rig_profile.v1",units:"mm",verified:false,hardware_enabled:false,profile:config,pose:pose};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="openmicbot-custom-rig.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
-$("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.schema!=="openmicbot.rig_profile.v1"||payload.verified!==false||payload.hardware_enabled!==false)throw Error("Unrecognized or motion-enabled file");const errors=OMBConfig.validate(payload.profile);if(errors.length)throw Error(errors.join("; "));config=clone(payload.profile);pose=payload.pose&&keys.every(k=>Number.isFinite(payload.pose[k]))?clone(payload.pose):{...poseDefault};suggestion=null;start=null;renderControls();draw();$("result").textContent="Imported profile for offline inspection only."}catch(err){$("result").textContent="Import rejected: "+err.message}};
+$("mark").onclick=()=>{start={pose:clone(pose),profile:JSON.stringify(config),mic:$("mic").value,connector:$("connector").value};$("result").textContent="Start pose marked. Keep profile unchanged."};
+$("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBConfig.sweep(config,start.pose,pose);
+ const c=OMBConfig.micCheckerConfig(config,OMB3.config);
+ const m=OMB3.sweep(start.pose,pose(),$("mic").value,$("connector").value,120,c);
+ const warnings=[...new Set([...r.warnings,...m.map(x=>"mic_xlr:"+x)])].sort();
+ $("result").textContent=warnings.length?"Sampled warnings: "+warnings.join(" · "):"No sampled exterior warnings. No motion approval."}catch(err){$("result").textContent=err.message}};
+$("save").onclick=()=>{const obj={schema:"openmicbot.rig_profile.v1",units:"mm",verified:false,hardware_enabled:false,profile:config,pose:pose,microphone:$("mic").value,connector:$("connector").value};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="openmicbot-custom-rig.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.schema!=="openmicbot.rig_profile.v1"||payload.verified!==false||payload.hardware_enabled!==false)throw Error("Unrecognized or motion-enabled file");const errors=OMBConfig.validate(payload.profile);if(errors.length)throw Error(errors.join("; "));config=clone(payload.profile);pose=payload.pose&&keys.every(k=>Number.isFinite(payload.pose[k]))?clone(payload.pose):{...poseDefault};if(["SM57","MD421","e906"].includes(payload.microphone))$("mic").value=payload.microphone;
+ if(["straight","right-angle"].includes(payload.connector))$("connector").value=payload.connector;
+ suggestion=null;start=null;renderControls();draw();$("result").textContent="Imported profile for offline inspection only."}catch(err){$("result").textContent="Import rejected: "+err.message}};
 resetProfile("vertical_2x12");
 })();
