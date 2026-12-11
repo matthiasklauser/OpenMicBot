@@ -68,3 +68,13 @@ and `scripts/pivot_stack.py` for one-dimensional axial packaging.
 
 Do not cut stock, print functional load-bearing parts, mount expensive
 microphones or energize motors using this concept scene alone.
+
+## e906 packaging correction
+
+The e906 preview now offers `e906_lift_mm = 70` and independently draws
+straight or angled downward-facing XLR proxy geometry. This is a **visual
+mitigation proposal**, not a functioning or proven universal mount.
+The original e906 clip and its support bracket are still missing; the
+physical distance from clip to capsule center is unverified. A different
+orientation or offset mechanism may be necessary inside a shallow isolation
+box. See `INTERNAL_COLLISIONS.md` and issue #4.
