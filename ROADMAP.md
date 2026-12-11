@@ -110,3 +110,12 @@ ledger. GitHub CI now emits a machine-readable list of outstanding physical
 requirements, and it cannot produce a motor-authorization decision. Real
 hardware testing, browser QA and owner-selected licensing are still needed
 before a public hardware-ready release.
+
+## v0.9 single-source CAD reference outputs
+
+The scene-to-OpenSCAD generator now consumes the canonical Python geometry
+report to draw the same axis-aligned proxies and warning annotations that
+feed the Studio and Python enclosure diagnostics. It intentionally does not
+model true rotated component solids, metal fasteners or flexible cable. Follow
+[Issue #23](https://github.com/matthiasklauser/OpenMicBot/issues/23)
+for real assembly transforms and physical collision modeling.
