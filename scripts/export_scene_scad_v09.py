@@ -13,9 +13,11 @@ from pathlib import Path
 try:
     from scripts.export_rig_scad import selected_profile
     from scripts.geometry_v09 import scene_from_profile, check, load_contract
+    from scripts.cable_proxy_v09 import evaluate, component_overlaps
 except ModuleNotFoundError:
     from export_rig_scad import selected_profile
     from geometry_v09 import scene_from_profile, check, load_contract
+    from cable_proxy_v09 import evaluate, component_overlaps
 
 AXES=("x","y","z","a")
 COMPONENT_TYPES={"frame_left","frame_right","frame_top","frame_bottom","bridge",
@@ -51,7 +53,7 @@ def arr(v):
     return "["+",".join(fmt(x) for x in v)+"]"
 
 
-def generate(scene,pose,contract=None):
+def generate(scene,pose,contract=None,cable=None):
     if contract is None:
         contract=load_contract()
     report=check(scene,contract,pose)
@@ -104,6 +106,24 @@ def generate(scene,pose,contract=None):
              "else if(part==\"capsule\") reference_capsule();",
              "else {reference_enclosure();reference_speakers();reference_components();reference_capsule();}",
              ""]
+    if cable is not None:
+        m=e["margin"]
+        bounds={"min":[-e["width"]/2+m,-e["height"]/2+m,m],
+                "max":[e["width"]/2-m,e["height"]/2-m,e["depth"]-m]}
+        proxy=evaluate(cable["points"],cable["diameter"],cable["min_bend_radius"],bounds)
+        overlap=component_overlaps(proxy["segments"],report["aabbs_mm"])
+        report["cable_reference"]={"proxy":proxy,"overlap":overlap}
+        affected={w["segment"] for w in overlap["warnings"]}
+        module=["module reference_cable(){","  // Static AABB proxies; not manufacturable cable geometry."]
+        for i,b in enumerate(proxy["segments"],1):
+            color=[.94,.35,.25,.7] if i in affected else [.34,.74,.66,.5]
+            module.append("  // cable_segment_"+str(i))
+            module.append("  reference_box("+arr(b["min"])+","+arr(b["max"])+","+arr(color)+");")
+        module.append("}")
+        idx=next(i for i,line in enumerate(chunks) if line.startswith('if(part=='))
+        chunks[idx:idx]=module+['if(part=="cable") reference_cable();']
+        chunks[idx+len(module)+1]=chunks[idx+len(module)+1].replace("if(","else if(",1)
+        chunks=[line.replace("reference_capsule();}","reference_capsule();reference_cable();}") for line in chunks]
     warning_lines=["// CANONICAL WARNING: "+w for w in report["warnings"]]
     return "\n".join(chunks+warning_lines)+"\n",report
 
@@ -118,6 +138,7 @@ def main():
     parser.add_argument("--connector",choices=["straight","right-angle"],default="right-angle")
     parser.add_argument("--pose",nargs=4,type=float,metavar=("X","Y","Z","A"),
                         default=[0,0,50,0],help="Pose for preset scenes, mm/mm/mm/degrees")
+    parser.add_argument("--cable",type=Path,help="Optional JSON: points, diameter, min_bend_radius (mm)")
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--report",type=Path,help="Optional same-kernel warnings JSON")
     args=parser.parse_args()
@@ -127,7 +148,8 @@ def main():
         scene=scene_from_profile(selected_profile(name=args.preset),
                                  args.mic,args.connector)
         pose=dict(zip(AXES,args.pose))
-    rendered,report=generate(scene,pose)
+    cable=json.loads(args.cable.read_text()) if args.cable else None
+    rendered,report=generate(scene,pose,cable=cable)
     args.out.write_text(rendered,encoding="utf-8")
     if args.report:
         args.report.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
