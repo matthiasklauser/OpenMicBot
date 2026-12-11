@@ -251,3 +251,18 @@ python3 scripts/export_rig_scad.py \
 This supports different cabinet sizes without any real measurements now,
 but no example profile is a verified design. Consult
 `hardware/cad/PARAMETRIC_RIG_PROFILES.md` before using the output.
+
+## 19. Run multi-microphone studies with custom dimensions
+
+A profile exported from Parametric Rig Studio can also be supplied to the
+Python feasibility analysis:
+
+```bash
+python3 scripts/feasibility_matrix.py --input openmicbot-custom-rig.json \\
+  --out /tmp/openmicbot-custom-study.json
+```
+
+This adapts enclosure dimensions, speaker center coordinates and proposed
+axis ranges. All original microphone/connector bounding proxies remain
+illustrative. No verified cable, mechanical joint or hardware limits are
+inferred from a custom rig file.
