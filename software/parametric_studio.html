@@ -36,10 +36,10 @@
 </label>
 </div>
 <canvas id="canvas" width="900" height="660" role="img" aria-label="Scale-aware illustrative cabinet, speakers, gantry, microphone and XLR. The status panel below contains text-based clearance warnings."></canvas>
-<p class="helper">Reference only. The green dot marks the nominal yaw datum; dimensions and part collisions are not physically verified.</p>
+<p class="helper">Reference only. The green dot marks the nominal yaw datum; microphone/XLR bodies and structural volumes share one parameter source, but internal collisions and cable dynamics are not verified.</p>
 </div>
 <div class="status-section">
-<h2 id="review-title">Reference clearance review</h2>
+<h2 id="review-title">Unified proxy envelope review</h2>
 <div id="status" role="status" aria-live="polite" aria-atomic="true">Checking reference envelopes…</div>
 <div class="row actions">
 <button id="mark" type="button">Mark start pose</button>
@@ -49,7 +49,20 @@
 </div>
 <div class="panel">
 <h2>Save or reuse a design</h2>
-<p class="helper">Export a JSON profile to edit or compare later. Import does not affect a real machine.</p>
+<p class="helper">Named profiles can be stored in this browser when local storage is available. Export JSON for portable backups. Neither option calibrates actual hardware.</p>
+<details open>
+<summary>Named local profiles</summary>
+<label for="savedName">Design name<input id="savedName" type="text" maxlength="80" placeholder="My 2×12 setup"></label>
+<label for="savedSelect">Saved designs<select id="savedSelect" aria-label="Choose saved design"></select></label>
+<div class="row actions">
+<button id="saveLocal" type="button">Save named design</button>
+<button id="loadLocal" type="button">Load saved design</button>
+<button id="duplicateLocal" type="button">Duplicate</button>
+<button id="renameLocal" type="button">Rename</button>
+<button id="deleteLocal" type="button">Delete</button>
+</div>
+<p id="storageStatus" class="helper" role="status" aria-live="polite"></p>
+</details>
 <div class="row actions">
 <button id="save" type="button" class="primary">Export JSON profile</button>
 <label for="import">Import a profile (.json)<input type="file" id="import" accept=".json,application/json"></label>
@@ -87,6 +100,7 @@
 <details>
 <summary>Edit structural parameters (mm)</summary>
 <div id="structure" class="field-grid"></div>
+<h3>Manual capsule alignment (mm)</h3><p class="helper">Concept-only X/Y/Z capsule offset from yaw axis. Nonzero X/Z triggers an off-axis warning. Real microphone alignment remains unmeasured.</p><div id="manualOffset" class="field-grid"></div>
 </details>
 </section>
 </aside>
@@ -102,7 +116,10 @@ window.addEventListener("error", function(event) {
  }
 });
 </script>
-<script src="mechanical_layout.js"></script>
+<script src="geometry_contract_v09.js"></script>
+<script src="geometry_v09.js"></script>
+<script src="scene_profile_v09.js"></script>
+<script src="scene_manager_v09.js"></script>
 <script src="rig_profiles.js"></script>
 <script src="rig_presets.js"></script>
 <script src="parametric_studio.js"></script>
