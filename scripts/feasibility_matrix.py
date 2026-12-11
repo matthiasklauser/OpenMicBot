@@ -32,6 +32,18 @@ DEFAULT_SAMPLE_AXES = {
 }
 
 
+def sample_axes_for_layout(cfg):
+    """Sample each configured speaker center plus the user-defined axis extremes."""
+    t=cfg["travel"]
+    x=tuple(sorted(set([t["x_min"],(t["x_min"]+t["x_max"])/2,
+                       t["x_max"]] + [p[0] for p in
+                                     cfg["cabinet"].get("speaker_centers_xy",[])])))
+    y=tuple(sorted(set(cfg["cabinet"]["speaker_centers_y"])))
+    z=(t["z_min"],(t["z_min"]+t["z_max"])/2,t["z_max"])
+    a=(t["a_min"],(t["a_min"]+t["a_max"])/2,t["a_max"])
+    return {"x":x,"y":y,"z":z,"a":a}
+
+
 def matrix(study=None, layout=None, sample_axes=None):
     study = study if study is not None else load_study()
     layout = layout if layout is not None else load_config()
