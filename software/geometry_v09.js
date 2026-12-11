@@ -100,7 +100,7 @@ function sweep(scene,contract,start,end,samples=120){
   const t=i/samples,pose={};
   for(const a of axes)pose[a]=start[a]+(end[a]-start[a])*t;
   const r=sceneCheck(scene,contract,pose);
-  for(const w of r.warnings)if(!Object.hasOwn(first,w))first[w]=t;
+  for(const w of r.warnings)if(!Object.prototype.hasOwnProperty.call(first,w))first[w]=t;
  }
  return {warnings:Object.keys(first).sort(),first_warning_fraction:first,
   samples:samples+1,safe_motion_approved:false};
