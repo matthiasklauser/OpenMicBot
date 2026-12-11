@@ -66,7 +66,7 @@ capsule in Z would cause the capsule to move in a circle. To retain simple
 capsule-centered rotation, the shaft line must remain at the capsule's X/Z
 coordinates. Motor and support pieces can move, but the yaw axis cannot.
 
-Run `python3 scripts/pivot_feasibility.py` for illustrative clearance
+Open [`software/pivot_feasibility.html`](software/pivot_feasibility.html) locally to compare bearing and pulley packaging visually (illustrative side view only). Run `python3 scripts/pivot_feasibility.py` for illustrative clearance
 warnings and compare the `legacy`, `slim2` and `slim3` proposals in
 [`coaxial_yaw_options.scad`](hardware/cad/coaxial_yaw_options.scad).
 The slim 2:1 alternative is **not a parts recommendation**, print-ready
