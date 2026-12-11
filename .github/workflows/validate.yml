@@ -55,6 +55,12 @@ jobs:
             openscad -o "/tmp/omb-cad/integrated-$mic.stl" -D "mic=\"$mic\"" hardware/cad/pivot_integrated_preview.scad
             test -s "/tmp/omb-cad/integrated-$mic.stl"
           done
+      - name: Render compact perpendicular Z-distance stage
+        run: |
+          for part in base carriage rod_clamp assembly; do
+            openscad -o "/tmp/omb-cad/z-stage-$part.stl" -D "part=\"$part\"" hardware/cad/z_distance_stage.scad
+            test -s "/tmp/omb-cad/z-stage-$part.stl"
+          done
       - name: Verify all generated CAD files exist
         run: ls -lh /tmp/omb-cad/*.stl
       - name: Upload conceptual CAD STLs for inspection
