@@ -24,3 +24,4 @@ jobs:
       - run: python tests/cable_anchor_parity.py
       - run: node tests/cable_dynamic_v09.test.js
       - run: python tests/cable_dynamic_parity.py
+      - run: node tests/cable_route_v09.test.js
