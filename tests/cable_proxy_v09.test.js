@@ -1,5 +1,5 @@
 const assert=require("assert");
-const {evaluate}=require("../software/cable_proxy_v09.js");
+const {evaluate,componentOverlaps}=require("../software/cable_proxy_v09.js");
 const bounds={min:[0,0,0],max:[100,100,100]};
 assert.deepStrictEqual(evaluate([[10,10,10],[90,10,10]],4,10,bounds).warnings,[]);
 assert(evaluate([[1,10,10],[90,10,10]],4,10,bounds).warnings.includes("cable:segment:1:outside_enclosure"));
@@ -7,4 +7,9 @@ assert(evaluate([[10,10,10],[15,10,10],[15,15,10]],4,20,bounds).warnings.include
 assert.strictEqual(evaluate([[10,10,10],[90,10,10]],4,10,bounds).safe_motion_approved,false);
 assert.throws(()=>evaluate([[10,10,10],[10,10,10]],4,10,bounds));
 assert.throws(()=>evaluate([[10,10,10],[90,10,10]],-4,10,bounds));
+const segments=evaluate([[10,10,10],[90,10,10]],4,10,bounds).segments;
+const overlap=componentOverlaps(segments,{mic:{min:[40,12,8],max:[50,20,12]},clear:{min:[40,13,8],max:[50,20,12]}});
+assert.deepStrictEqual(overlap.warnings,[{segment:1,component:"mic",kind:"possible_aabb_overlap"}]);
+assert.strictEqual(overlap.safe_motion_approved,false);
+assert.throws(()=>componentOverlaps(segments,{bad:{min:[2,0,0],max:[1,1,1]}}));
 console.log("Cable proxy regression cases passed");
