@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — v0.4.0-dev
+- Added explicit XYZA datum-chain and pivot-only local-to-world axis transform contract.
+- Added world-axis conceptual support bracket and bearing-cassette assembly scene.
+- Added enclosure warnings for portal, Z-stage and yaw-cassette reference boxes in Python and offline XYZA Studio.
+- Added regression checks including Python/JavaScript warning parity samples.
+- Identified cassette/grille overlap at nominal Z=30 mm; unresolved structural redesign.
+- Added actual measurement worksheet; no physical, production or safety validation.
+
+
 ## Unreleased — v0.3.0-dev
 - Added unified XYZA coordinate schema and 2×12 front gantry reference envelope.
 - Added standalone four-view XYZA Studio with axis sliders and provisional wall warnings.
