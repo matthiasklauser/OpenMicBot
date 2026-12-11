@@ -1,0 +1,12 @@
+const assert=require("assert");
+const core=require("../software/mechanical_layout.js");
+const x=require("../software/interface_audit.js");
+const base={x:0,y:175,z:50,a:0};
+assert(!x.audit(base,"SM57","right-angle").warnings.includes("yaw_cassette_reference:z_low"));
+assert(x.audit({...base,z:30},"SM57","right-angle").warnings.includes("yaw_cassette_reference:z_low"));
+assert(x.audit({...base,z:96},"MD421","straight").warnings.includes("xlr:z_high"));
+assert(x.sweep(base,{...base,z:30},"SM57","right-angle").includes("yaw_cassette_reference:z_low"));
+assert(x.audit({...base,x:200},"SM57","right-angle").warnings.includes("axis_range:x"));
+assert.strictEqual(x.audit(base,"SM57","right-angle").safe_motion_approved,false);
+assert.deepStrictEqual(x.audit(base,"SM57","right-angle").parts,core.check(base,"SM57","right-angle").parts);
+console.log("7 interface-audit assertions passed");
