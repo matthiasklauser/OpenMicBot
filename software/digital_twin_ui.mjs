@@ -3,7 +3,7 @@ const canvas=document.getElementById("twin-canvas"),fallback=document.getElement
 try{
  const THREE=await import("./vendor/three.module.min.js");
  const twin=createTwin(THREE,canvas,window.OMBStudioMaterialsV09);
- window.OMBTwinHide=()=>{canvas.hidden=true;fallback.hidden=false;document.querySelector("[data-twin-focus]")?.setAttribute("hidden","");document.querySelector("[data-twin-cutaway]")?.setAttribute("hidden","");};
+ window.OMBTwinHide=()=>{canvas.hidden=true;fallback.hidden=false;document.querySelector("[data-twin-envelopes]")?.setAttribute("hidden","");document.querySelector("[data-twin-focus]")?.setAttribute("hidden","");document.querySelector("[data-twin-cutaway]")?.setAttribute("hidden","");};
  window.OMBTwinRender=(config,boxes,view)=>{
   try{
    canvas.hidden=false;fallback.hidden=true;
@@ -12,13 +12,13 @@ try{
  };
  canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();window.OMBTwinHide();delete window.OMBTwinRender;});
  let last=null,active=null;
- const focus=document.createElement("select");focus.setAttribute("aria-label","Camera focus");focus.hidden=true;focus.dataset.twinFocus="";canvas.before(focus);const cutaway=document.createElement("label");cutaway.hidden=true;cutaway.dataset.twinCutaway="";const toggle=document.createElement("input");toggle.type="checkbox";cutaway.append(toggle,document.createTextNode(" Cutaway – expose internal mechanism"));canvas.before(cutaway);toggle.addEventListener("change",()=>redraw());
+ const focus=document.createElement("select");focus.setAttribute("aria-label","Camera focus");focus.hidden=true;focus.dataset.twinFocus="";canvas.before(focus);const cutaway=document.createElement("label");cutaway.hidden=true;cutaway.dataset.twinCutaway="";const toggle=document.createElement("input");toggle.type="checkbox";cutaway.append(toggle,document.createTextNode(" Cutaway – expose internal mechanism"));canvas.before(cutaway);toggle.addEventListener("change",()=>redraw());const envelopes=document.createElement("label");envelopes.hidden=true;envelopes.dataset.twinEnvelopes="";const envelopeToggle=document.createElement("input");envelopeToggle.type="checkbox";envelopes.append(envelopeToggle,document.createTextNode(" Show sampled motion envelopes"));canvas.before(envelopes);envelopeToggle.onchange=()=>redraw();
  focus.addEventListener("change",()=>{if(last)redraw();});
  const redraw=()=>{if(last&&window.OMBTwinRender)window.OMBTwinRender(...last);};
  const render=window.OMBTwinRender;
  window.OMBTwinRender=(config,boxes,view)=>{
  const selected=focus.value,api=window.OMBDigitalTwinV09;
- view.cutaway=toggle.checked;
+ view.cutaway=toggle.checked;view.showEnvelopes=envelopeToggle.checked;envelopes.hidden=!view.motion;
  const model=api.build(config,boxes,view),targets=api.focusTargets(model,view.cutaway);
  let cableWarnings=[];try{cableWarnings=api.cableConflicts(boxes,view.cable,window.OMBCableProxyV09);}catch(error){console.warn("Cable conflict preview unavailable",error);}
  const conflicts=[...api.conflicts(boxes,view.warnings),...cableWarnings];view.conflicts=conflicts;
