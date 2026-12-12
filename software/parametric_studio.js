@@ -257,7 +257,9 @@ $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start
  if(i<120)requestAnimationFrame(tick);else status.textContent+=" · Finished.";
  };requestAnimationFrame(tick);
  };
- $("result").append(document.createTextNode(" Inspect motion: "),slider,play,pause,status);draw();
+ const download=document.createElement("button");download.type="button";download.textContent="Export motion report (JSON)";
+ download.onclick=()=>{if(!currentMotion()||start!==marked)return;const payload={schema:"openmicbot-motion-review-v09",scene:{...sceneForCurrent(),pose:endPose},start:originPose,end:endPose,review:motionReview.report,limitations:["Discrete samples and conservative AABBs only","No physical verification or motion approval"]};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="openmicbot-motion-review.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+ $("result").append(document.createTextNode(" Inspect motion: "),slider,play,pause,status,download);draw();
  }catch(err){$("result").textContent=err.message}};
 $("save").onclick=()=>{const scene={...sceneForCurrent(),pose:clone(pose)};
  const output=OMBSceneProfileV09.exported(scene,OMBConfig);
