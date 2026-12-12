@@ -18,6 +18,7 @@ export function createTwin(THREE,canvas,materials){
   palette[name]=new THREE.MeshStandardMaterial({map:texture,roughness:name==="metal"?.4:.85,metalness:name==="metal"?.6:0,side:THREE.DoubleSide});
  }
  const warningMaterial=new THREE.MeshBasicMaterial({color:0xff5544,wireframe:true,depthTest:false,transparent:true,opacity:.85});
+ const pathMaterial=new THREE.MeshBasicMaterial({color:0x55ddbb}),hitMaterial=new THREE.MeshBasicMaterial({color:0xff5544}),envelopeMaterial=new THREE.MeshBasicMaterial({color:0x55aaff,wireframe:true,transparent:true,opacity:.35});
  function clear(){while(group.children.length){const m=group.children[0];group.remove(m);m.geometry.dispose();}}
  function render(model,enclosure,view={}){
   clear();
@@ -29,6 +30,14 @@ export function createTwin(THREE,canvas,materials){
    const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.position.set(...o.center);if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   for(const c of view.conflicts||[]){const marker=new THREE.Mesh(new THREE.BoxGeometry(...c.size.map(v=>v+2)),warningMaterial);marker.position.set(...c.center);marker.renderOrder=10;group.add(marker);}
+  if(view.motion){
+   const samples=view.motion.samples;
+   for(let i=1;i<samples.length;i++){
+    const a=samples[i-1],b=samples[i],delta=new THREE.Vector3(...b.point).sub(new THREE.Vector3(...a.point));
+    if(delta.length()>0){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(2,2,delta.length(),8),a.warnings.length||b.warnings.length?hitMaterial:pathMaterial);mesh.position.set(...a.point.map((v,j)=>(v+b.point[j])/2));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());group.add(mesh);}
+   }
+   if(view.showEnvelopes)for(const [id,b] of Object.entries(view.motion.bounds)){if(!["microphone","xlr","xlr_elbow","carriage","depth_stage","pivot_cassette"].includes(id))continue;const mesh=new THREE.Mesh(new THREE.BoxGeometry(...b.min.map((v,j)=>Math.max(1,b.max[j]-v))),envelopeMaterial);mesh.position.set(...b.min.map((v,j)=>(v+b.max[j])/2));group.add(mesh);}
+  }
   const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
   key.position.set(-span*1.5,span*2.5,-span*2);key.shadow.camera.left=-span*2;key.shadow.camera.right=span*2;key.shadow.camera.top=span*2;key.shadow.camera.bottom=-span*2;key.shadow.camera.far=span*10;key.shadow.camera.updateProjectionMatrix();
   if(view.studio){
@@ -52,5 +61,5 @@ export function createTwin(THREE,canvas,materials){
  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2),camera);
  return ray.intersectObjects(group.children,false).find(hit=>hit.object.userData.target)?.object.userData.target||null;
  }
- return {render,pick,dispose(){clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}warningMaterial.dispose();renderer.dispose();}};
+ return {render,pick,dispose(){clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}warningMaterial.dispose();pathMaterial.dispose();hitMaterial.dispose();envelopeMaterial.dispose();renderer.dispose();}};
 }
