@@ -21,9 +21,10 @@ export function createTwin(THREE,canvas,materials){
  function render(model,enclosure,view={}){
   clear();
   for(const o of model.objects){
+   if(model.objects.some(v=>v.id===o.id+"-visual"))continue;
    let geometry;
    if(o.type==="baffle"){const [w,h,t]=o.size;const shape=new THREE.Shape();shape.moveTo(-w/2,-h/2);shape.lineTo(w/2,-h/2);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();for(const hole of o.holes){const p=new THREE.Path();p.absarc(hole.x,hole.y,hole.r,0,Math.PI*2,true);shape.holes.push(p);}geometry=new THREE.ExtrudeGeometry(shape,{depth:t,bevelEnabled:false,curveSegments:48});}else geometry=o.type==="lathe"?new THREE.LatheGeometry(o.profile.map(p=>new THREE.Vector2(...p)),64):new THREE.BoxGeometry(...o.size);
-   if(o.type==="lathe")geometry.rotateX(Math.PI/2);
+   if(o.type==="lathe"){if(o.axis===0)geometry.rotateZ(-Math.PI/2);else if(o.axis!==1)geometry.rotateX(Math.PI/2);}
    const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.position.set(...o.center);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
