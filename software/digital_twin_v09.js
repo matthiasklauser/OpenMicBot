@@ -17,7 +17,17 @@ function build(config,boxes){
  objects.push({id:"speaker-rim-"+i,type:"lathe",center:[s.x,s.y,-1],profile:[[r*.92,0],[r*.92,-3],[r,-3],[r,0],[r*.92,0]],material:"metal",group:"speaker"});
  for(let j=0;j<8;j++){const a=j*Math.PI/4;objects.push({id:"speaker-screw-"+i+"-"+j,type:"lathe",center:[s.x+r*.96*Math.cos(a),s.y+r*.96*Math.sin(a),-4],profile:[[0,-1],[r*.018,-1],[r*.022,0],[0,0]],material:"metal",group:"speaker"});}
  });
- for(const [id,b] of Object.entries(boxes||{}))box(id,b.min.map((v,i)=>(v+b.max[i])/2),b.min.map((v,i)=>b.max[i]-v),"metal","reference");
+ for(const [id,b] of Object.entries(boxes||{})){
+ const center=b.min.map((v,i)=>(v+b.max[i])/2),size=b.min.map((v,i)=>b.max[i]-v);
+ box(id,center,size,"metal","reference");
+ if(id==="microphone"||id==="xlr"){
+  const axis=size.indexOf(Math.max(...size)),length=size[axis],radius=Math.min(...size.filter((_,i)=>i!==axis))/2;
+  if(radius>0&&length>0){
+   const profile=[[0,-length/2],[radius*.8,-length/2],[radius,-length*.38],[radius*.85,length*.3],[radius*.7,length/2],[0,length/2]];
+   objects.push({id:id+"-visual",type:"lathe",center,profile,axis,material:id==="microphone"?"fabric":"metal",group:"decorative"});
+  }
+ }
+}
  return {units:"mm",objects,physically_verified:false,safe_motion_approved:false};
 }
 const api={build};
