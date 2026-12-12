@@ -12,7 +12,7 @@ for(const id of ["profile","view","target","mic","connector","canvas","status","
  "mark","sweep","save","import","undo","redo","warningDetails","manualOffset","savedName","savedSelect",
  "saveLocal","loadLocal","duplicateLocal","renameLocal","deleteLocal","storageStatus"])assert(get(id),"Missing essential control: "+id);
 const scripts=[...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(scripts,["geometry_contract_v09.js","geometry_v09.js","scene_profile_v09.js","scene_manager_v09.js","rig_profiles.js","rig_presets.js","warning_details_v09.js","edit_history_v09.js","cable_proxy_v09.js","cable_motion_v09.js","cable_anchor_v09.js","cable_dynamic_v09.js","cable_route_v09.js","studio_materials_v09.js","studio_scene_v09.js","parametric_studio.js"]);
+assert.deepEqual(scripts,["geometry_contract_v09.js","geometry_v09.js","scene_profile_v09.js","scene_manager_v09.js","rig_profiles.js","rig_presets.js","warning_details_v09.js","edit_history_v09.js","cable_proxy_v09.js","cable_motion_v09.js","cable_anchor_v09.js","cable_dynamic_v09.js","cable_route_v09.js","studio_materials_v09.js","studio_scene_v09.js","digital_twin_v09.js","parametric_studio.js"]);
 for(const name of scripts)assert(fs.existsSync(path.join(root,name)),"Missing local script "+name);
 assert(html.includes('href="parametric_studio.css"'));
 assert(html.includes('lang="en"'));
@@ -47,3 +47,8 @@ for(const id of ["route-fixed","route-moving","route-length","route-suggest","ro
 assert(js.includes("OMBCableRouteV09.suggest("));
 
 assert(js.includes("OMBStudioSceneV09.render("));
+
+assert(get("twin-canvas"));
+assert(html.includes('type="module" src="digital_twin_ui.mjs"'));
+assert(fs.existsSync(path.join(root,"vendor/three.module.min.js")));
+assert(fs.readFileSync(path.join(root,"digital_twin_ui.mjs"),"utf8").includes('import("./vendor/three.module.min.js")'));
