@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict");
+const {review}=require("../software/cable_dynamic_v09.js");
+const proxy=require("../software/cable_proxy_v09.js"),anchor=require("../software/cable_anchor_v09.js");
+const scene={rig:{enclosure:{width:200,height:200,depth:200,margin:0}}};
+const geometry={sceneCheck:()=>({aabbs_mm:{obstacle:{min:[14,-1,49],max:[16,1,51]}}})};
+const start={x:10,y:0,z:50,a:0},end={...start,x:30};
+const cable={waypoints:[{frame:"world",point:[0,0,50]},{frame:"yaw",point:[0,0,0]}],available_length:20,diameter:2,min_bend_radius:5};
+const r=review(scene,{},start,end,cable,geometry,proxy,10);
+assert.equal(r.samples,11);
+assert.equal(r.max_required_length_mm,30);
+assert.equal(r.min_remaining_length_mm,-10);
+assert.equal(r.max_length_fraction,1);
+assert.equal(r.warnings.find(w=>w.warning==="cable:insufficient_length").first_fraction,.6);
+assert.ok(r.warnings.some(w=>w.warning.includes("overlap:obstacle")));
+assert.equal(r.safe_motion_approved,false);
+assert.throws(()=>review(scene,{},start,end,cable,geometry,proxy,0));
