@@ -43,5 +43,12 @@ function review(rig,stock,kerf=0){
  const extrusion=measured("extrusion"),rails=measured("linear_rail");
  return {kind:"reference_bom",verified:false,items:rows,cut_plan:extrusion?planCuts(rows[0].reference_lengths_mm,extrusion,kerf):null,rail_candidates:rails?matchRails(rows[1].reference_lengths_mm,rails):null};
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review};
+function mountingReference(input){
+ const {width,height,hole_spacing_x,hole_spacing_y,hole_diameter,edge_margin}=input;
+ if(![width,height,hole_spacing_x,hole_spacing_y,hole_diameter,edge_margin].every(n=>Number.isFinite(n)&&n>0))throw Error("Positive measured interface inputs required");
+ const radius=hole_diameter/2;
+ if(hole_spacing_x<hole_diameter+edge_margin||hole_spacing_y<hole_diameter+edge_margin||width<hole_spacing_x+2*(radius+edge_margin)||height<hole_spacing_y+2*(radius+edge_margin))throw Error("Reference holes violate requested spacing or edge margin");
+ return {width,height,hole_diameter,holes:[-1,1].flatMap(x=>[-1,1].map(y=>[x*hole_spacing_x/2,y*hole_spacing_y/2])),verified:false,limitations:["2D interface only; no thickness, fastener or load approval"]};
+}
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference};
 });
