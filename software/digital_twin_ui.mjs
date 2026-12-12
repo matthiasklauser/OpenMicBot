@@ -28,9 +28,16 @@ try{
  view.focus=choices.find(c=>c.id===focus.value)?.center||[0,0,0];
  focus.hidden=false;cutaway.hidden=false;last=[config,boxes,view];render(config,boxes,view);
  };
+ const reset=document.createElement("button");reset.type="button";reset.textContent="Reset 3D camera";reset.dataset.twinCameraReset="";canvas.before(reset);reset.hidden=true;
+ const originalRender=window.OMBTwinRender,originalHide=window.OMBTwinHide;
+ window.OMBTwinRender=(...args)=>{originalRender(...args);reset.hidden=canvas.hidden;};
+ window.OMBTwinHide=()=>{originalHide();reset.hidden=true;};
+ reset.onclick=()=>{if(!last)return;Object.assign(last[2],{yaw:35,pitch:20,zoom:1,panX:0,panY:0});focus.value="";redraw();};
+ canvas.tabIndex=0;canvas.setAttribute("aria-label","3D preview. Arrow keys rotate, plus and minus zoom, Home resets.");
+ canvas.addEventListener("keydown",e=>{if(!last)return;const v=last[2];switch(e.key){case "ArrowLeft":v.yaw-=5;break;case "ArrowRight":v.yaw+=5;break;case "ArrowUp":v.pitch=Math.min(80,v.pitch+5);break;case "ArrowDown":v.pitch=Math.max(-80,v.pitch-5);break;case "+":case "=":v.zoom=Math.min(4,v.zoom*1.1);break;case "-":v.zoom=Math.max(.4,v.zoom/1.1);break;case "Home":reset.click();e.preventDefault();return;default:return;}e.preventDefault();redraw();});
  canvas.style.touchAction="none";
  canvas.addEventListener("pointerdown",e=>{active=[e.pointerId,e.clientX,e.clientY,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
- canvas.addEventListener("pointermove",e=>{if(!active||active[0]!==e.pointerId||!last)return;const v=last[2];v.yaw=(v.yaw||0)+(e.clientX-active[1])*.4;v.pitch=Math.max(-80,Math.min(80,(v.pitch||0)+(e.clientY-active[2])*.4));active=[e.pointerId,e.clientX,e.clientY,active[3],active[4]];redraw();});
+ canvas.addEventListener("pointermove",e=>{if(!active||active[0]!==e.pointerId||!last)return;if(Math.hypot(e.clientX-active[3],e.clientY-active[4])<5)return;const v=last[2];v.yaw=(v.yaw||0)+(e.clientX-active[1])*.4;v.pitch=Math.max(-80,Math.min(80,(v.pitch||0)+(e.clientY-active[2])*.4));active=[e.pointerId,e.clientX,e.clientY,active[3],active[4]];redraw();});
  canvas.addEventListener("pointerup",e=>{if(active&&Math.hypot(e.clientX-active[3],e.clientY-active[4])<5){let id=twin.pick(e.clientX,e.clientY);if(id?.startsWith('speaker-rim-'))id=id.replace('speaker-rim-','speaker-');if(id?.startsWith('speaker-screw-'))id='speaker-'+id.split('-')[2];if(id&&Array.from(focus.options).some(o=>o.value===id)){focus.value=id;redraw();}}});
  for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,()=>{active=null;});
  canvas.addEventListener("wheel",e=>{if(!last)return;e.preventDefault();last[2].zoom=Math.max(.4,Math.min(4,(last[2].zoom||1)*Math.exp(-e.deltaY*.001)));redraw();},{passive:false});
