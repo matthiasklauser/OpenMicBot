@@ -26,7 +26,7 @@ export function createTwin(THREE,canvas,materials){
    let geometry;
    if(o.type==="segment"){geometry=new THREE.CylinderGeometry(o.radius,o.radius,Math.hypot(...o.end.map((v,i)=>v-o.start[i])),12);geometry.rotateX(0);}else if(o.type==="baffle"){const [w,h,t]=o.size;const shape=new THREE.Shape();shape.moveTo(-w/2,-h/2);shape.lineTo(w/2,-h/2);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();for(const hole of o.holes){const p=new THREE.Path();p.absarc(hole.x,hole.y,hole.r,0,Math.PI*2,true);shape.holes.push(p);}geometry=new THREE.ExtrudeGeometry(shape,{depth:t,bevelEnabled:false,curveSegments:48});}else geometry=o.type==="lathe"?new THREE.LatheGeometry(o.profile.map(p=>new THREE.Vector2(...p)),64):new THREE.BoxGeometry(...o.size);
    if(o.type==="lathe"){if(o.axis===0)geometry.rotateZ(-Math.PI/2);else if(o.axis!==1)geometry.rotateX(Math.PI/2);}
-   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.position.set(...o.center);if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.position.set(...o.center);if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   for(const c of view.conflicts||[]){const marker=new THREE.Mesh(new THREE.BoxGeometry(...c.size.map(v=>v+2)),warningMaterial);marker.position.set(...c.center);marker.renderOrder=10;group.add(marker);}
   const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
@@ -47,5 +47,10 @@ export function createTwin(THREE,canvas,materials){
   const focus=view.focus||[0,0,0];camera.position.add(new THREE.Vector3(...focus));camera.lookAt(focus[0]+(view.panX||0),focus[1]+(view.panY||0),focus[2]);
   const w=canvas.clientWidth||900,h=canvas.clientHeight||660;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);
  }
- return {render,dispose(){clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}warningMaterial.dispose();renderer.dispose();}};
+ function pick(x,y){
+ const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;
+ const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2),camera);
+ return ray.intersectObjects(group.children,false).find(hit=>hit.object.userData.target)?.object.userData.target||null;
+ }
+ return {render,pick,dispose(){clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}warningMaterial.dispose();renderer.dispose();}};
 }
