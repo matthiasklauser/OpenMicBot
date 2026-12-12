@@ -60,6 +60,15 @@ function conflicts(boxes,warnings=[]){
  for(const warning of warnings){const parts=warning.split(":");if(parts[0]==="enclosure"&&Object.prototype.hasOwnProperty.call(boxes,parts[1]))ids.add(parts[1]);}
  return [...ids].map(id=>({id,center:boxes[id].min.map((v,i)=>(v+boxes[id].max[i])/2),size:boxes[id].min.map((v,i)=>boxes[id].max[i]-v)}));
 }
-const api={build,visibleObjects,conflicts};
+function focusTargets(model,cutaway=false){
+ return visibleObjects(model,cutaway).filter(o=>!o.id.startsWith("speaker-screw-")&&!o.id.startsWith("speaker-rim-")&&!model.objects.some(v=>v.id===o.id+"-visual")).map(o=>({id:o.id,center:o.center.slice()}));
+}
+function cableConflicts(boxes,cable,proxy){
+ if(!cable||!proxy)return [];
+ const r=cable.diameter/2;
+ const segments=cable.points.slice(1).map((b,i)=>({min:b.map((v,j)=>Math.min(v,cable.points[i][j])-r),max:b.map((v,j)=>Math.max(v,cable.points[i][j])+r)}));
+ return proxy.componentOverlaps(segments,boxes).warnings.map(w=>{const b=segments[w.segment-1];return {id:"cable-"+w.segment+":"+w.component,target:"cable-"+w.segment,center:b.min.map((v,i)=>(v+b.max[i])/2),size:b.min.map((v,i)=>b.max[i]-v)};});
+}
+const api={build,visibleObjects,conflicts,focusTargets,cableConflicts};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBDigitalTwinV09=api;
 })(this);
