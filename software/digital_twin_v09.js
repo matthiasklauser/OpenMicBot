@@ -1,6 +1,6 @@
 (function(root){
 "use strict";
-function build(config,boxes){
+function build(config,boxes,view={}){
  const e=config.enclosure, w=e.width,h=e.height,d=e.depth;
  const objects=[];
  function box(id,center,size,material,group){objects.push({id,type:"box",center,size,material,group});}
@@ -28,6 +28,26 @@ function build(config,boxes){
   }
  }
 }
+ if(view.micProfile&&view.capsule&&Number.isFinite(view.angle)){
+ const m=view.micProfile,a=view.angle*Math.PI/180,side=m.address==="side";
+ const center=(x,y,z)=>[view.capsule[0]+x*Math.cos(a)+z*Math.sin(a),view.capsule[1]+y,view.capsule[2]-x*Math.sin(a)+z*Math.cos(a)];
+ for(const id of ["microphone","xlr"]){const i=objects.findIndex(o=>o.id===id+"-visual");if(i>=0)objects.splice(i,1);}
+ const add=(id,type,offset,size,material,extra={})=>objects.push({id,type,center:center(...offset),size,material,group:"decorative",yaw:a,...extra});
+ const r=Math.min(m.width,m.height)/2,L=m.length;
+ if(side){
+ add("microphone-visual","box",[0,L*.12,0],[m.width,L*.76,m.height],"fabric");
+ add("mic-handle","box",[0,-L*.38,0],[m.width*.48,L*.24,m.height*.7],"metal");
+ }else{
+ const z=L/2-m.capsule_front_offset;
+ add("microphone-visual","lathe",[0,0,z],null,"metal",{axis:2,profile:[[0,-L/2],[r,-L/2],[r,-L*.28],[r*.72,-L*.22],[r*.55,L/2],[0,L/2]]});
+ add("mic-grille","lathe",[0,0,z-L*.39],null,"fabric",{axis:2,profile:[[0,-L*.11],[r,-L*.11],[r,L*.11],[0,L*.11]]});
+ }
+ const p=view.connectorProfile;
+ if(p){const extension=view.connector==="straight"?p.straight_extension:p.right_angle_extension;
+ const rr=Math.min(p.plug_width,side?p.side_address_plug_z_size:p.plug_height)/2;
+ add("xlr-visual","lathe",side?[0,-L/2-extension/2,0]:[0,0,L-m.capsule_front_offset+extension/2],null,"metal",{axis:side?1:2,profile:[[0,-extension/2],[rr,-extension/2],[rr,extension/2],[0,extension/2]]});}
+ }
+ if(view.cable&&view.cable.points)for(let i=1;i<view.cable.points.length;i++){const a=view.cable.points[i-1],b=view.cable.points[i];if(Math.hypot(...b.map((v,j)=>v-a[j]))>0)objects.push({id:"cable-"+i,type:"segment",start:a,end:b,radius:view.cable.diameter/2,center:a.map((v,j)=>(v+b[j])/2),material:"tolex",group:"decorative"});}
  return {units:"mm",objects,physically_verified:false,safe_motion_approved:false};
 }
 const api={build};
