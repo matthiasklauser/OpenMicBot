@@ -13,7 +13,7 @@ function build(config,boxes){
  objects.push({id:"cabinet-baffle",type:"baffle",center:[0,0,0],size:[w-2*t,h-2*t,t],holes:config.speakers.map(s=>({x:s.x,y:s.y,r:s.diameter*.46})),material:"tolex",group:"cabinet"});
  config.speakers.forEach((s,i)=>{
  const r=s.diameter/2;
- objects.push({id:"speaker-"+i,type:"lathe",center:[s.x,s.y,0],profile:[[0,-r*.04],[r*.23,-r*.08],[r*.28,0],[r*.73,-r*.12],[r*.84,-r*.15],[r*.92,-r*.04],[r,0]],material:"cone",group:"speaker"});
+ objects.push({id:"speaker-"+i,type:"lathe",center:[s.x,s.y,0],profile:[[0,r*.08],[r*.23,r*.10],[r*.28,r*.17],[r*.73,r*.025],[r*.84,-r*.025],[r*.92,-r*.04],[r,0]],material:"cone",group:"speaker"});
  objects.push({id:"speaker-rim-"+i,type:"lathe",center:[s.x,s.y,-1],profile:[[r*.92,0],[r*.92,-3],[r,-3],[r,0],[r*.92,0]],material:"metal",group:"speaker"});
  for(let j=0;j<8;j++){const a=j*Math.PI/4;objects.push({id:"speaker-screw-"+i+"-"+j,type:"lathe",center:[s.x+r*.96*Math.cos(a),s.y+r*.96*Math.sin(a),-4],profile:[[0,-1],[r*.018,-1],[r*.022,0],[0,0]],material:"metal",group:"speaker"});}
  });
