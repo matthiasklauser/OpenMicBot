@@ -28,3 +28,12 @@ assert.throws(()=>b.plateReference({...plate,thickness:0}));
 assert.equal((b.plateScad(plate).match(/cylinder/g)||[]).length,4);
 assert.deepEqual(b.assemblyReference(plate,20).axes[0].center,[-20,-15,23]);
 assert.throws(()=>b.assemblyReference(plate,-1));
+
+const records=[{id:"M-01",input:plate,center:[10,20,30],yaw:90},{id:"M-02",input:plate,center:[0,0,0],yaw:0}];
+const placed=b.placedAssembly(records,10);
+assert.deepEqual(placed.plates[0].display_center,[10,20,40]);
+assert.deepEqual(placed.plates[1].display_center,[0,0,20]);
+assert.equal(placed.items.length,2);
+assert.throws(()=>b.placedAssembly([records[0],records[0]]));
+assert.throws(()=>b.placedAssembly([{...records[0],center:[0,0]}]));
+assert.ok(b.assemblyScad(records).includes("translate([10,20,30]) rotate([0,90,0])"));
