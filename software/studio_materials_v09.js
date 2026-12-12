@@ -3,7 +3,7 @@
 const materials={tolex:[29,30,31],cone:[57,54,49],metal:[105,109,112],wood:[135,94,58],fabric:[48,45,43]};
 function noise(x,y){let n=Math.imul(x+1,374761393)^Math.imul(y+1,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
 function pixels(kind,size=128){
- if(!Object.hasOwn(materials,kind)||!Number.isInteger(size)||size<16||size>512)throw Error("Invalid material");
+ if(!Object.prototype.hasOwnProperty.call(materials,kind)||!Number.isInteger(size)||size<16||size>512)throw Error("Invalid material");
  const data=new Uint8ClampedArray(size*size*4),base=materials[kind];
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const n=noise(x,y)-.5;let v=n*18;
