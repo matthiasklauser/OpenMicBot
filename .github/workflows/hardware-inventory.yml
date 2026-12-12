@@ -6,3 +6,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p hardware_inventory_v09_test.py
+
+      - run: node tests/bom_v09.test.js
