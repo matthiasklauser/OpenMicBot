@@ -47,3 +47,5 @@ assert.deepEqual(model.objects.find(o=>o.id==="microphone").size,[32,32,157]);
 const side=build(cfg,boxes,{...v,micProfile:{address:"side",length:134,width:55,height:34}});
 assert.equal(side.objects.find(o=>o.id==="microphone-visual").type,"box");
 assert.ok(side.objects.some(o=>o.id==="mic-handle"));
+
+for(const scene of [model,side]){const holder=scene.objects.find(o=>o.id==="mic-holder");assert.equal(holder.yaw,Math.PI/2);assert.equal(holder.group,"decorative");assert.equal(scene.safe_motion_approved,false);}
