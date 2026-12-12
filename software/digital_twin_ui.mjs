@@ -3,7 +3,7 @@ const canvas=document.getElementById("twin-canvas"),fallback=document.getElement
 try{
  const THREE=await import("./vendor/three.module.min.js");
  const twin=createTwin(THREE,canvas,window.OMBStudioMaterialsV09);
- window.OMBTwinHide=()=>{canvas.hidden=true;fallback.hidden=false;};
+ window.OMBTwinHide=()=>{canvas.hidden=true;fallback.hidden=false;document.querySelector("[data-twin-focus]")?.setAttribute("hidden","");};
  window.OMBTwinRender=(config,boxes,view)=>{
   try{
    canvas.hidden=false;fallback.hidden=true;
@@ -12,9 +12,11 @@ try{
  };
  canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();window.OMBTwinHide();delete window.OMBTwinRender;});
  let last=null,active=null;
- const redraw=()=>{if(last)window.OMBTwinRender(...last);};
+ const focus=document.createElement("select");focus.setAttribute("aria-label","Camera focus");focus.hidden=true;focus.dataset.twinFocus="";canvas.before(focus);
+ focus.addEventListener("change",()=>{if(last)redraw();});
+ const redraw=()=>{if(last&&window.OMBTwinRender)window.OMBTwinRender(...last);};
  const render=window.OMBTwinRender;
- window.OMBTwinRender=(config,boxes,view)=>{last=[config,boxes,view];render(config,boxes,view);};
+ window.OMBTwinRender=(config,boxes,view)=>{const selected=focus.value;focus.replaceChildren(new Option("Whole cabinet",""),...config.speakers.map((s,i)=>new Option("Speaker "+(i+1),String(i))));focus.value=selected;const s=focus.value===""?null:config.speakers[Number(focus.value)];view.focus=s?[s.x,s.y,0]:[0,0,0];focus.hidden=false;last=[config,boxes,view];render(config,boxes,view);};
  canvas.style.touchAction="none";
  canvas.addEventListener("pointerdown",e=>{active=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
  canvas.addEventListener("pointermove",e=>{if(!active||active[0]!==e.pointerId||!last)return;const v=last[2];v.yaw=(v.yaw||0)+(e.clientX-active[1])*.4;v.pitch=Math.max(-80,Math.min(80,(v.pitch||0)+(e.clientY-active[2])*.4));active=[e.pointerId,e.clientX,e.clientY];redraw();});
