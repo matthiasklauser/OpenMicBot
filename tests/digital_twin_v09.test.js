@@ -7,3 +7,13 @@ for(const width of [400,800,1200]){
  assert.equal(scene.objects.find(o=>o.id==="speaker-0").profile.at(-1)[0],100);
  assert.equal(scene.safe_motion_approved,false);
 }
+
+for(const diameter of [100,200,305]){
+ const speakers=[{x:-200,y:0,diameter},{x:200,y:0,diameter}];
+ const scene=build({enclosure:{width:800,height:600,depth:300},speakers},{});
+ const baffle=scene.objects.find(o=>o.id==="cabinet-baffle");
+ assert.deepEqual(baffle.holes,speakers.map(s=>({x:s.x,y:s.y,r:s.diameter*.46})));
+ assert.equal(scene.objects.filter(o=>o.id.startsWith("speaker-screw-")).length,16);
+ assert.equal(scene.objects.filter(o=>o.id.startsWith("speaker-rim-")).length,2);
+ assert.equal(scene.physically_verified,false);
+}
