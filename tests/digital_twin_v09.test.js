@@ -33,3 +33,17 @@ for(const axis of [0,1,2]){
  assert.deepEqual(scene.objects.find(o=>o.id===id).size,size);
  }
 }
+
+const cfg={enclosure:{width:800,height:600,depth:300},speakers:[]};
+const boxes={microphone:{min:[0,0,0],max:[32,32,157]}};
+const v={micProfile:{address:"end",length:157,width:32,height:32,capsule_front_offset:18},capsule:[10,20,30],angle:90,cable:{points:[[0,0,0],[10,20,30]],diameter:4}};
+const model=build(cfg,boxes,v);
+const mic=model.objects.find(o=>o.id==="microphone-visual");
+assert.ok(Math.abs(mic.center[0]-70.5)<1e-8);
+assert.ok(Math.abs(mic.center[2]-30)<1e-8);
+assert.equal(mic.yaw,Math.PI/2);
+assert.equal(model.objects.find(o=>o.id==="cable-1").radius,2);
+assert.deepEqual(model.objects.find(o=>o.id==="microphone").size,[32,32,157]);
+const side=build(cfg,boxes,{...v,micProfile:{address:"side",length:134,width:55,height:34}});
+assert.equal(side.objects.find(o=>o.id==="microphone-visual").type,"box");
+assert.ok(side.objects.some(o=>o.id==="mic-handle"));
