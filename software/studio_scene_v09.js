@@ -39,7 +39,7 @@ function cabinet(e){
  {points:[[-w,h,0],[w,h,0],[w,h,d],[-w,h,d]],material:"tolex",shade:1.2}
  ];
 }
-function render(ctx,config,pose,project,studio){
+function render(ctx,config,pose,project,studio,boxes={}){
  const patterns={};for(const k of Object.keys(OMBStudioMaterialsV09.materials))patterns[k]=OMBStudioMaterialsV09.pattern(ctx,k);
  function face(f){ctx.beginPath();f.points.forEach((v,i)=>{const p=project(v);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);});ctx.closePath();ctx.fillStyle=patterns[f.material];ctx.fill();const shade=f.shade??1;if(shade!==1){ctx.fillStyle=shade<1?"rgba(0,0,0,"+(1-shade)+")":"rgba(255,255,255,"+Math.min(.2,shade-1)+")";ctx.fill();}}
  const e=config.enclosure;
@@ -50,6 +50,15 @@ function render(ctx,config,pose,project,studio){
  }
  const surfaces=cabinet(e);face(surfaces[1]);face(surfaces[2]);face(surfaces[0]);
  for(const sp of config.speakers){const mesh=speaker(sp);for(const f of mesh.faces)face(f);for(const v of mesh.screws){const p=project(v);ctx.beginPath();ctx.arc(...p,2.5,0,Math.PI*2);ctx.fillStyle="#a5a9aa";ctx.fill();ctx.strokeStyle="#303030";ctx.stroke();}}
+ for(const name of ["microphone","xlr","xlr_elbow"]){
+  const b=boxes[name];if(!b)continue;
+  const a=project([(b.min[0]+b.max[0])/2,(b.min[1]+b.max[1])/2,b.min[2]]),z=project([(b.min[0]+b.max[0])/2,(b.min[1]+b.max[1])/2,b.max[2]]);
+  const edge=project([b.max[0],b.max[1],b.min[2]]),width=Math.max(4,Math.min(35,Math.hypot(edge[0]-a[0],edge[1]-a[1])*1.5));
+  ctx.lineCap="round";ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...z);ctx.strokeStyle="#121719";ctx.lineWidth=width+2;ctx.stroke();
+  ctx.strokeStyle=name==="microphone"?"#555e63":"#303638";ctx.lineWidth=width;ctx.stroke();
+  if(name==="microphone"){ctx.beginPath();ctx.arc(...a,width*.48,0,Math.PI*2);ctx.fillStyle=patterns.fabric;ctx.fill();ctx.strokeStyle="#969b9d";ctx.lineWidth=1;ctx.stroke();}
+  ctx.lineCap="butt";
+ }
  const p=project([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(...p,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
 }
 const api={speaker,room,cabinet,furniture,render};
