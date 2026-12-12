@@ -17,6 +17,7 @@ export function createTwin(THREE,canvas,materials){
   texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.needsUpdate=true;
   palette[name]=new THREE.MeshStandardMaterial({map:texture,roughness:name==="metal"?.4:.85,metalness:name==="metal"?.6:0,side:THREE.DoubleSide});
  }
+ const warningMaterial=new THREE.MeshBasicMaterial({color:0xff5544,wireframe:true,depthTest:false,transparent:true,opacity:.85});
  function clear(){while(group.children.length){const m=group.children[0];group.remove(m);m.geometry.dispose();}}
  function render(model,enclosure,view={}){
   clear();
@@ -27,6 +28,7 @@ export function createTwin(THREE,canvas,materials){
    if(o.type==="lathe"){if(o.axis===0)geometry.rotateZ(-Math.PI/2);else if(o.axis!==1)geometry.rotateX(Math.PI/2);}
    const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.position.set(...o.center);if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
+  for(const c of view.conflicts||[]){const marker=new THREE.Mesh(new THREE.BoxGeometry(...c.size.map(v=>v+2)),warningMaterial);marker.position.set(...c.center);marker.renderOrder=10;group.add(marker);}
   const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
   key.position.set(-span*1.5,span*2.5,-span*2);key.shadow.camera.left=-span*2;key.shadow.camera.right=span*2;key.shadow.camera.top=span*2;key.shadow.camera.bottom=-span*2;key.shadow.camera.far=span*10;key.shadow.camera.updateProjectionMatrix();
   if(view.studio){
@@ -45,5 +47,5 @@ export function createTwin(THREE,canvas,materials){
   const focus=view.focus||[0,0,0];camera.position.add(new THREE.Vector3(...focus));camera.lookAt(focus[0]+(view.panX||0),focus[1]+(view.panY||0),focus[2]);
   const w=canvas.clientWidth||900,h=canvas.clientHeight||660;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);
  }
- return {render,dispose(){clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}renderer.dispose();}};
+ return {render,dispose(){clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}warningMaterial.dispose();renderer.dispose();}};
 }
