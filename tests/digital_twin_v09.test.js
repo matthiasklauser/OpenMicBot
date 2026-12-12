@@ -17,3 +17,7 @@ for(const diameter of [100,200,305]){
  assert.equal(scene.objects.filter(o=>o.id.startsWith("speaker-rim-")).length,2);
  assert.equal(scene.physically_verified,false);
 }
+
+const profile=build({enclosure:{width:800,height:600,depth:300},speakers:[{x:0,y:0,diameter:200}]},{}).objects.find(o=>o.id==="speaker-0").profile;
+assert.ok(profile[2][1]>profile[0][1],"dust cap rises above recessed cone");
+assert.ok(profile[4][1]<0,"surround projects forward");
