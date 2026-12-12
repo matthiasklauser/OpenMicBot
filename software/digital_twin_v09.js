@@ -42,6 +42,10 @@ function build(config,boxes,view={}){
  add("microphone-visual","lathe",[0,0,z],null,"metal",{axis:2,profile:[[0,-L/2],[r,-L/2],[r,-L*.28],[r*.72,-L*.22],[r*.55,L/2],[0,L/2]]});
  add("mic-grille","lathe",[0,0,z-L*.39],null,"fabric",{axis:2,profile:[[0,-L*.11],[r,-L*.11],[r,L*.11],[0,L*.11]]});
  }
+ // Decorative split-clamp reference; not a manufactured holder.
+ const clampRadius=side?Math.min(m.width*.48,m.height*.7)/2:r*.60;
+ const clampOffset=side?[0,-L*.38,0]:[0,0,L*.65-m.capsule_front_offset];
+ add("mic-holder","lathe",clampOffset,null,"metal",{axis:side?1:2,profile:[[clampRadius,-6],[clampRadius+3,-6],[clampRadius+3,6],[clampRadius,6],[clampRadius,-6]]});
  const p=view.connectorProfile;
  if(p){const extension=view.connector==="straight"?p.straight_extension:p.right_angle_extension;
  const rr=Math.min(p.plug_width,side?p.side_address_plug_z_size:p.plug_height)/2;
