@@ -151,6 +151,19 @@
 <canvas id="mount-preview" width="640" height="420" style="width:100%;height:auto" role="img" aria-label="Isometric reference plate and four hole datums"></canvas>
 <p id="mount-status" role="status">Enter dimensions to preview.</p>
 <button id="mount-scad" type="button" disabled>Export M-01 OpenSCAD</button>
+<div class="field-grid">
+<label>Plate ID<input id="assembly-id" value="M-01"></label>
+<label>X (mm)<input id="assembly-x" type="number" step="any" value="0"></label><label>Y (mm)<input id="assembly-y" type="number" step="any" value="0"></label><label>Z (mm)<input id="assembly-z" type="number" step="any" value="0"></label><label>YAW (degrees)<input id="assembly-yaw" type="number" step="any" value="0"></label>
+<label>Assembly explosion gap (mm)<input id="assembly-gap" type="number" min="0" step="any" value="0"></label>
+</div>
+<button id="assembly-add" type="button">Add or replace placed plate</button>
+<label>Placed plates<select id="assembly-select"></select></label>
+<button id="assembly-load" type="button">Edit selected plate</button>
+<button id="assembly-remove" type="button">Remove selected plate</button>
+<label>Import assembly JSON<input id="assembly-import" type="file" accept=".json,application/json"></label>
+<button id="assembly-export" type="button">Export assembly JSON</button>
+<button id="assembly-scad" type="button">Export assembly OpenSCAD</button>
+<p id="assembly-status" role="status"></p>
 <button id="mount-json" type="button" disabled>Export interface JSON</button>
 </section>
 <section class="panel" aria-labelledby="advanced-title">
