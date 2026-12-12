@@ -185,7 +185,7 @@ function draw(){
  status.className=warnings.length?"error":"";
  status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
    "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
- if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,warnings:report.warnings,motion:currentMotion()});}
+ if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,warnings:report.warnings,motion:currentMotion(),componentPairs:OMBDigitalTwinV09.componentPairs(boxes)});}
  if(!visual && window.OMBTwinHide)window.OMBTwinHide();
  if(visual){ctx.clearRect(0,0,canvas.width,canvas.height);OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio",boxes);}
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
@@ -200,20 +200,22 @@ $("mic").onchange=()=>{const before=snapshot();before.mic=lastMic;checkpoint(bef
 $("add").onclick=()=>{if(config.speakers.length>=16)return;checkpoint();config.speakers.push({x:0,y:0,diameter:305});start=null;$("sweep").disabled=true;renderControls();draw()};
 $("suggest").onclick=()=>{try{suggestion=OMBConfig.suggestedTravel(config);$("apply").disabled=!suggestion.valid;$("result").textContent=suggestion.valid?"Suggested limits: X "+suggestion.x.join(" to ")+" mm · Y "+suggestion.y.join(" to ")+" mm · Z "+suggestion.z.join(" to ")+" mm. Apply only to this offline design.":"The enclosure leaves no valid suggested travel. Revise geometry.";}catch(err){$("result").textContent=err.message}};
 $("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textContent="Calculate a valid suggestion first.";return}checkpoint();for(const k of keys)config.travel[k]=clone(suggestion[k]);suggestion=null;$("apply").disabled=true;renderTravel();draw();$("result").textContent="Suggested bounds applied to THIS OFFLINE PROFILE ONLY. Not calibrated hardware limits."};
-let motionReview=null;
+let motionReview=null,playbackToken=0;
+function stopPlayback(){playbackToken++;}
 function currentMotion(){return motionReview&&start===motionReview.start&&start.profile===JSON.stringify(config)&&start.offset===JSON.stringify(capsuleOffset)&&start.mic===$("mic").value&&start.connector===$("connector").value?motionReview.report:null;}
 function inspectMotion(fraction,origin,endpoint,marked){
+ stopPlayback();
  if(start!==marked||!currentMotion()){$("result").textContent="Review again after changing the scene.";return;}
  checkpoint();for(const a of ["x","y","z","a"])pose[a]=origin[a]+(endpoint[a]-origin[a])*fraction;renderPose();draw();
 }
 function motionShortcut(label,fraction,origin,endpoint,marked){
  const button=document.createElement("button");button.type="button";button.textContent=label;button.onclick=()=>inspectMotion(fraction,origin,endpoint,marked);$("result").append(document.createTextNode(" "),button);
 }
-$("mark").onclick=()=>{motionReview=null;start={pose:clone(pose),profile:JSON.stringify(config),offset:JSON.stringify(capsuleOffset),mic:$("mic").value,connector:$("connector").value};$("sweep").disabled=false;$("result").textContent="Start pose marked. Keep profile unchanged."};
+$("mark").onclick=()=>{stopPlayback();motionReview=null;start={pose:clone(pose),profile:JSON.stringify(config),offset:JSON.stringify(capsuleOffset),mic:$("mic").value,connector:$("connector").value};$("sweep").disabled=false;$("result").textContent="Start pose marked. Keep profile unchanged."};
 $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start.offset!==JSON.stringify(capsuleOffset)||start.mic!==$("mic").value||start.connector!==$("connector").value){$("result").textContent="Mark a starting pose with unchanged profile first.";return}try{const r=OMBGeometryV09.sweep(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose);
  const warnings=r.warnings;
  const originPose=clone(start.pose),endPose=clone(pose),marked=start;
- motionReview={start,report:OMBDigitalTwinV09.motionReview(sceneForCurrent(),OMBGeometryContractV09,originPose,endPose,OMBGeometryV09)};
+ stopPlayback();motionReview={start,report:OMBDigitalTwinV09.motionReview(sceneForCurrent(),OMBGeometryContractV09,originPose,endPose,OMBGeometryV09)};
  $("result").textContent=warnings.length?"Sampled warnings: "+warnings.join(" · "):"No sampled exterior warnings. No motion approval.";
  if(cablePreview&&cablePreview.waypoints){
   const c=OMBCableDynamicV09.review(sceneForCurrent(),OMBGeometryContractV09,start.pose,pose,{waypoints:cablePreview.waypoints,diameter:cablePreview.diameter,min_bend_radius:cablePreview.radius,available_length:cablePreview.availableLength},OMBGeometryV09,OMBCableProxyV09,OMBCableAnchorV09);
@@ -239,7 +241,23 @@ $("sweep").onclick=()=>{if(!start||start.profile!==JSON.stringify(config)||start
   if(c.overlaps.length>30)$("result").append(document.createTextNode(" First 30 inspection shortcuts shown."));
  }
  for(const w of motionReview.report.warnings.slice(0,30))motionShortcut("Inspect "+w.warning+" at "+(100*w.first_fraction).toFixed(1)+"%",w.first_fraction,originPose,endPose,marked);
- const slider=document.createElement("input");slider.type="range";slider.min="0";slider.max="120";slider.value="120";slider.setAttribute("aria-label","Inspect sampled motion pose");slider.onchange=()=>inspectMotion(Number(slider.value)/120,originPose,endPose,marked);$("result").append(document.createTextNode(" Inspect motion: "),slider);draw();
+ const slider=document.createElement("input");slider.type="range";slider.min="0";slider.max="120";slider.value="120";slider.setAttribute("aria-label","Inspect sampled motion pose");slider.onchange=()=>inspectMotion(Number(slider.value)/120,originPose,endPose,marked);
+ const play=document.createElement("button"),pause=document.createElement("button"),status=document.createElement("span");
+ play.type=pause.type="button";play.textContent="Play preview";pause.textContent="Stop preview";status.setAttribute("role","status");
+ pause.onclick=()=>{stopPlayback();status.textContent=" Stopped.";};
+ play.onclick=()=>{
+ if(!currentMotion()||start!==marked)return;
+ stopPlayback();const token=playbackToken,review=motionReview;checkpoint();
+ let began=null,last=-1;
+ const tick=now=>{
+ if(token!==playbackToken||motionReview!==review||!currentMotion()||!play.isConnected)return;
+ if(began===null)began=now;
+ const i=Math.min(120,Math.floor((now-began)/80));
+ if(i!==last){last=i;Object.assign(pose,review.report.samples[i].pose);slider.value=String(i);renderPose();draw();status.textContent=" "+Math.round(i/120*100)+"% · "+review.report.samples[i].warnings.length+" warnings";}
+ if(i<120)requestAnimationFrame(tick);else status.textContent+=" · Finished.";
+ };requestAnimationFrame(tick);
+ };
+ $("result").append(document.createTextNode(" Inspect motion: "),slider,play,pause,status);draw();
  }catch(err){$("result").textContent=err.message}};
 $("save").onclick=()=>{const scene={...sceneForCurrent(),pose:clone(pose)};
  const output=OMBSceneProfileV09.exported(scene,OMBConfig);

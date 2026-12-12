@@ -69,6 +69,16 @@ function cableConflicts(boxes,cable,proxy){
  const segments=cable.points.slice(1).map((b,i)=>({min:b.map((v,j)=>Math.min(v,cable.points[i][j])-r),max:b.map((v,j)=>Math.max(v,cable.points[i][j])+r)}));
  return proxy.componentOverlaps(segments,boxes).warnings.map(w=>{const b=segments[w.segment-1];return {id:"cable-"+w.segment+":"+w.component,target:"cable-"+w.segment,center:b.min.map((v,i)=>(v+b.max[i])/2),size:b.min.map((v,i)=>b.max[i]-v)};});
 }
+function componentPairs(boxes){
+ const pairs=[];
+ // Only non-mating components: adjacent mechanical joints intentionally excluded.
+ for(const a of ["microphone","xlr","xlr_elbow"])for(const b of ["frame","bridge"]){
+ const x=boxes[a],y=boxes[b];if(!x||!y)continue;
+ const min=x.min.map((v,i)=>Math.max(v,y.min[i])),max=x.max.map((v,i)=>Math.min(v,y.max[i]));
+ if(min.every((v,i)=>v<=max[i]))pairs.push({id:a+":"+b,center:min.map((v,i)=>(v+max[i])/2),size:min.map((v,i)=>Math.max(1,max[i]-v))});
+ }
+ return pairs;
+}
 function motionReview(scene,contract,start,end,geometry,steps=120){
  if(!Number.isInteger(steps)||steps<1||steps>1000)throw new Error("Invalid sample count");
  const axes=["x","y","z","a"];
@@ -77,15 +87,16 @@ function motionReview(scene,contract,start,end,geometry,steps=120){
  for(let i=0;i<=steps;i++){
  const fraction=i/steps,pose=Object.fromEntries(axes.map(k=>[k,start[k]+(end[k]-start[k])*fraction]));
  const report=geometry.sceneCheck(scene,contract,pose);
- samples.push({fraction,pose,point:report.capsule_world_mm,warnings:report.warnings});
+ const pairs=componentPairs(report.aabbs_mm),sampleWarnings=[...report.warnings,...pairs.map(p=>"component:"+p.id)];
+ samples.push({fraction,pose,point:report.capsule_world_mm,warnings:sampleWarnings,pairs});
  for(const [id,b] of Object.entries(report.aabbs_mm)){
  if(!bounds[id])bounds[id]={min:b.min.slice(),max:b.max.slice()};
  else for(let j=0;j<3;j++){bounds[id].min[j]=Math.min(bounds[id].min[j],b.min[j]);bounds[id].max[j]=Math.max(bounds[id].max[j],b.max[j]);}
  }
- for(const warning of new Set(report.warnings)){if(!warnings.has(warning))warnings.set(warning,{warning,first_fraction:fraction,last_fraction:fraction,sample_count:0});const w=warnings.get(warning);w.last_fraction=fraction;w.sample_count++;}
+ for(const warning of new Set(sampleWarnings)){if(!warnings.has(warning))warnings.set(warning,{warning,first_fraction:fraction,last_fraction:fraction,sample_count:0});const w=warnings.get(warning);w.last_fraction=fraction;w.sample_count++;}
  }
  return {samples,bounds,warnings:[...warnings.values()],physically_verified:false,safe_motion_approved:false};
 }
-const api={build,visibleObjects,conflicts,focusTargets,cableConflicts,motionReview};
+const api={build,visibleObjects,conflicts,focusTargets,cableConflicts,motionReview,componentPairs};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBDigitalTwinV09=api;
 })(this);

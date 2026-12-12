@@ -82,3 +82,13 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
  const r=motionReview({}, {},a,b,geometry,10);
  assert.equal(r.samples.length,11);assert.deepEqual(r.bounds.microphone,{min:[-1,-1,-1],max:[11,1,1]});assert.equal(r.samples[5].pose.a,45);assert.deepEqual(r.warnings,[{warning:"test",first_fraction:.5,last_fraction:.5,sample_count:1}]);assert.equal(r.safe_motion_approved,false);assert.throws(()=>motionReview({}, {},a,b,geometry,0));
 }
+
+{
+ const {componentPairs,motionReview}=require("../software/digital_twin_v09.js");
+ const box=(x)=>({min:[x,0,0],max:[x+2,2,2]});
+ assert.deepEqual(componentPairs({microphone:box(0),frame:box(2),bridge:box(5),pivot_cassette:box(0)}),[{id:"microphone:frame",center:[2,1,1],size:[1,2,2]}]);
+ assert.equal(componentPairs({microphone:box(0),frame:box(3)}).length,0);
+ const a={x:0,y:0,z:0,a:0},b={...a,x:4};
+ const r=motionReview({}, {},a,b,{sceneCheck:(s,c,p)=>({capsule_world_mm:[p.x,0,0],warnings:[],aabbs_mm:{microphone:box(p.x),frame:box(4)}})},4);
+ assert.equal(r.warnings[0].warning,"component:microphone:frame");assert.equal(r.warnings[0].first_fraction,.5);assert.equal(r.warnings[0].sample_count,3);
+}
