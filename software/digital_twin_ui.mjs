@@ -1,7 +1,7 @@
 import {createTwin} from "./digital_twin_renderer.mjs";
 const canvas=document.getElementById("twin-canvas"),fallback=document.getElementById("canvas");
 try{
- const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js");
+ const THREE=await import("./vendor/three.module.min.js");
  const twin=createTwin(THREE,canvas,window.OMBStudioMaterialsV09);
  window.OMBTwinHide=()=>{canvas.hidden=true;fallback.hidden=false;};
  window.OMBTwinRender=(config,boxes,view)=>{
