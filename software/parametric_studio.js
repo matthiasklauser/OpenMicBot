@@ -100,7 +100,7 @@ function draw(){
  if(mode==="orbit"){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;origin[0]-=D/2*Math.sin(a)*scale*camera.zoom;origin[1]-=D/2*Math.cos(a)*Math.sin(b)*scale*camera.zoom;}
  const visual=mode==="studio"||mode==="product";
  const p=pt=>project(pt,visual?"orbit":mode,scale,origin);
- if(visual)OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio");
+
  if(!visual){
  function line(a,b,color="#94a9b5",width=1){ctx.beginPath();ctx.moveTo(...p(a));ctx.lineTo(...p(b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
  function polygon(points,color="#94a9b5",fill){ctx.beginPath();points.forEach((v,i)=>{const [x,y]=p(v);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()}
@@ -112,6 +112,7 @@ function draw(){
  const scene=sceneForCurrent();
  const report=OMBGeometryV09.sceneCheck(scene,OMBGeometryContractV09,pose);
  const boxes=report.aabbs_mm;
+ if(visual)OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio",boxes);
  if(!visual){
  const fx=e.width/2-s.side_inset-s.profile/2,fy=e.height/2-s.top_inset-s.profile/2,fz=s.gantry_z;
  if(fx>0&&fy>0){for(const x of [-fx,fx])line([x,-fy,fz],[x,fy,fz],"#b8c5cb",6);
