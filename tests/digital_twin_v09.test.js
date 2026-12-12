@@ -64,3 +64,13 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
  assert.deepEqual(conflicts(boxes,["enclosure:microphone:x_low","enclosure:microphone:z_high","axis_range:x","enclosure:unknown:x_low"]),[{id:"microphone",center:[5,12,19],size:[10,20,30]}]);
  assert.deepEqual(conflicts(boxes),[]);
 }
+
+{
+ const {focusTargets,cableConflicts}=require("../software/digital_twin_v09.js");
+ const proxy=require("../software/cable_proxy_v09.js");
+ const model={objects:[{id:"cabinet-left",group:"cabinet",center:[0,0,0]},{id:"microphone",group:"reference",center:[1,2,3]},{id:"microphone-visual",group:"decorative",center:[1,2,3]}]};
+ assert.deepEqual(focusTargets(model,true),[{id:"microphone-visual",center:[1,2,3]}]);
+ const boxes={mic:{min:[4,-1,-1],max:[6,1,1]}};
+ assert.deepEqual(cableConflicts(boxes,{points:[[0,0,0],[10,0,0]],diameter:2},proxy),[{id:"cable-1:mic",target:"cable-1",center:[5,0,0],size:[12,2,2]}]);
+ assert.deepEqual(cableConflicts(boxes,null,proxy),[]);
+}
