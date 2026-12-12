@@ -72,7 +72,7 @@ function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
  if(mode==="front"){u=x;w=-y}
  else if(mode==="top"){u=x;w=z}
  else if(mode==="side"){u=z;w=-y}
- else if(mode==="orbit"){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;u=x*Math.cos(a)+z*Math.sin(a);w=-y*Math.cos(b)+(-x*Math.sin(a)+z*Math.cos(a))*Math.sin(b);scale*=camera.zoom;origin=[origin[0]+camera.panX,origin[1]+camera.panY]}
+ else if(["orbit","studio","product"].includes(mode)){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;u=x*Math.cos(a)+z*Math.sin(a);w=-y*Math.cos(b)+(-x*Math.sin(a)+z*Math.cos(a))*Math.sin(b);scale*=camera.zoom;origin=[origin[0]+camera.panX,origin[1]+camera.panY]}
  else{u=x+z*.55;w=-y+z*.20}
  return [origin[0]+u*scale,origin[1]+w*scale];
 }
@@ -98,16 +98,21 @@ function draw(){
  const scale=Math.min(810/Math.max(1,maxW),550/Math.max(1,maxH));
  const origin=[450,mode==="top"?75:330];
  if(mode==="orbit"){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;origin[0]-=D/2*Math.sin(a)*scale*camera.zoom;origin[1]-=D/2*Math.cos(a)*Math.sin(b)*scale*camera.zoom;}
- const p=pt=>project(pt,mode,scale,origin);
+ const visual=mode==="studio"||mode==="product";
+ const p=pt=>project(pt,visual?"orbit":mode,scale,origin);
+ if(visual)OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio");
+ if(!visual){
  function line(a,b,color="#94a9b5",width=1){ctx.beginPath();ctx.moveTo(...p(a));ctx.lineTo(...p(b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
  function polygon(points,color="#94a9b5",fill){ctx.beginPath();points.forEach((v,i)=>{const [x,y]=p(v);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()}
  for(const z of [0,D])polygon([[-W,-H,z],[W,-H,z],[W,H,z],[-W,H,z]],"#607b8b");
  for(const x of [-W,W])for(const y of [-H,H])line([x,y,0],[x,y,D],"#526672");
  const ring=Array.from({length:48},(_,i)=>i*Math.PI/24);
  if(mode!=="side"&&mode!=="top")config.speakers.forEach((sp,i)=>{polygon(ring.map(a=>[sp.x+sp.diameter/2*Math.cos(a),sp.y+sp.diameter/2*Math.sin(a),1]),"#668e9b",i===Number($("target").value)?"#4d879333":"#485a6330")});
+ }
  const scene=sceneForCurrent();
  const report=OMBGeometryV09.sceneCheck(scene,OMBGeometryContractV09,pose);
  const boxes=report.aabbs_mm;
+ if(!visual){
  const fx=e.width/2-s.side_inset-s.profile/2,fy=e.height/2-s.top_inset-s.profile/2,fz=s.gantry_z;
  if(fx>0&&fy>0){for(const x of [-fx,fx])line([x,-fy,fz],[x,fy,fz],"#b8c5cb",6);
   line([-fx,fy,fz],[fx,fy,fz],"#879ba9",6);line([-fx,-fy,fz],[fx,-fy,fz],"#879ba9",6);
@@ -150,6 +155,7 @@ function draw(){
  }
  const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
  ctx.fillStyle="#dce8ee";ctx.font="12px system-ui";ctx.fillText("Nominal yaw datum",px+9,py-6);
+ }
  const warnings=report.warnings;
  const details=$("warningDetails");details.replaceChildren();
  const explained=OMBWarningDetailsV09.explain(report,scene,pose);
@@ -168,7 +174,7 @@ function draw(){
 }
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
 $("view").onchange=draw;
-for(const key of ["yaw","pitch","zoom","panX","panY"]){$("camera-"+key).oninput=function(){camera[key]=Number(this.value);$("view").value="orbit";draw();};}
+for(const key of ["yaw","pitch","zoom","panX","panY"]){$("camera-"+key).oninput=function(){camera[key]=Number(this.value);if(!["studio","product"].includes($("view").value))$("view").value="orbit";draw();};}
 $("camera-reset").onclick=()=>{Object.assign(camera,{yaw:35,pitch:20,zoom:1,panX:0,panY:0});for(const key of Object.keys(camera))$("camera-"+key).value=camera[key];$("view").value="orbit";draw();};
 $("mic").onchange=()=>{const before=snapshot();before.mic=lastMic;checkpoint(before);
  lastMic=$("mic").value;start=null;$("sweep").disabled=true;draw()};$("connector").onchange=()=>{const before=snapshot();before.connector=lastConnector;checkpoint(before);
