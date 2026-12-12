@@ -118,7 +118,8 @@ function draw(){
  const scale=Math.min(810/Math.max(1,maxW),550/Math.max(1,maxH));
  const origin=[450,mode==="top"?75:330];
  if(mode==="orbit"){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;origin[0]-=D/2*Math.sin(a)*scale*camera.zoom;origin[1]-=D/2*Math.cos(a)*Math.sin(b)*scale*camera.zoom;}
- const p=pt=>project(pt,mode,scale,origin);
+ const visual=mode==="studio"||mode==="product";
+ const p=pt=>project(pt,visual?"orbit":mode,scale,origin);
  function line(a,b,color="#94a9b5",width=1){ctx.beginPath();ctx.moveTo(...p(a));ctx.lineTo(...p(b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
  function polygon(points,color="#94a9b5",fill){ctx.beginPath();points.forEach((v,i)=>{const [x,y]=p(v);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()}
  for(const z of [0,D])polygon([[-W,-H,z],[W,-H,z],[W,H,z],[-W,H,z]],"#607b8b");
@@ -184,6 +185,7 @@ function draw(){
  status.className=warnings.length?"error":"";
  status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
    "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
+ if(visual){ctx.clearRect(0,0,canvas.width,canvas.height);OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio",boxes);}
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
 }
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
