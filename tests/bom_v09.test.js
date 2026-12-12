@@ -20,3 +20,11 @@ const mount={width:80,height:60,hole_spacing_x:40,hole_spacing_y:30,hole_diamete
 assert.deepEqual(b.mountingReference(mount).holes,[[-20,-15],[-20,15],[20,-15],[20,15]]);
 assert.throws(()=>b.mountingReference({...mount,width:45}));
 assert.throws(()=>b.mountingReference({...mount,hole_spacing_x:2}));
+
+const plate={...mount,thickness:6};
+assert.equal(b.plateReference(plate).id,"M-01");
+assert.equal(b.plateReference(plate).safe_motion_approved,false);
+assert.throws(()=>b.plateReference({...plate,thickness:0}));
+assert.equal((b.plateScad(plate).match(/cylinder/g)||[]).length,4);
+assert.deepEqual(b.assemblyReference(plate,20).axes[0].center,[-20,-15,23]);
+assert.throws(()=>b.assemblyReference(plate,-1));

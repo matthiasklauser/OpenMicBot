@@ -373,6 +373,31 @@ function exportBom(format){try{const report=currentBom();downloadBom(format==="c
 $("bom-stock-export").onclick=()=>downloadBom(JSON.stringify(bomStock,null,2),"openmicbot-inventory.json","application/json");
 $("bom-json").onclick=()=>exportBom("json");
 $("bom-csv").onclick=()=>exportBom("csv");
+const mountFields=["width","height","thickness","hole_spacing_x","hole_spacing_y","hole_diameter","edge_margin"];
+function mountInput(){return Object.fromEntries(mountFields.map(k=>[k,finiteValue($("mount-"+k).value)]));}
+function renderMount(){
+ const c=$("mount-preview"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+ $("mount-scad").disabled=$("mount-json").disabled=true;
+ try{
+  const input=mountInput(),a=OMBBomV09.assemblyReference(input,finiteValue($("mount-gap").value)),p=a.plate;
+  const scale=Math.min(480/(p.width+p.height*.5),300/(p.height*.7+p.width*.3+p.thickness+a.gap_mm));
+  const project=(x,y,z)=>[320+scale*(x*.866-y*.5),230+scale*(x*.3+y*.52-z)];
+  function poly(points,fill){ctx.beginPath();points.forEach((v,i)=>{const q=project(...v);if(i)ctx.lineTo(...q);else ctx.moveTo(...q);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle="#72838a";ctx.stroke();}
+  const w=p.width/2,h=p.height/2,t=p.thickness/2;
+  poly([[-w,h,-t],[w,h,-t],[w,h,t],[-w,h,t]],"#53636a");
+  poly([[w,-h,-t],[w,h,-t],[w,h,t],[w,-h,t]],"#39484e");
+  poly([[-w,-h,t],[w,-h,t],[w,h,t],[-w,h,t]],"#aab8bc");
+  for(const axis of a.axes){const [x,y,z]=axis.center,r=axis.diameter/2;
+   poly(Array.from({length:48},(_,i)=>[x+r*Math.cos(i*Math.PI/24),y+r*Math.sin(i*Math.PI/24),t]),"#263238");
+   const q=project(x,y,z),b=project(x,y,t);ctx.beginPath();ctx.moveTo(...b);ctx.lineTo(...q);ctx.strokeStyle="#087e79";ctx.stroke();ctx.fillStyle="#087e79";ctx.beginPath();ctx.arc(...q,3,0,Math.PI*2);ctx.fill();
+  }
+  $("mount-status").textContent="M-01: "+p.width+" × "+p.height+" × "+p.thickness+" mm; 4 hole datums. Concept only.";
+  $("mount-scad").disabled=$("mount-json").disabled=false;
+ }catch(e){$("mount-status").textContent=e.message;}
+}
+for(const k of [...mountFields,"gap"])$("mount-"+k).oninput=renderMount;
+$("mount-scad").onclick=()=>{try{downloadBom(OMBBomV09.plateScad(mountInput()),"M-01-reference.scad","text/plain");}catch(e){$("mount-status").textContent=e.message;}};
+$("mount-json").onclick=()=>{try{downloadBom(JSON.stringify(OMBBomV09.assemblyReference(mountInput(),finiteValue($("mount-gap").value)),null,2),"M-01-reference.json","application/json");}catch(e){$("mount-status").textContent=e.message;}};
 renderBomEditor();
 refreshSaved();
 resetProfile("vertical_2x12",false);
