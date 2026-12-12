@@ -1,10 +1,14 @@
 export function createTwin(THREE,canvas,materials){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.1;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,1,30000);
  const group=new THREE.Group();scene.add(group);
  scene.add(new THREE.HemisphereLight(0xe4efff,0x77604b,2));
- const key=new THREE.DirectionalLight(0xffe4c4,3);key.position.set(-900,1400,-1200);scene.add(key);
+ const key=new THREE.DirectionalLight(0xffe4c4,3);key.position.set(-900,1400,-1200);scene.add(key);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-0.0002;
  const fill=new THREE.DirectionalLight(0xb4d8ff,1.5);fill.position.set(900,600,500);scene.add(fill);
  const palette={};
  for(const name of Object.keys(materials.materials)){
@@ -20,11 +24,12 @@ export function createTwin(THREE,canvas,materials){
    let geometry;
    if(o.type==="baffle"){const [w,h,t]=o.size;const shape=new THREE.Shape();shape.moveTo(-w/2,-h/2);shape.lineTo(w/2,-h/2);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();for(const hole of o.holes){const p=new THREE.Path();p.absarc(hole.x,hole.y,hole.r,0,Math.PI*2,true);shape.holes.push(p);}geometry=new THREE.ExtrudeGeometry(shape,{depth:t,bevelEnabled:false,curveSegments:48});}else geometry=o.type==="lathe"?new THREE.LatheGeometry(o.profile.map(p=>new THREE.Vector2(...p)),64):new THREE.BoxGeometry(...o.size);
    if(o.type==="lathe")geometry.rotateX(Math.PI/2);
-   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.position.set(...o.center);group.add(mesh);
+   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.position.set(...o.center);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
+  key.position.set(-span*1.5,span*2.5,-span*2);key.shadow.camera.left=-span*2;key.shadow.camera.right=span*2;key.shadow.camera.top=span*2;key.shadow.camera.bottom=-span*2;key.shadow.camera.far=span*10;key.shadow.camera.updateProjectionMatrix();
   if(view.studio){
-   const floor=new THREE.Mesh(new THREE.BoxGeometry(span*8,20,span*8),palette.wood);floor.position.set(0,-enclosure.height/2-10,0);group.add(floor);
+   const floor=new THREE.Mesh(new THREE.BoxGeometry(span*8,20,span*8),palette.wood);floor.position.set(0,-enclosure.height/2-10,0);floor.receiveShadow=true;group.add(floor);
    const wall=new THREE.Mesh(new THREE.BoxGeometry(span*8,span*4,30),palette.fabric);wall.position.set(0,span*2-enclosure.height/2,span*2);group.add(wall);
    function furnishing(size,position,material){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),palette[material]);mesh.position.set(...position);group.add(mesh);}
    for(let i=-8;i<=8;i++)furnishing([35,span*2,45],[i*span*.22,span-enclosure.height/2,span*2-45],"wood");
@@ -36,7 +41,7 @@ export function createTwin(THREE,canvas,materials){
   scene.background=new THREE.Color(view.studio?0x343b40:0x171c22);
   const yaw=(view.yaw??35)*Math.PI/180,pitch=(view.pitch??20)*Math.PI/180,r=span*2.6/(view.zoom??1);
   camera.position.set(r*Math.sin(yaw)*Math.cos(pitch),r*Math.sin(pitch),-r*Math.cos(yaw)*Math.cos(pitch));
-  camera.lookAt(view.panX||0,view.panY||0,0);
+  const focus=view.focus||[0,0,0];camera.position.add(new THREE.Vector3(...focus));camera.lookAt(focus[0]+(view.panX||0),focus[1]+(view.panY||0),focus[2]);
   const w=canvas.clientWidth||900,h=canvas.clientHeight||660;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);
  }
  return {render,dispose(){clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}renderer.dispose();}};
