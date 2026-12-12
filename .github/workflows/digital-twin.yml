@@ -11,3 +11,8 @@ jobs:
       - run: node --check software/digital_twin_renderer.mjs
       - run: node --check software/digital_twin_ui.mjs
       - run: node tests/digital_twin_v09.test.js
+      - run: npm install --no-save --no-package-lock @playwright/test@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/twin-http.log 2>&1 &
+          npx playwright test tests/twin_browser.spec.cjs --workers=1
