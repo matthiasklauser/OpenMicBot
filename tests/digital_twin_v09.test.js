@@ -21,3 +21,15 @@ for(const diameter of [100,200,305]){
 const profile=build({enclosure:{width:800,height:600,depth:300},speakers:[{x:0,y:0,diameter:200}]},{}).objects.find(o=>o.id==="speaker-0").profile;
 assert.ok(profile[2][1]>profile[0][1],"dust cap rises above recessed cone");
 assert.ok(profile[4][1]<0,"surround projects forward");
+
+for(const axis of [0,1,2]){
+ const size=[20,30,40];size[axis]=150;
+ const scene=build({enclosure:{width:800,height:600,depth:300},speakers:[]},{microphone:{min:[0,0,0],max:size},xlr:{min:[0,0,0],max:size}});
+ for(const id of ["microphone","xlr"]){
+ const v=scene.objects.find(o=>o.id===id+"-visual");
+ assert.equal(v.axis,axis);
+ assert.deepEqual(v.center,size.map(x=>x/2));
+ assert.ok(v.profile.every(([r,z])=>r<=Math.min(...size.filter((_,i)=>i!==axis))/2&&Math.abs(z)<=75));
+ assert.deepEqual(scene.objects.find(o=>o.id===id).size,size);
+ }
+}
