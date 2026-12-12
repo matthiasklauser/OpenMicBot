@@ -50,5 +50,19 @@ function mountingReference(input){
  if(hole_spacing_x<hole_diameter+edge_margin||hole_spacing_y<hole_diameter+edge_margin||width<hole_spacing_x+2*(radius+edge_margin)||height<hole_spacing_y+2*(radius+edge_margin))throw Error("Reference holes violate requested spacing or edge margin");
  return {width,height,hole_diameter,holes:[-1,1].flatMap(x=>[-1,1].map(y=>[x*hole_spacing_x/2,y*hole_spacing_y/2])),verified:false,limitations:["2D interface only; no thickness, fastener or load approval"]};
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference};
+function plateReference(input){
+ const base=mountingReference(input),thickness=input.thickness;
+ if(!Number.isFinite(thickness)||thickness<=0)throw Error("Positive plate thickness required");
+ return {...base,id:"M-01",thickness,units:"mm",verified:false,safe_motion_approved:false,limitations:["Concept plate only; no material, fastener, load or fit approval"]};
+}
+function plateScad(input){
+ const p=plateReference(input);
+ return "// M-01 concept only; not manufacturing approved\\n$fn=64;\\ndifference(){\\n  cube(["+[p.width,p.height,p.thickness].join(",")+"],center=true);\\n"+p.holes.map(h=>"  translate(["+h.join(",")+",0]) cylinder(h="+(p.thickness+2)+",d="+p.hole_diameter+",center=true);").join("\\n")+"\\n}\\n";
+}
+function assemblyReference(input,gap=0){
+ const p=plateReference(input);
+ if(!Number.isFinite(gap)||gap<0)throw Error("Nonnegative explosion gap required");
+ return {plate:p,axes:p.holes.map((h,i)=>({id:"M-01-H"+(i+1),center:[...h,p.thickness/2+gap],diameter:p.hole_diameter})),gap_mm:gap,verified:false};
+}
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference};
 });
