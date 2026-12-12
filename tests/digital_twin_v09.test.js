@@ -74,3 +74,11 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
  assert.deepEqual(cableConflicts(boxes,{points:[[0,0,0],[10,0,0]],diameter:2},proxy),[{id:"cable-1:mic",target:"cable-1",center:[5,0,0],size:[12,2,2]}]);
  assert.deepEqual(cableConflicts(boxes,null,proxy),[]);
 }
+
+{
+ const {motionReview}=require("../software/digital_twin_v09.js");
+ const geometry={sceneCheck:(s,c,p)=>({capsule_world_mm:[p.x,p.y,p.z],warnings:p.x===5?["test"]:[],aabbs_mm:{microphone:{min:[p.x-1,-1,-1],max:[p.x+1,1,1]}}})};
+ const a={x:0,y:0,z:0,a:0},b={x:10,y:0,z:0,a:90};
+ const r=motionReview({}, {},a,b,geometry,10);
+ assert.equal(r.samples.length,11);assert.deepEqual(r.bounds.microphone,{min:[-1,-1,-1],max:[11,1,1]});assert.equal(r.samples[5].pose.a,45);assert.deepEqual(r.warnings,[{warning:"test",first_fraction:.5,last_fraction:.5,sample_count:1}]);assert.equal(r.safe_motion_approved,false);assert.throws(()=>motionReview({}, {},a,b,geometry,0));
+}
