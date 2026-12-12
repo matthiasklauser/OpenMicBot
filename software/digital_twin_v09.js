@@ -55,6 +55,11 @@ function build(config,boxes,view={}){
  return {units:"mm",objects,physically_verified:false,safe_motion_approved:false};
 }
 function visibleObjects(model,cutaway=false){return model.objects.filter(o=>!cutaway||!['cabinet','speaker'].includes(o.group));}
-const api={build,visibleObjects};
+function conflicts(boxes,warnings=[]){
+ const ids=new Set();
+ for(const warning of warnings){const parts=warning.split(":");if(parts[0]==="enclosure"&&Object.prototype.hasOwnProperty.call(boxes,parts[1]))ids.add(parts[1]);}
+ return [...ids].map(id=>({id,center:boxes[id].min.map((v,i)=>(v+boxes[id].max[i])/2),size:boxes[id].min.map((v,i)=>boxes[id].max[i]-v)}));
+}
+const api={build,visibleObjects,conflicts};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBDigitalTwinV09=api;
 })(this);

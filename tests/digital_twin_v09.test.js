@@ -57,3 +57,10 @@ assert.ok(cut.some(o=>o.id==="mic-holder"));
 assert.ok(cut.some(o=>o.id==="cable-1"));
 assert.equal(visibleObjects(model,false).length,model.objects.length);
 assert.ok(model.objects.some(o=>o.group==="cabinet"));
+
+{
+ const {conflicts}=require("../software/digital_twin_v09.js");
+ const boxes={microphone:{min:[0,2,4],max:[10,22,34]}};
+ assert.deepEqual(conflicts(boxes,["enclosure:microphone:x_low","enclosure:microphone:z_high","axis_range:x","enclosure:unknown:x_low"]),[{id:"microphone",center:[5,12,19],size:[10,20,30]}]);
+ assert.deepEqual(conflicts(boxes),[]);
+}
