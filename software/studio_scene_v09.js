@@ -17,6 +17,27 @@ function room(e){
  for(let x=-w+150;x<w-100;x+=180)surfaces.push({points:[[x,floor+400,-d+8],[x+65,floor+400,-d+8],[x+65,floor+h-150,-d+8],[x,floor+h-150,-d+8]],material:"wood"});
  return surfaces;
 }
-const api={speaker,room};
+function cabinet(e){
+ const w=e.width/2,h=e.height/2,d=e.depth;
+ return [
+ {points:[[-w,-h,0],[w,-h,0],[w,h,0],[-w,h,0]],material:"tolex",shade:1},
+ {points:[[w,-h,0],[w,-h,d],[w,h,d],[w,h,0]],material:"tolex",shade:.65},
+ {points:[[-w,h,0],[w,h,0],[w,h,d],[-w,h,d]],material:"tolex",shade:1.2}
+ ];
+}
+function render(ctx,config,pose,project,studio){
+ const patterns={};for(const k of Object.keys(OMBStudioMaterialsV09.materials))patterns[k]=OMBStudioMaterialsV09.pattern(ctx,k);
+ function face(f){ctx.beginPath();f.points.forEach((v,i)=>{const p=project(v);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);});ctx.closePath();ctx.fillStyle=patterns[f.material];ctx.fill();const shade=f.shade??1;if(shade!==1){ctx.fillStyle=shade<1?"rgba(0,0,0,"+(1-shade)+")":"rgba(255,255,255,"+Math.min(.2,shade-1)+")";ctx.fill();}}
+ const e=config.enclosure;
+ if(studio){
+  const g=ctx.createLinearGradient(0,0,0,ctx.canvas.height);g.addColorStop(0,"#242b32");g.addColorStop(1,"#68513c");ctx.fillStyle=g;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  const surfaces=room(e);for(const f of surfaces.slice(1))face(f);face(surfaces[0]);
+  const p=project([0,-e.height/2,0]);ctx.save();ctx.translate(...p);ctx.scale(1,.24);const shadow=ctx.createRadialGradient(0,0,0,0,0,ctx.canvas.width*.3);shadow.addColorStop(0,"#0009");shadow.addColorStop(1,"#0000");ctx.fillStyle=shadow;ctx.fillRect(-ctx.canvas.width,-ctx.canvas.width,2*ctx.canvas.width,2*ctx.canvas.width);ctx.restore();
+ }
+ const surfaces=cabinet(e);face(surfaces[1]);face(surfaces[2]);face(surfaces[0]);
+ for(const sp of config.speakers){const mesh=speaker(sp);for(const f of mesh.faces)face(f);for(const v of mesh.screws){const p=project(v);ctx.beginPath();ctx.arc(...p,2.5,0,Math.PI*2);ctx.fillStyle="#a5a9aa";ctx.fill();ctx.strokeStyle="#303030";ctx.stroke();}}
+ const p=project([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(...p,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
+}
+const api={speaker,room,cabinet,render};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBStudioSceneV09=api;
 })(this);
