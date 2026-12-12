@@ -49,3 +49,11 @@ assert.equal(side.objects.find(o=>o.id==="microphone-visual").type,"box");
 assert.ok(side.objects.some(o=>o.id==="mic-handle"));
 
 for(const scene of [model,side]){const holder=scene.objects.find(o=>o.id==="mic-holder");assert.equal(holder.yaw,Math.PI/2);assert.equal(holder.group,"decorative");assert.equal(scene.safe_motion_approved,false);}
+
+const {visibleObjects}=require("../software/digital_twin_v09.js");
+const cut=visibleObjects(model,true);
+assert.ok(cut.every(o=>!["cabinet","speaker"].includes(o.group)));
+assert.ok(cut.some(o=>o.id==="mic-holder"));
+assert.ok(cut.some(o=>o.id==="cable-1"));
+assert.equal(visibleObjects(model,false).length,model.objects.length);
+assert.ok(model.objects.some(o=>o.group==="cabinet"));
