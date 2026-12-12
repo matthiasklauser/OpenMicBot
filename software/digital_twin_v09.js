@@ -1,6 +1,6 @@
 (function(root){
 "use strict";
-function build(config,boxes){
+function build(config,boxes,view={}){
  const e=config.enclosure, w=e.width,h=e.height,d=e.depth;
  const objects=[];
  function box(id,center,size,material,group){objects.push({id,type:"box",center,size,material,group});}
@@ -17,7 +17,41 @@ function build(config,boxes){
  objects.push({id:"speaker-rim-"+i,type:"lathe",center:[s.x,s.y,-1],profile:[[r*.92,0],[r*.92,-3],[r,-3],[r,0],[r*.92,0]],material:"metal",group:"speaker"});
  for(let j=0;j<8;j++){const a=j*Math.PI/4;objects.push({id:"speaker-screw-"+i+"-"+j,type:"lathe",center:[s.x+r*.96*Math.cos(a),s.y+r*.96*Math.sin(a),-4],profile:[[0,-1],[r*.018,-1],[r*.022,0],[0,0]],material:"metal",group:"speaker"});}
  });
- for(const [id,b] of Object.entries(boxes||{}))box(id,b.min.map((v,i)=>(v+b.max[i])/2),b.min.map((v,i)=>b.max[i]-v),"metal","reference");
+ for(const [id,b] of Object.entries(boxes||{})){
+ const center=b.min.map((v,i)=>(v+b.max[i])/2),size=b.min.map((v,i)=>b.max[i]-v);
+ box(id,center,size,"metal","reference");
+ if(id==="microphone"||id==="xlr"){
+  const axis=size.indexOf(Math.max(...size)),length=size[axis],radius=Math.min(...size.filter((_,i)=>i!==axis))/2;
+  if(radius>0&&length>0){
+   const profile=[[0,-length/2],[radius*.8,-length/2],[radius,-length*.38],[radius*.85,length*.3],[radius*.7,length/2],[0,length/2]];
+   objects.push({id:id+"-visual",type:"lathe",center,profile,axis,material:id==="microphone"?"fabric":"metal",group:"decorative"});
+  }
+ }
+}
+ if(view.micProfile&&view.capsule&&Number.isFinite(view.angle)){
+ const m=view.micProfile,a=view.angle*Math.PI/180,side=m.address==="side";
+ const center=(x,y,z)=>[view.capsule[0]+x*Math.cos(a)+z*Math.sin(a),view.capsule[1]+y,view.capsule[2]-x*Math.sin(a)+z*Math.cos(a)];
+ for(const id of ["microphone","xlr"]){const i=objects.findIndex(o=>o.id===id+"-visual");if(i>=0)objects.splice(i,1);}
+ const add=(id,type,offset,size,material,extra={})=>objects.push({id,type,center:center(...offset),size,material,group:"decorative",yaw:a,...extra});
+ const r=Math.min(m.width,m.height)/2,L=m.length;
+ if(side){
+ add("microphone-visual","box",[0,L*.12,0],[m.width,L*.76,m.height],"fabric");
+ add("mic-handle","box",[0,-L*.38,0],[m.width*.48,L*.24,m.height*.7],"metal");
+ }else{
+ const z=L/2-m.capsule_front_offset;
+ add("microphone-visual","lathe",[0,0,z],null,"metal",{axis:2,profile:[[0,-L/2],[r,-L/2],[r,-L*.28],[r*.72,-L*.22],[r*.55,L/2],[0,L/2]]});
+ add("mic-grille","lathe",[0,0,z-L*.39],null,"fabric",{axis:2,profile:[[0,-L*.11],[r,-L*.11],[r,L*.11],[0,L*.11]]});
+ }
+ // Decorative split-clamp reference; not a manufactured holder.
+ const clampRadius=side?Math.min(m.width*.48,m.height*.7)/2:r*.60;
+ const clampOffset=side?[0,-L*.38,0]:[0,0,L*.65-m.capsule_front_offset];
+ add("mic-holder","lathe",clampOffset,null,"metal",{axis:side?1:2,profile:[[clampRadius,-6],[clampRadius+3,-6],[clampRadius+3,6],[clampRadius,6],[clampRadius,-6]]});
+ const p=view.connectorProfile;
+ if(p){const extension=view.connector==="straight"?p.straight_extension:p.right_angle_extension;
+ const rr=Math.min(p.plug_width,side?p.side_address_plug_z_size:p.plug_height)/2;
+ add("xlr-visual","lathe",side?[0,-L/2-extension/2,0]:[0,0,L-m.capsule_front_offset+extension/2],null,"metal",{axis:side?1:2,profile:[[0,-extension/2],[rr,-extension/2],[rr,extension/2],[0,extension/2]]});}
+ }
+ if(view.cable&&view.cable.points)for(let i=1;i<view.cable.points.length;i++){const a=view.cable.points[i-1],b=view.cable.points[i];if(Math.hypot(...b.map((v,j)=>v-a[j]))>0)objects.push({id:"cable-"+i,type:"segment",start:a,end:b,radius:view.cable.diameter/2,center:a.map((v,j)=>(v+b[j])/2),material:"tolex",group:"decorative"});}
  return {units:"mm",objects,physically_verified:false,safe_motion_approved:false};
 }
 const api={build};
