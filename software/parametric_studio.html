@@ -124,6 +124,14 @@
 <h2 id="bom-title">Reference material list</h2>
 <p class="helper">Concept quantities and spans only, not cut lengths or a purchase list.</p>
 <label>Import inspected inventory JSON<input id="bom-stock" type="file" accept=".json,application/json"></label>
+<details><summary>Edit component inventory</summary>
+<p class="helper">Blank counts and lengths are unknown. Only inspected records with evidence are used for matching.</p>
+<div id="bom-editor"></div>
+<button id="bom-stock-save" type="button">Apply inventory edits</button>
+<button id="bom-stock-export" type="button">Export inventory JSON</button>
+<p id="bom-stock-status" role="status"></p>
+</details>
+<label>Reference saw kerf (mm)<input id="bom-kerf" type="number" min="0" step="0.1" value="0"></label>
 <button id="bom-refresh" type="button">Calculate from current design</button>
 <pre id="bom-result" role="status" style="white-space:pre-wrap"></pre>
 <button id="bom-json" type="button">Export BOM JSON</button>
