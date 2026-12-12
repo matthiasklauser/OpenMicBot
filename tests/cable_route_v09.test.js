@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict");
+const {suggest}=require("../software/cable_route_v09.js");
+const proxy=require("../software/cable_proxy_v09.js"),anchor=require("../software/cable_anchor_v09.js"),dynamic=require("../software/cable_dynamic_v09.js");
+const scene={rig:{enclosure:{width:200,height:200,depth:200,margin:0}}};
+const geometry={sceneCheck:()=>({aabbs_mm:{}})};
+const start={x:10,y:0,z:50,a:0},end={...start,x:30};
+const cable={fixed_point:[0,0,50],moving_point:[0,0,0],available_length:1000,diameter:2,min_bend_radius:5};
+const r=suggest(scene,{},start,end,cable,geometry,proxy,anchor,dynamic,10);
+assert.equal(r.candidates.length,9);
+assert.equal(r.best.index,0);
+assert.equal(r.best.report.max_required_length_mm,30);
+assert.equal(r.safe_motion_approved,false);
+assert.equal(r.candidates[1].waypoints[1].point[0],-94);
+assert.throws(()=>suggest({rig:{enclosure:{width:10,height:10,depth:10,margin:0}}},{},start,end,cable,geometry,proxy,anchor,dynamic));
