@@ -1,0 +1,82 @@
+[
+  {
+    "id": "controller",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "stepper_motor",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "linear_rail",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "lead_screw",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "gt2_belt",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "extrusion",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "linear_bearing",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "endstop",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "power_supply",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  },
+  {
+    "id": "original_mic_clip",
+    "count": null,
+    "condition": "unknown",
+    "model": null,
+    "dimensions_mm": null,
+    "evidence": null
+  }
+]
