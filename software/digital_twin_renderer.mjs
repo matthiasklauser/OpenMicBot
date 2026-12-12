@@ -25,6 +25,12 @@ export function createTwin(THREE,canvas,materials){
   if(view.studio){
    const floor=new THREE.Mesh(new THREE.BoxGeometry(span*8,20,span*8),palette.wood);floor.position.set(0,-enclosure.height/2-10,0);group.add(floor);
    const wall=new THREE.Mesh(new THREE.BoxGeometry(span*8,span*4,30),palette.fabric);wall.position.set(0,span*2-enclosure.height/2,span*2);group.add(wall);
+   function furnishing(size,position,material){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),palette[material]);mesh.position.set(...position);group.add(mesh);}
+   for(let i=-8;i<=8;i++)furnishing([35,span*2,45],[i*span*.22,span-enclosure.height/2,span*2-45],"wood");
+   furnishing([span*1.5,45,span*.65],[span*1.7,-enclosure.height/2+720,span],"wood");
+   for(const x of [1.1,2.3])furnishing([45,720,45],[span*x,-enclosure.height/2+360,span],"metal");
+   furnishing([span*.65,span*.4,65],[span*1.7,-enclosure.height/2+900,span],"metal");
+
   }
   scene.background=new THREE.Color(view.studio?0x343b40:0x171c22);
   const yaw=(view.yaw??35)*Math.PI/180,pitch=(view.pitch??20)*Math.PI/180,r=span*2.6/(view.zoom??1);
