@@ -17,6 +17,20 @@ function room(e){
  for(let x=-w+150;x<w-100;x+=180)surfaces.push({points:[[x,floor+400,-d+8],[x+65,floor+400,-d+8],[x+65,floor+h-150,-d+8],[x,floor+h-150,-d+8]],material:"wood"});
  return surfaces;
 }
+function furniture(e){
+ const w=e.width/2,h=-e.height/2,d=e.depth,offset=Math.max(500,w+350);
+ const faces=[];
+ function box(x,y,z,a,b,c,material){
+  const X=x+a,Y=y+b,Z=z+c;
+  faces.push({points:[[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]],material,shade:.85},{points:[[X,y,z],[X,y,Z],[X,Y,Z],[X,Y,z]],material,shade:.65},{points:[[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],material,shade:1.15});
+ }
+ box(-offset-650,h+720,-500,600,45,450,"wood");
+ for(const x of [-offset-630,-offset-100])box(x,h,-450,40,720,40,"metal");
+ box(-offset-470,h+765,-450,240,320,180,"tolex");
+ box(offset,h,-300,380,550,350,"fabric");
+ box(offset,h+550,-300,380,70,350,"fabric");
+ return faces;
+}
 function cabinet(e){
  const w=e.width/2,h=e.height/2,d=e.depth;
  return [
@@ -31,13 +45,13 @@ function render(ctx,config,pose,project,studio){
  const e=config.enclosure;
  if(studio){
   const g=ctx.createLinearGradient(0,0,0,ctx.canvas.height);g.addColorStop(0,"#242b32");g.addColorStop(1,"#68513c");ctx.fillStyle=g;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
-  const surfaces=room(e);for(const f of surfaces.slice(1))face(f);face(surfaces[0]);
+  const surfaces=room(e);for(const f of surfaces.slice(1))face(f);face(surfaces[0]);for(const f of furniture(e))face(f);
   const p=project([0,-e.height/2,0]);ctx.save();ctx.translate(...p);ctx.scale(1,.24);const shadow=ctx.createRadialGradient(0,0,0,0,0,ctx.canvas.width*.3);shadow.addColorStop(0,"#0009");shadow.addColorStop(1,"#0000");ctx.fillStyle=shadow;ctx.fillRect(-ctx.canvas.width,-ctx.canvas.width,2*ctx.canvas.width,2*ctx.canvas.width);ctx.restore();
  }
  const surfaces=cabinet(e);face(surfaces[1]);face(surfaces[2]);face(surfaces[0]);
  for(const sp of config.speakers){const mesh=speaker(sp);for(const f of mesh.faces)face(f);for(const v of mesh.screws){const p=project(v);ctx.beginPath();ctx.arc(...p,2.5,0,Math.PI*2);ctx.fillStyle="#a5a9aa";ctx.fill();ctx.strokeStyle="#303030";ctx.stroke();}}
  const p=project([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(...p,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
 }
-const api={speaker,room,cabinet,render};
+const api={speaker,room,cabinet,furniture,render};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBStudioSceneV09=api;
 })(this);
