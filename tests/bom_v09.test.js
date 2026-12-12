@@ -5,3 +5,18 @@ assert.equal(b.reconcile(req,[])[0].shortfall,null);
 assert.equal(b.reconcile(req,[{id:"extrusion",count:2,condition:"verified",evidence:"inspection"}])[0].shortfall,3);
 assert.throws(()=>b.requirements({...rig,enclosure:{width:10,height:10}}));
 assert.match(b.csv(b.reconcile(req,[])),/740;740;560/);
+
+const cut=b.planCuts([400,300,200],[750,250],3);
+assert.deepEqual(cut.unmet,[]);
+assert.equal(cut.kerf_loss_mm,9);
+assert.equal(cut.remaining_mm,91);
+assert.deepEqual(b.planCuts([100],[100],1).unmet,[100]);
+assert.deepEqual(b.matchRails([500,400],[450,550]).map(x=>x.candidate_mm),[550,450]);
+assert.throws(()=>b.validateStock([{id:"rail",count:2,condition:"verified",lengths_mm:[100]}]));
+assert.equal(b.review(rig,[]).cut_plan,null);
+assert.equal(b.review(rig,[{id:"extrusion",count:1,condition:"unknown",lengths_mm:[5000]}]).cut_plan,null);
+
+const mount={width:80,height:60,hole_spacing_x:40,hole_spacing_y:30,hole_diameter:5,edge_margin:5};
+assert.deepEqual(b.mountingReference(mount).holes,[[-20,-15],[-20,15],[20,-15],[20,15]]);
+assert.throws(()=>b.mountingReference({...mount,width:45}));
+assert.throws(()=>b.mountingReference({...mount,hole_spacing_x:2}));

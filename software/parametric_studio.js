@@ -107,7 +107,7 @@ $("cable-review").onclick=()=>{
  }catch(err){cablePreview=null;draw();$("cable-status").textContent="Cable review refused: "+err.message;}
 };
 $("cable-clear").onclick=()=>{cablePreview=null;draw();};
-function draw(){
+function draw(){refreshBomIfChanged();
  const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
  const e=config.enclosure,s=config.structure,mode=$("view").value;
  const valid=OMBConfig.validate(config);const status=$("status");
@@ -357,14 +357,23 @@ document.addEventListener("keydown",event=>{
  else if((event.key.toLowerCase()==="y"||(event.key.toLowerCase()==="z"&&event.shiftKey))
   &&editHistory.canRedo()){event.preventDefault();$("redo").click();}
 });
-let bomStock=[];
-function currentBom(){return OMBBomV09.reconcile(OMBBomV09.requirements(config),bomStock);}
-function showBom(){try{$("bom-result").textContent=currentBom().map(r=>r.id+": "+r.count+" required; verified stock "+(r.verified_available===null?"unknown":r.verified_available)+(r.reference_lengths_mm?" | reference spans "+r.reference_lengths_mm.join(", ")+" mm":"")).join("\n");}catch(e){$("bom-result").textContent=e.message;}}
+const stockIds=["controller","stepper_motor","linear_rail","lead_screw","gt2_belt","extrusion","linear_bearing","endstop","power_supply","original_mic_clip"];
+let bomStock=stockIds.map(id=>({id,count:null,condition:"unknown",evidence:null,model:null,lengths_mm:null}));
+let bomKey="";
+function currentBom(){return OMBBomV09.review(config,bomStock,finiteValue($("bom-kerf").value));}
+function showBom(){try{const report=currentBom();$("bom-result").textContent=report.items.map(r=>r.id+": "+r.count+" required; verified stock "+(r.verified_available===null?"unknown":r.verified_available)+(r.reference_lengths_mm?" | reference spans "+r.reference_lengths_mm.join(", ")+" mm":"")).concat(report.cut_plan?["Reference cut plan: "+report.cut_plan.unmet.length+" unmet spans; remaining stock "+report.cut_plan.remaining_mm.toFixed(1)+" mm; kerf loss "+report.cut_plan.kerf_loss_mm.toFixed(1)+" mm",...report.cut_plan.bars.map(b=>"Bar "+(b.index+1)+": "+b.cuts.join(" + ")+" mm; remaining "+b.remaining.toFixed(1)+" mm")]:["Cut plan: measured stock lengths needed"],report.rail_candidates?report.rail_candidates.map(r=>"Rail span "+r.span_mm+" mm: "+(r.candidate_mm===null?"no candidate":r.candidate_mm+" mm candidate")):[]).join("\n");}catch(e){$("bom-result").textContent=e.message;}}
+function refreshBomIfChanged(){const key=JSON.stringify([config.enclosure,config.structure]);if(key!==bomKey){bomKey=key;showBom();}}
+function renderBomEditor(){const host=$("bom-editor");host.replaceChildren();for(const item of bomStock){const group=document.createElement("fieldset");group.dataset.stockId=item.id;const legend=document.createElement("legend");legend.textContent=item.id;group.append(legend);for(const [key,label] of [["count","Count"],["model","Model"],["evidence","Inspection evidence"],["lengths_mm","Individual lengths (mm, comma separated)"]]){const l=document.createElement("label"),input=document.createElement("input");l.textContent=label;input.dataset.field=key;input.value=Array.isArray(item[key])?item[key].join(", "):item[key]==null?"":item[key];if(key==="count"){input.type="number";input.min="0";input.step="1";}l.append(input);group.append(l);}const l=document.createElement("label"),select=document.createElement("select");l.textContent="Condition";select.dataset.field="condition";for(const v of ["unknown","verified","rejected"]){const o=document.createElement("option");o.value=v;o.textContent=v;select.append(o);}select.value=item.condition;l.append(select);group.append(l);host.append(group);}}
+$("bom-stock-save").onclick=()=>{try{const next=Array.from($("bom-editor").querySelectorAll("fieldset")).map(group=>{const get=k=>group.querySelector('[data-field="'+k+'"]').value.trim(),old=bomStock.find(x=>x.id===group.dataset.stockId);return {...old,count:get("count")===""?null:finiteValue(get("count")),model:get("model")||null,evidence:get("evidence")||null,condition:get("condition"),lengths_mm:get("lengths_mm")===""?null:get("lengths_mm").split(",").map(finiteValue)};});OMBBomV09.validateStock(next);bomStock=next;showBom();$("bom-stock-status").textContent="Inventory applied. Export JSON to retain a copy.";}catch(e){$("bom-stock-status").textContent=e.message;}};
 $("bom-refresh").onclick=showBom;
-$("bom-stock").onchange=()=>{const file=$("bom-stock").files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const next=JSON.parse(reader.result);OMBBomV09.reconcile(OMBBomV09.requirements(config),next);bomStock=next;showBom();}catch(e){$("bom-result").textContent="Inventory rejected: "+e.message;}};reader.readAsText(file);};
-function exportBom(format){try{const rows=currentBom(),data=format==="csv"?OMBBomV09.csv(rows):JSON.stringify({kind:"reference_bom",verified:false,items:rows},null,2);const url=URL.createObjectURL(new Blob([data],{type:format==="csv"?"text/csv":"application/json"}));const a=document.createElement("a");a.href=url;a.download="openmicbot-reference-bom."+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$("bom-result").textContent=e.message;}}
+$("bom-kerf").onchange=showBom;
+$("bom-stock").onchange=()=>{const file=$("bom-stock").files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const next=JSON.parse(reader.result);OMBBomV09.validateStock(next);bomStock=next.concat(stockIds.filter(id=>!next.some(x=>x.id===id)).map(id=>({id,count:null,condition:"unknown",evidence:null,model:null,lengths_mm:null})));renderBomEditor();showBom();$("bom-stock-status").textContent="Inventory imported.";}catch(e){$("bom-stock-status").textContent="Inventory rejected: "+e.message;}};reader.readAsText(file);};
+function downloadBom(data,name,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportBom(format){try{const report=currentBom();downloadBom(format==="csv"?OMBBomV09.csv(report.items):JSON.stringify(report,null,2),"openmicbot-reference-bom."+format,format==="csv"?"text/csv":"application/json");}catch(e){$("bom-result").textContent=e.message;}}
+$("bom-stock-export").onclick=()=>downloadBom(JSON.stringify(bomStock,null,2),"openmicbot-inventory.json","application/json");
 $("bom-json").onclick=()=>exportBom("json");
 $("bom-csv").onclick=()=>exportBom("csv");
+renderBomEditor();
 refreshSaved();
 resetProfile("vertical_2x12",false);
 showBom();

@@ -12,5 +12,43 @@ function reconcile(req,stock){
  return req.map(r=>{const x=map.get(r.id),n=x&&x.condition==="verified"&&x.evidence?x.count:null;return {...r,verified_available:n,shortfall:n===null?null:Math.max(0,r.count-n)};});
 }
 function csv(rows){const quote=x=>'"'+String(x==null?"":x).replace(/"/g,'""')+'"';return ["id,required,verified_available,shortfall,reference_lengths_mm",...rows.map(r=>[r.id,r.count,r.verified_available,r.shortfall,(r.reference_lengths_mm||[]).join(";")].map(quote).join(","))].join("\r\n");}
-return {requirements,reconcile,csv};
+function validateStock(stock){
+ if(!Array.isArray(stock))throw Error("Inventory must be an array");
+ reconcile([],stock);
+ for(const x of stock){
+  if(!x.id.trim()||!["unknown","verified","rejected"].includes(x.condition))throw Error("Invalid inventory condition or ID");
+  if(x.lengths_mm!=null&&(!Array.isArray(x.lengths_mm)||x.lengths_mm.length!==x.count||!x.lengths_mm.every(n=>Number.isFinite(n)&&n>0)))throw Error("Lengths must match count and be positive");
+ }
+ return stock;
+}
+function planCuts(spans,lengths,kerf=0){
+ if(!Array.isArray(spans)||!Array.isArray(lengths)||![...spans,...lengths].every(n=>Number.isFinite(n)&&n>0)||!Number.isFinite(kerf)||kerf<0)throw Error("Invalid cutting inputs");
+ const bars=lengths.map((length,index)=>({index,length,remaining:length,cuts:[]}));
+ const unmet=[];
+ for(const span of spans.slice().sort((a,b)=>b-a)){
+  const bar=bars.filter(b=>b.remaining>=span+kerf).sort((a,b)=>a.remaining-b.remaining||a.index-b.index)[0];
+  if(!bar){unmet.push(span);continue;}
+  bar.cuts.push(span);bar.remaining-=span+kerf;
+ }
+ return {bars,unmet,kerf_mm:kerf,kerf_loss_mm:bars.reduce((s,b)=>s+b.cuts.length*kerf,0),remaining_mm:bars.reduce((s,b)=>s+b.remaining,0),verified:false};
+}
+function matchRails(spans,lengths){
+ const remaining=lengths.slice().sort((a,b)=>a-b);
+ return spans.slice().sort((a,b)=>b-a).map(span=>{const i=remaining.findIndex(n=>n>=span);return {span_mm:span,candidate_mm:i<0?null:remaining.splice(i,1)[0]};});
+}
+function review(rig,stock,kerf=0){
+ validateStock(stock);
+ const rows=reconcile(requirements(rig),stock);
+ const measured=id=>{const x=stock.find(x=>x.id===id);return x&&x.condition==="verified"&&x.evidence&&Array.isArray(x.lengths_mm)?x.lengths_mm:null;};
+ const extrusion=measured("extrusion"),rails=measured("linear_rail");
+ return {kind:"reference_bom",verified:false,items:rows,cut_plan:extrusion?planCuts(rows[0].reference_lengths_mm,extrusion,kerf):null,rail_candidates:rails?matchRails(rows[1].reference_lengths_mm,rails):null};
+}
+function mountingReference(input){
+ const {width,height,hole_spacing_x,hole_spacing_y,hole_diameter,edge_margin}=input;
+ if(![width,height,hole_spacing_x,hole_spacing_y,hole_diameter,edge_margin].every(n=>Number.isFinite(n)&&n>0))throw Error("Positive measured interface inputs required");
+ const radius=hole_diameter/2;
+ if(hole_spacing_x<hole_diameter+edge_margin||hole_spacing_y<hole_diameter+edge_margin||width<hole_spacing_x+2*(radius+edge_margin)||height<hole_spacing_y+2*(radius+edge_margin))throw Error("Reference holes violate requested spacing or edge margin");
+ return {width,height,hole_diameter,holes:[-1,1].flatMap(x=>[-1,1].map(y=>[x*hole_spacing_x/2,y*hole_spacing_y/2])),verified:false,limitations:["2D interface only; no thickness, fastener or load approval"]};
+}
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference};
 });
