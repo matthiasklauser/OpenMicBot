@@ -1,0 +1,16 @@
+name: Studio visualization regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check software/parametric_studio.js
+      - run: node tests/studio_materials_v09.test.js
+      - run: node tests/studio_scene_v09.test.js
+      - run: node tests/parametric_ux.test.js
