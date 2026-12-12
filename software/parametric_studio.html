@@ -137,6 +137,22 @@
 <button id="bom-json" type="button">Export BOM JSON</button>
 <button id="bom-csv" type="button">Export BOM CSV</button>
 </section>
+<section class="panel" aria-labelledby="mount-title">
+<h2 id="mount-title">Mechanical interface M-01</h2>
+<p class="helper">Enter measured dimensions in mm. Independent concept plate; not positioned on the rig or approved for fabrication.</p>
+<div class="field-grid"><label>Plate width (mm)<input id="mount-width" type="number" min="0" step="any"></label>
+<label>Plate height (mm)<input id="mount-height" type="number" min="0" step="any"></label>
+<label>Thickness (mm)<input id="mount-thickness" type="number" min="0" step="any"></label>
+<label>Horizontal hole spacing (mm)<input id="mount-hole_spacing_x" type="number" min="0" step="any"></label>
+<label>Vertical hole spacing (mm)<input id="mount-hole_spacing_y" type="number" min="0" step="any"></label>
+<label>Hole diameter (mm)<input id="mount-hole_diameter" type="number" min="0" step="any"></label>
+<label>Minimum edge margin (mm)<input id="mount-edge_margin" type="number" min="0" step="any"></label></div>
+<label>Exploded datum gap (mm)<input id="mount-gap" type="number" min="0" step="any" value="0"></label>
+<canvas id="mount-preview" width="640" height="420" style="width:100%;height:auto" role="img" aria-label="Isometric reference plate and four hole datums"></canvas>
+<p id="mount-status" role="status">Enter dimensions to preview.</p>
+<button id="mount-scad" type="button" disabled>Export M-01 OpenSCAD</button>
+<button id="mount-json" type="button" disabled>Export interface JSON</button>
+</section>
 <section class="panel" aria-labelledby="advanced-title">
 <h2 id="advanced-title">4. Advanced geometry</h2>
 <p class="helper">Only for changing the illustrative gantry, carriage and pivot envelopes.</p>
