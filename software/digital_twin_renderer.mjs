@@ -1,0 +1,36 @@
+export function createTwin(THREE,canvas,materials){
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,1,30000);
+ const group=new THREE.Group();scene.add(group);
+ scene.add(new THREE.HemisphereLight(0xe4efff,0x77604b,2));
+ const key=new THREE.DirectionalLight(0xffe4c4,3);key.position.set(-900,1400,-1200);scene.add(key);
+ const fill=new THREE.DirectionalLight(0xb4d8ff,1.5);fill.position.set(900,600,500);scene.add(fill);
+ const palette={};
+ for(const name of Object.keys(materials.materials)){
+  const data=materials.pixels(name,128);
+  const texture=new THREE.DataTexture(new Uint8Array(data),128,128,THREE.RGBAFormat);
+  texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.needsUpdate=true;
+  palette[name]=new THREE.MeshStandardMaterial({map:texture,roughness:name==="metal"?.4:.85,metalness:name==="metal"?.6:0,side:THREE.DoubleSide});
+ }
+ function clear(){while(group.children.length){const m=group.children[0];group.remove(m);m.geometry.dispose();}}
+ function render(model,enclosure,view={}){
+  clear();
+  for(const o of model.objects){
+   const geometry=o.type==="lathe"?new THREE.LatheGeometry(o.profile.map(p=>new THREE.Vector2(...p)),64):new THREE.BoxGeometry(...o.size);
+   if(o.type==="lathe")geometry.rotateX(Math.PI/2);
+   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.position.set(...o.center);group.add(mesh);
+  }
+  const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
+  if(view.studio){
+   const floor=new THREE.Mesh(new THREE.BoxGeometry(span*8,20,span*8),palette.wood);floor.position.set(0,-enclosure.height/2-10,0);group.add(floor);
+   const wall=new THREE.Mesh(new THREE.BoxGeometry(span*8,span*4,30),palette.fabric);wall.position.set(0,span*2-enclosure.height/2,span*2);group.add(wall);
+  }
+  scene.background=new THREE.Color(view.studio?0x343b40:0x171c22);
+  const yaw=(view.yaw??35)*Math.PI/180,pitch=(view.pitch??20)*Math.PI/180,r=span*2.6/(view.zoom??1);
+  camera.position.set(r*Math.sin(yaw)*Math.cos(pitch),r*Math.sin(pitch),-r*Math.cos(yaw)*Math.cos(pitch));
+  camera.lookAt(view.panX||0,view.panY||0,0);
+  const w=canvas.clientWidth||900,h=canvas.clientHeight||660;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);
+ }
+ return {render,dispose(){clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}renderer.dispose();}};
+}
