@@ -7,7 +7,7 @@ try{
  window.OMBTwinRender=(config,boxes,view)=>{
   try{
    canvas.hidden=false;fallback.hidden=true;
-   twin.render(window.OMBDigitalTwinV09.build(config,boxes),config.enclosure,view);
+   twin.render(window.OMBDigitalTwinV09.build(config,boxes,view),config.enclosure,view);
   }catch(error){window.OMBTwinHide();console.warn("WebGL preview unavailable",error);}
  };
  canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();window.OMBTwinHide();delete window.OMBTwinRender;});
