@@ -357,7 +357,16 @@ document.addEventListener("keydown",event=>{
  else if((event.key.toLowerCase()==="y"||(event.key.toLowerCase()==="z"&&event.shiftKey))
   &&editHistory.canRedo()){event.preventDefault();$("redo").click();}
 });
+let bomStock=[];
+function currentBom(){return OMBBomV09.reconcile(OMBBomV09.requirements(config),bomStock);}
+function showBom(){try{$("bom-result").textContent=currentBom().map(r=>r.id+": "+r.count+" required; verified stock "+(r.verified_available===null?"unknown":r.verified_available)+(r.reference_lengths_mm?" | reference spans "+r.reference_lengths_mm.join(", ")+" mm":"")).join("\n");}catch(e){$("bom-result").textContent=e.message;}}
+$("bom-refresh").onclick=showBom;
+$("bom-stock").onchange=()=>{const file=$("bom-stock").files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const next=JSON.parse(reader.result);OMBBomV09.reconcile(OMBBomV09.requirements(config),next);bomStock=next;showBom();}catch(e){$("bom-result").textContent="Inventory rejected: "+e.message;}};reader.readAsText(file);};
+function exportBom(format){try{const rows=currentBom(),data=format==="csv"?OMBBomV09.csv(rows):JSON.stringify({kind:"reference_bom",verified:false,items:rows},null,2);const url=URL.createObjectURL(new Blob([data],{type:format==="csv"?"text/csv":"application/json"}));const a=document.createElement("a");a.href=url;a.download="openmicbot-reference-bom."+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$("bom-result").textContent=e.message;}}
+$("bom-json").onclick=()=>exportBom("json");
+$("bom-csv").onclick=()=>exportBom("csv");
 refreshSaved();
 resetProfile("vertical_2x12",false);
+showBom();
 updateHistoryButtons();
 })();
