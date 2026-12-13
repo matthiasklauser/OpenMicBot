@@ -89,7 +89,7 @@ function componentPairs(boxes){
  }
  return pairs;
 }
-function motionReview(scene,contract,start,end,geometry,steps=120,extraPairs=()=>[]){
+function motionReview(scene,contract,start,end,geometry,steps=120,extraPairs=()=>[],extraBounds=()=>({})){
  if(!Number.isInteger(steps)||steps<1||steps>1000)throw new Error("Invalid sample count");
  const axes=["x","y","z","a"];
  if(!axes.every(k=>Number.isFinite(start[k])&&Number.isFinite(end[k])))throw new Error("Invalid pose");
@@ -99,7 +99,7 @@ function motionReview(scene,contract,start,end,geometry,steps=120,extraPairs=()=
  const report=geometry.sceneCheck(scene,contract,pose);
  const pairs=[...componentPairs(report.aabbs_mm),...extraPairs(pose,report.aabbs_mm)],sampleWarnings=[...report.warnings,...pairs.map(p=>"component:"+p.id)];
  samples.push({fraction,pose,point:report.capsule_world_mm,warnings:sampleWarnings,pairs});
- for(const [id,b] of Object.entries(report.aabbs_mm)){
+ for(const [id,b] of Object.entries({...report.aabbs_mm,...extraBounds(pose)})){
  if(!bounds[id])bounds[id]={min:b.min.slice(),max:b.max.slice()};
  else for(let j=0;j<3;j++){bounds[id].min[j]=Math.min(bounds[id].min[j],b.min[j]);bounds[id].max[j]=Math.max(bounds[id].max[j],b.max[j]);}
  }
