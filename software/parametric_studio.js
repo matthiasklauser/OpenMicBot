@@ -384,6 +384,8 @@ $("assembly-remove").onclick=()=>assemblyAction(()=>applyAssembly(assemblyRecord
 $("assembly-gap").oninput=()=>draw();
 $("assembly-export").onclick=()=>downloadBom(JSON.stringify({kind:"reference_assembly",verified:false,records:assemblyRecords},null,2),"openmicbot-assembly.json","application/json");
 $("assembly-scad").onclick=()=>assemblyAction(()=>downloadBom(OMBBomV09.assemblyScad(assemblyRecords,pose),"openmicbot-assembly.scad","text/plain"));
+$("assembly-rig-scad").onclick=()=>assemblyAction(()=>{const report=OMBGeometryV09.sceneCheck(sceneForCurrent(),OMBGeometryContractV09,pose);downloadBom(OMBBomV09.rigReferenceScad(assemblyRecords,pose,report.aabbs_mm),"openmicbot-rig-reference.scad","text/plain");});
+$("assembly-instructions").onclick=()=>assemblyAction(()=>downloadBom(OMBBomV09.assemblyInstructions(assemblyRecords),"openmicbot-assembly-review.md","text/plain"));
 $("assembly-import").onchange=()=>{const file=$("assembly-import").files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>assemblyAction(()=>{const data=JSON.parse(reader.result);if(data.kind!=="reference_assembly")throw Error("Invalid assembly file");applyAssembly(data.records);});reader.readAsText(file);};
 const mountFields=["width","height","thickness","hole_spacing_x","hole_spacing_y","hole_diameter","edge_margin"];
 function mountInput(){return Object.fromEntries(mountFields.map(k=>[k,finiteValue($("mount-"+k).value)]));}
