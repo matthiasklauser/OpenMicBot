@@ -69,11 +69,12 @@ function placedAssembly(records,gap=0,pose={x:0,y:0,z:0,a:0}){
  const ids=new Set();
  const plates=records.map((r,i)=>{
   if(!/^M-[0-9]{1,6}$/.test(r.id)||ids.has(r.id)||!Array.isArray(r.center)||r.center.length!==3||!r.center.every(Number.isFinite)||!Number.isFinite(r.yaw))throw Error("Invalid plate placement");
-  ids.add(r.id);const p=plateReference(r.input),frame=r.frame??"world";
+  ids.add(r.id);const p=plateReference(r.input),frame=r.frame??"world",fastener=r.fastener??null;
+  if(fastener&&(!Number.isFinite(fastener.diameter)||fastener.diameter<=0||fastener.diameter>p.hole_diameter||!Number.isFinite(fastener.length)||fastener.length<=p.thickness||typeof fastener.nut!=="boolean"||typeof fastener.washer!=="boolean"))throw Error("Invalid reference fastener dimensions");
   if(!["world","x","xy","xyz","yaw"].includes(frame)||!["x","y","z","a"].every(k=>Number.isFinite(pose[k])))throw Error("Invalid attachment frame or pose");
   const [x,y,z]=r.center,a=frame==="yaw"?pose.a*Math.PI/180:0;
   const center=frame==="world"?r.center.slice():[x*Math.cos(a)+z*Math.sin(a)+pose.x,y+(frame==="x"?0:pose.y),-x*Math.sin(a)+z*Math.cos(a)+(["xyz","yaw"].includes(frame)?pose.z:0)];
-  return {...p,id:r.id,frame,center,display_center:[center[0],center[1],center[2]+gap*(i+1)],yaw:r.yaw+(frame==="yaw"?pose.a:0)};
+  return {...p,id:r.id,frame,fastener,center,display_center:[center[0],center[1],center[2]+gap*(i+1)],yaw:r.yaw+(frame==="yaw"?pose.a:0)};
  });
  return {plates,items:plates.map(p=>({id:p.id,count:1,reference_size_mm:[p.width,p.height,p.thickness]})),verified:false,safe_motion_approved:false};
 }
@@ -101,6 +102,11 @@ function rigReferenceScad(records,pose,boxes){
  const proxies=Object.entries(boxes).map(([id,b])=>{if(!/^[a-zA-Z0-9_-]+$/.test(id)||![...b.min,...b.max].every(Number.isFinite)||b.min.length!==3||b.max.length!==3||b.min.some((v,i)=>v>=b.max[i]))throw Error("Invalid rig proxy");return "// "+id+"\\n%translate(["+b.min.join(",")+"]) cube(["+b.max.map((v,i)=>v-b.min[i]).join(",")+"]);";});
  return "// Reference rig envelopes only; not fabrication geometry\\n"+proxies.join("\\n")+"\\n"+assemblyScad(records,pose);
 }
+function fastenerItems(records){
+ const rows=new Map();
+ for(const p of placedAssembly(records).plates){const f=p.fastener;if(!f)continue;for(const [id,count] of [["bolt-"+f.diameter+"x"+f.length,4],...(f.nut?[["nut-"+f.diameter,4]]:[]),...(f.washer?[["washer-"+f.diameter,4]]:[])])rows.set(id,(rows.get(id)||0)+count);}
+ return [...rows].map(([id,count])=>({id,count,verified_available:null,shortfall:null}));
+}
 function mountingReview(records,pose,boxes){
  return placedAssembly(records,0,pose).plates.map(p=>{
  const a=p.yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
@@ -111,5 +117,5 @@ function mountingReview(records,pose,boxes){
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview};
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems};
 });
