@@ -72,3 +72,6 @@ assert.deepEqual(driveReview.clearances.map(r=>r.distance_mm),[0,10]);assert.equ
 
 const kin={kind:"belt",steps:200,microsteps:16,ratio:1,teeth:20,pitch:2,travel:100,speed:10};
 assert.equal(b.driveKinematics(kin).steps_per_mm,80);assert.equal(b.driveKinematics(kin).travel_steps,8000);assert.equal(b.driveKinematics(kin).step_hz,800);assert.equal(b.driveKinematics({...kin,kind:"screw",lead:8}).steps_per_mm,400);assert.equal(b.driveKinematics({...kin,ratio:2}).steps_per_mm,160);assert.throws(()=>b.driveKinematics({...kin,pitch:0}));
+
+const profile=b.driveMotionPlan(kin,50);assert.equal(profile.profile,"trapezoidal");assert.ok(Math.abs(profile.duration_s-10.2)<1e-9);assert.equal(profile.samples.length,121);assert.equal(profile.samples[120].step_position,8000);assert.equal(profile.samples[120].speed_mm_s,0);assert.equal(profile.safe_motion_approved,false);
+const short=b.driveMotionPlan({...kin,travel:1},50);assert.equal(short.profile,"triangular");assert.ok(short.peak_speed_mm_s<10);assert.throws(()=>b.driveMotionPlan(kin,0));
