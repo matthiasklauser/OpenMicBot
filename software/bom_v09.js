@@ -101,8 +101,15 @@ function rigReferenceScad(records,pose,boxes){
  const proxies=Object.entries(boxes).map(([id,b])=>{if(!/^[a-zA-Z0-9_-]+$/.test(id)||![...b.min,...b.max].every(Number.isFinite)||b.min.length!==3||b.max.length!==3||b.min.some((v,i)=>v>=b.max[i]))throw Error("Invalid rig proxy");return "// "+id+"\\n%translate(["+b.min.join(",")+"]) cube(["+b.max.map((v,i)=>v-b.min[i]).join(",")+"]);";});
  return "// Reference rig envelopes only; not fabrication geometry\\n"+proxies.join("\\n")+"\\n"+assemblyScad(records,pose);
 }
+function mountingReview(records,pose,boxes){
+ return placedAssembly(records,0,pose).plates.map(p=>{
+ const a=p.yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ const holes=p.holes.map(([x,y],i)=>{const center=[p.center[0]+x*c,p.center[1]+y,p.center[2]-x*s];return {id:p.id+"-H"+(i+1),center,possible_mates:Object.entries(boxes).filter(([id,b])=>center.every((v,j)=>v>=b.min[j]&&v<=b.max[j])).map(([id])=>id)};});
+ return {id:p.id,frame:p.frame,holes,verified:false};
+ });
+}
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions};
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview};
 });
