@@ -75,3 +75,6 @@ assert.equal(b.driveKinematics(kin).steps_per_mm,80);assert.equal(b.driveKinemat
 
 const profile=b.driveMotionPlan(kin,50);assert.equal(profile.profile,"trapezoidal");assert.ok(Math.abs(profile.duration_s-10.2)<1e-9);assert.equal(profile.samples.length,121);assert.equal(profile.samples[120].step_position,8000);assert.equal(profile.samples[120].speed_mm_s,0);assert.equal(profile.safe_motion_approved,false);
 const short=b.driveMotionPlan({...kin,travel:1},50);assert.equal(short.profile,"triangular");assert.ok(short.peak_speed_mm_s<10);assert.throws(()=>b.driveMotionPlan(kin,0));
+
+const syncStart={x:0,y:0,z:0,a:0},syncEnd={x:100,y:-50,z:0,a:90},syncLimits=Object.fromEntries(["x","y","z","a"].map(k=>[k,{speed:10,acceleration:50,steps_per_unit:80}]));
+const sync=b.synchronizedMotion(syncStart,syncEnd,syncLimits);assert.deepEqual(sync.samples[120].pose,syncEnd);assert.equal(sync.samples[120].relative_steps.y,-4000);assert.ok(Math.abs(sync.duration_s-10.2)<1e-9);assert.ok(sync.samples.every(p=>Object.values(p.velocity).every(v=>Math.abs(v)<=10+1e-9)));assert.throws(()=>b.synchronizedMotion(syncStart,syncStart,syncLimits));

@@ -142,6 +142,17 @@ function driveMotionPlan(input,acceleration,samples=120){
  const points=Array.from({length:samples+1},(_,i)=>{const t=duration*i/samples;let x,v;if(t<ramp){x=acceleration*t*t/2;v=acceleration*t;}else if(t<ramp+cruise){x=rampDistance+peak*(t-ramp);v=peak;}else{const remaining=duration-t;x=d-acceleration*remaining*remaining/2;v=acceleration*remaining;}return {time_s:t,position_mm:x,speed_mm_s:v,step_position:Math.round(x*k.steps_per_mm)};});
  return {profile:cruise>1e-10?"trapezoidal":"triangular",duration_s:duration,peak_speed_mm_s:peak,peak_step_hz:peak*k.steps_per_mm,acceleration_mm_s2:acceleration,samples:points,verified:false,safe_motion_approved:false};
 }
+function synchronizedMotion(start,end,limits,samples=120){
+ const axes=["x","y","z","a"];
+ if(!Number.isInteger(samples)||samples<2||samples>1000)throw Error("Invalid sample count");
+ const delta={};let speed=Infinity,acceleration=Infinity;
+ for(const k of axes){const l=limits[k];if(![start[k],end[k]].every(Number.isFinite)||!l||![l.speed,l.acceleration,l.steps_per_unit].every(v=>Number.isFinite(v)&&v>0))throw Error("Invalid axis parameters: "+k);delta[k]=end[k]-start[k];if(delta[k]!==0){speed=Math.min(speed,l.speed/Math.abs(delta[k]));acceleration=Math.min(acceleration,l.acceleration/Math.abs(delta[k]));}}
+ if(!Number.isFinite(speed)||!Number.isFinite(acceleration)||speed<=0||acceleration<=0)throw Error("No movement or unsupported limits");
+ const peak=Math.min(speed,Math.sqrt(acceleration)),ramp=peak/acceleration,rd=peak*ramp/2,cruise=Math.max(0,(1-2*rd)/peak),duration=2*ramp+cruise;
+ if(!Number.isFinite(duration)||duration<=0)throw Error("Invalid duration");
+ const points=Array.from({length:samples+1},(_,i)=>{const t=duration*i/samples,remaining=duration-t;const fraction=i===samples?1:t<ramp?acceleration*t*t/2:t<ramp+cruise?rd+peak*(t-ramp):1-acceleration*remaining*remaining/2;const rate=i===samples?0:t<ramp?acceleration*t:t<ramp+cruise?peak:acceleration*remaining;return {time_s:t,fraction,pose:Object.fromEntries(axes.map(k=>[k,start[k]+delta[k]*fraction])),velocity:Object.fromEntries(axes.map(k=>[k,delta[k]*rate])),relative_steps:Object.fromEntries(axes.map(k=>[k,Math.round(delta[k]*fraction*limits[k].steps_per_unit)]))};});
+ return {duration_s:duration,profile:cruise>1e-10?"trapezoidal":"triangular",samples:points,verified:false,safe_motion_approved:false};
+}
 function driveItems(records){return driveComponents(records).map(r=>({id:r.id,kind:r.kind,count:1,reference_size_mm:r.size,verified_available:null,shortfall:null}));}
 function fastenerItems(records){
  const rows=new Map();
@@ -158,5 +169,5 @@ function mountingReview(records,pose,boxes){
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview,driveKinematics,driveMotionPlan};
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview,driveKinematics,driveMotionPlan,synchronizedMotion};
 });
