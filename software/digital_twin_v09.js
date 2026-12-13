@@ -60,6 +60,7 @@ function build(config,boxes,view={}){
    if(f.nut)add("-nut",-p.thickness/2-f.diameter*.35,f.diameter*.85,f.diameter*.7);
   }
  }
+ for(const r of view.driveComponents||[])objects.push({id:r.id,type:"box",center:r.center,size:r.size,yaw:r.yaw*Math.PI/180,material:r.kind==="belt"?"fabric":"metal",group:"mechanical"});
  const gap=view.rigExplosion||0;
  if(Number.isFinite(gap)&&gap>0){
   const groups=new Map();
