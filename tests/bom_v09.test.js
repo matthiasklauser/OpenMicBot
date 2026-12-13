@@ -56,3 +56,7 @@ const datums=b.mountingReview([{...records[0],center:[0,0,0],yaw:0}],{x:0,y:0,z:
 assert.deepEqual(datums[0].holes[0].center,[-20,-15,0]);
 assert.deepEqual(datums[0].holes[0].possible_mates,["mate"]);
 assert.equal(datums[0].verified,false);
+
+const bolted={...records[0],fastener:{diameter:4,length:20,nut:true,washer:true}};
+assert.deepEqual(b.fastenerItems([bolted]).map(r=>[r.id,r.count]),[["bolt-4x20",4],["nut-4",4],["washer-4",4]]);
+assert.throws(()=>b.placedAssembly([{...bolted,fastener:{...bolted.fastener,diameter:8}}]));
