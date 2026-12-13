@@ -134,6 +134,14 @@ function driveKinematics(input){
  if(Object.values(result).some(v=>typeof v==="number"&&(!Number.isFinite(v)||v<=0)))throw Error("Drive calculation outside supported range");
  return result;
 }
+function driveMotionPlan(input,acceleration,samples=120){
+ const k=driveKinematics(input),d=input.travel;
+ if(!Number.isFinite(acceleration)||acceleration<=0||!Number.isInteger(samples)||samples<2||samples>1000)throw Error("Invalid motion profile parameters");
+ const peak=Math.min(input.speed,Math.sqrt(d*acceleration)),ramp=peak/acceleration,rampDistance=peak*ramp/2,cruise=Math.max(0,(d-2*rampDistance)/peak),duration=2*ramp+cruise;
+ if(!Number.isFinite(duration)||duration<=0)throw Error("Invalid motion duration");
+ const points=Array.from({length:samples+1},(_,i)=>{const t=duration*i/samples;let x,v;if(t<ramp){x=acceleration*t*t/2;v=acceleration*t;}else if(t<ramp+cruise){x=rampDistance+peak*(t-ramp);v=peak;}else{const remaining=duration-t;x=d-acceleration*remaining*remaining/2;v=acceleration*remaining;}return {time_s:t,position_mm:x,speed_mm_s:v,step_position:Math.round(x*k.steps_per_mm)};});
+ return {profile:cruise>1e-10?"trapezoidal":"triangular",duration_s:duration,peak_speed_mm_s:peak,peak_step_hz:peak*k.steps_per_mm,acceleration_mm_s2:acceleration,samples:points,verified:false,safe_motion_approved:false};
+}
 function driveItems(records){return driveComponents(records).map(r=>({id:r.id,kind:r.kind,count:1,reference_size_mm:r.size,verified_available:null,shortfall:null}));}
 function fastenerItems(records){
  const rows=new Map();
@@ -150,5 +158,5 @@ function mountingReview(records,pose,boxes){
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview,driveKinematics};
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview,driveKinematics,driveMotionPlan};
 });
