@@ -48,3 +48,6 @@ assert.throws(()=>b.placedAssembly([{...records[0],frame:"invalid"}]));
 
 assert.ok(b.rigReferenceScad(moving,{x:100,y:20,z:50,a:90},{frame:{min:[0,0,0],max:[10,20,30]}}).includes("%translate([0,0,0]) cube([10,20,30])"));
 assert.ok(b.assemblyInstructions(moving).includes("Attachment frame: yaw"));
+
+const clearance=b.plateClearances([{...records[0],center:[0,0,0],yaw:0}],{x:0,y:0,z:0,a:0},{far:{min:[50,-1,-1],max:[60,1,1]},touch:{min:[40,-1,-1],max:[41,1,1]}});
+assert.deepEqual(clearance.map(r=>r.distance_mm),[0,10]);
