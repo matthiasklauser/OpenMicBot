@@ -185,7 +185,7 @@ function draw(){refreshBomIfChanged();
  status.className=warnings.length?"error":"";
  status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
    "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
- if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,plates:placedPlates(),warnings:report.warnings,motion:currentMotion(),componentPairs:OMBDigitalTwinV09.componentPairs(boxes)});}
+ if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,plates:placedPlates(),warnings:report.warnings,motion:currentMotion(),componentPairs:[...OMBDigitalTwinV09.componentPairs(boxes),...OMBBomV09.plateConflicts(assemblyRecords,pose,boxes)]});}
  if(!visual && window.OMBTwinHide)window.OMBTwinHide();
  if(visual){ctx.clearRect(0,0,canvas.width,canvas.height);OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio",boxes);}
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
@@ -374,16 +374,16 @@ $("bom-stock-export").onclick=()=>downloadBom(JSON.stringify(bomStock,null,2),"o
 $("bom-json").onclick=()=>exportBom("json");
 $("bom-csv").onclick=()=>exportBom("csv");
 let assemblyRecords=[];
-function placedPlates(){try{return OMBBomV09.placedAssembly(assemblyRecords,finiteValue($("assembly-gap").value)).plates;}catch(e){return OMBBomV09.placedAssembly(assemblyRecords).plates;}}
-function refreshAssembly(){const select=$("assembly-select");select.replaceChildren();for(const r of assemblyRecords){const o=document.createElement("option");o.value=r.id;o.textContent=r.id+" @ "+r.center.join(", ")+" mm";select.append(o);}showBom();draw();$("assembly-status").textContent=assemblyRecords.length+" reference plates; not collision checked.";}
+function placedPlates(){try{return OMBBomV09.placedAssembly(assemblyRecords,finiteValue($("assembly-gap").value),pose).plates;}catch(e){return OMBBomV09.placedAssembly(assemblyRecords,0,pose).plates;}}
+function refreshAssembly(){const select=$("assembly-select");select.replaceChildren();for(const r of assemblyRecords){const o=document.createElement("option");o.value=r.id;o.textContent=r.id+" @ "+r.center.join(", ")+" mm";select.append(o);}showBom();draw();$("assembly-status").textContent=assemblyRecords.length+" reference plates; conservative overlap markers in 3D only.";}
 function applyAssembly(next){OMBBomV09.placedAssembly(next);assemblyRecords=next;refreshAssembly();}
 function assemblyAction(fn){try{fn();}catch(e){$("assembly-status").textContent=e.message;}}
-$("assembly-add").onclick=()=>assemblyAction(()=>{const id=$("assembly-id").value.trim(),r={id,input:mountInput(),center:["x","y","z"].map(k=>finiteValue($("assembly-"+k).value)),yaw:finiteValue($("assembly-yaw").value)};applyAssembly([...assemblyRecords.filter(x=>x.id!==id),r]);});
-$("assembly-load").onclick=()=>assemblyAction(()=>{const r=assemblyRecords.find(x=>x.id===$("assembly-select").value);if(!r)return;for(const k of mountFields)$("mount-"+k).value=r.input[k];$("assembly-id").value=r.id;["x","y","z"].forEach((k,i)=>$("assembly-"+k).value=r.center[i]);$("assembly-yaw").value=r.yaw;renderMount();});
+$("assembly-add").onclick=()=>assemblyAction(()=>{const id=$("assembly-id").value.trim(),r={id,frame:$("assembly-frame").value,input:mountInput(),center:["x","y","z"].map(k=>finiteValue($("assembly-"+k).value)),yaw:finiteValue($("assembly-yaw").value)};applyAssembly([...assemblyRecords.filter(x=>x.id!==id),r]);});
+$("assembly-load").onclick=()=>assemblyAction(()=>{const r=assemblyRecords.find(x=>x.id===$("assembly-select").value);if(!r)return;for(const k of mountFields)$("mount-"+k).value=r.input[k];$("assembly-id").value=r.id;$("assembly-frame").value=r.frame??"world";["x","y","z"].forEach((k,i)=>$("assembly-"+k).value=r.center[i]);$("assembly-yaw").value=r.yaw;renderMount();});
 $("assembly-remove").onclick=()=>assemblyAction(()=>applyAssembly(assemblyRecords.filter(r=>r.id!==$("assembly-select").value)));
 $("assembly-gap").oninput=()=>draw();
 $("assembly-export").onclick=()=>downloadBom(JSON.stringify({kind:"reference_assembly",verified:false,records:assemblyRecords},null,2),"openmicbot-assembly.json","application/json");
-$("assembly-scad").onclick=()=>assemblyAction(()=>downloadBom(OMBBomV09.assemblyScad(assemblyRecords),"openmicbot-assembly.scad","text/plain"));
+$("assembly-scad").onclick=()=>assemblyAction(()=>downloadBom(OMBBomV09.assemblyScad(assemblyRecords,pose),"openmicbot-assembly.scad","text/plain"));
 $("assembly-import").onchange=()=>{const file=$("assembly-import").files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>assemblyAction(()=>{const data=JSON.parse(reader.result);if(data.kind!=="reference_assembly")throw Error("Invalid assembly file");applyAssembly(data.records);});reader.readAsText(file);};
 const mountFields=["width","height","thickness","hole_spacing_x","hole_spacing_y","hole_diameter","edge_margin"];
 function mountInput(){return Object.fromEntries(mountFields.map(k=>[k,finiteValue($("mount-"+k).value)]));}
