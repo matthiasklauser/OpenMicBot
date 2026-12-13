@@ -51,3 +51,8 @@ assert.ok(b.assemblyInstructions(moving).includes("Attachment frame: yaw"));
 
 const clearance=b.plateClearances([{...records[0],center:[0,0,0],yaw:0}],{x:0,y:0,z:0,a:0},{far:{min:[50,-1,-1],max:[60,1,1]},touch:{min:[40,-1,-1],max:[41,1,1]}});
 assert.deepEqual(clearance.map(r=>r.distance_mm),[0,10]);
+
+const datums=b.mountingReview([{...records[0],center:[0,0,0],yaw:0}],{x:0,y:0,z:0,a:0},{mate:{min:[-21,-16,-1],max:[-19,-14,1]}});
+assert.deepEqual(datums[0].holes[0].center,[-20,-15,0]);
+assert.deepEqual(datums[0].holes[0].possible_mates,["mate"]);
+assert.equal(datums[0].verified,false);

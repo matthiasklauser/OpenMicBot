@@ -19,6 +19,7 @@ export function createTwin(THREE,canvas,materials){
  }
  const warningMaterial=new THREE.MeshBasicMaterial({color:0xff5544,wireframe:true,depthTest:false,transparent:true,opacity:.85});
  const pathMaterial=new THREE.MeshBasicMaterial({color:0x55ddbb}),hitMaterial=new THREE.MeshBasicMaterial({color:0xff5544}),envelopeMaterial=new THREE.MeshBasicMaterial({color:0x55aaff,wireframe:true,transparent:true,opacity:.35});
+ const dimensionMaterial=new THREE.LineBasicMaterial({color:0x55ddbb,depthTest:false});
  const cache=new Map();let generation=0;
  function cached(key,make){let entry=cache.get(key);if(!entry){entry={geometry:make(),generation};cache.set(key,entry);}entry.generation=generation;return entry.geometry;}
  function clear(){while(group.children.length){const m=group.children[0];group.remove(m);if(!m.userData.cached)m.geometry.dispose();}}
@@ -32,7 +33,7 @@ export function createTwin(THREE,canvas,materials){
  const w=canvas.clientWidth||900,h=canvas.clientHeight||660;if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);
  }
  function render(model,enclosure,view={}){
-  const sceneKey=JSON.stringify([model,enclosure,view.cutaway,view.studio,view.conflicts,view.motion,view.showEnvelopes]);
+  const sceneKey=JSON.stringify([model,enclosure,view.cutaway,view.studio,view.conflicts,view.motion,view.showEnvelopes,view.dimensionTarget,view.selectedConflict]);
   if(sceneKey===previousKey){renderCamera(enclosure,view);return;}
   previousKey=null;generation++;clear();
   for(const o of globalThis.OMBDigitalTwinV09.visibleObjects(model,view.cutaway)){
@@ -44,7 +45,9 @@ export function createTwin(THREE,canvas,materials){
    return geometry;});
    const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.userData.cached=true;mesh.position.set(...o.center);if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
-  for(const c of view.conflicts||[]){const marker=new THREE.Mesh(new THREE.BoxGeometry(...c.size.map(v=>v+2)),warningMaterial);marker.position.set(...c.center);marker.renderOrder=10;group.add(marker);}
+  const measured=model.objects.find(o=>o.id===view.dimensionTarget&&o.size);
+  if(measured){const [w,h,d]=measured.size,offset=Math.max(8,Math.min(w,h,d)*.15),points=[];for(const [a,b] of [[[ -w/2,-h/2-offset,-d/2],[w/2,-h/2-offset,-d/2]],[[w/2+offset,-h/2,-d/2],[w/2+offset,h/2,-d/2]],[[w/2+offset,-h/2-offset,-d/2],[w/2+offset,-h/2-offset,d/2]]]){points.push(new THREE.Vector3(...a),new THREE.Vector3(...b));}const lines=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),dimensionMaterial);lines.position.set(...measured.center);lines.rotation.y=measured.yaw||0;lines.renderOrder=12;group.add(lines);}
+  for(const c of view.conflicts||[]){const marker=new THREE.Mesh(new THREE.BoxGeometry(...c.size.map(v=>v+2)),warningMaterial);marker.position.set(...c.center);marker.renderOrder=10;marker.userData.target='conflict:'+c.id;if(view.selectedConflict===c.id)marker.scale.setScalar(1.12);group.add(marker);}
   if(view.motion){
    const samples=view.motion.samples;
    for(let i=1;i<samples.length;i++){
@@ -73,5 +76,5 @@ export function createTwin(THREE,canvas,materials){
  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2),camera);
  return ray.intersectObjects(group.children,false).find(hit=>hit.object.userData.target)?.object.userData.target||null;
  }
- return {render,pick,dispose(){clear();for(const entry of cache.values())entry.geometry.dispose();cache.clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}warningMaterial.dispose();pathMaterial.dispose();hitMaterial.dispose();envelopeMaterial.dispose();renderer.dispose();}};
+ return {render,pick,dispose(){clear();for(const entry of cache.values())entry.geometry.dispose();cache.clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}warningMaterial.dispose();pathMaterial.dispose();hitMaterial.dispose();envelopeMaterial.dispose();dimensionMaterial.dispose();renderer.dispose();}};
 }
