@@ -1,0 +1,3 @@
+# Moving interfaces
+
+Choose world, X, XY, XYZ or yaw attachment. Coordinates are local to the selected idealized pose frame, not measured joint datums. Yaw uses the same rotation convention as the capsule. Legacy records default to world. The live 3D view marks conservative plate AABB overlaps with rig envelopes and other plates; intended mating contact and empty regions may produce false positives. Explosion offsets are visual only and excluded from overlap calculations. No continuous collision or swept-volume checks are performed for plates. SCAD exports the current pose, with rig envelopes as preview-only proxies and plates as solid references. Generated review instructions are not an approved assembly sequence. Physical verification remains required.
