@@ -60,3 +60,9 @@ assert.equal(datums[0].verified,false);
 const bolted={...records[0],fastener:{diameter:4,length:20,nut:true,washer:true}};
 assert.deepEqual(b.fastenerItems([bolted]).map(r=>[r.id,r.count]),[["bolt-4x20",4],["nut-4",4],["washer-4",4]]);
 assert.throws(()=>b.placedAssembly([{...bolted,fastener:{...bolted.fastener,diameter:8}}]));
+
+const drive={id:"D-01",kind:"linear_rail",frame:"yaw",size:[10,20,30],center:[10,0,0],yaw:0};
+const moved=b.driveComponents([drive],{x:100,y:20,z:50,a:90})[0];
+assert.deepEqual(moved.center,[100,20,40]);assert.equal(moved.yaw,90);assert.equal(moved.verified,false);
+assert.throws(()=>b.driveComponents([drive,drive]));assert.throws(()=>b.driveComponents([{...drive,size:[0,20,30]}]));
+assert.equal(b.driveItems([drive])[0].count,1);
