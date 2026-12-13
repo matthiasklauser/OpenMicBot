@@ -37,3 +37,11 @@ assert.equal(placed.items.length,2);
 assert.throws(()=>b.placedAssembly([records[0],records[0]]));
 assert.throws(()=>b.placedAssembly([{...records[0],center:[0,0]}]));
 assert.ok(b.assemblyScad(records).includes("translate([10,20,30]) rotate([0,90,0])"));
+
+const moving=[{...records[0],frame:"yaw",center:[10,0,0],yaw:0}];
+const mp=b.placedAssembly(moving,0,{x:100,y:20,z:50,a:90}).plates[0];
+assert.ok(Math.abs(mp.center[0]-100)<1e-8);
+assert.deepEqual(mp.center.slice(1),[20,40]);
+assert.equal(mp.yaw,90);
+assert.equal(b.plateConflicts(moving,{x:100,y:20,z:50,a:90},{test:{min:[99,19,39],max:[101,21,41]}}).length,1);
+assert.throws(()=>b.placedAssembly([{...records[0],frame:"invalid"}]));
