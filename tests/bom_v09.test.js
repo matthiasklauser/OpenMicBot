@@ -45,3 +45,6 @@ assert.deepEqual(mp.center.slice(1),[20,40]);
 assert.equal(mp.yaw,90);
 assert.equal(b.plateConflicts(moving,{x:100,y:20,z:50,a:90},{test:{min:[99,19,39],max:[101,21,41]}}).length,1);
 assert.throws(()=>b.placedAssembly([{...records[0],frame:"invalid"}]));
+
+assert.ok(b.rigReferenceScad(moving,{x:100,y:20,z:50,a:90},{frame:{min:[0,0,0],max:[10,20,30]}}).includes("%translate([0,0,0]) cube([10,20,30])"));
+assert.ok(b.assemblyInstructions(moving).includes("Attachment frame: yaw"));
