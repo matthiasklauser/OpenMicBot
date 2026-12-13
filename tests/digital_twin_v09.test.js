@@ -92,3 +92,13 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
  const r=motionReview({}, {},a,b,{sceneCheck:(s,c,p)=>({capsule_world_mm:[p.x,0,0],warnings:[],aabbs_mm:{microphone:box(p.x),frame:box(4)}})},4);
  assert.equal(r.warnings[0].warning,"component:microphone:frame");assert.equal(r.warnings[0].first_fraction,.5);assert.equal(r.warnings[0].sample_count,3);
 }
+
+{
+ const {motionReview}=require("../software/digital_twin_v09.js");
+ const a={x:0,y:0,z:0,a:0},b={...a,x:4};
+ const r=motionReview({}, {},a,b,{sceneCheck:(s,c,p)=>({capsule_world_mm:[p.x,0,0],warnings:[],aabbs_mm:{}})},4,p=>p.x===2?[{id:"M-01:frame",center:[0,0,0],size:[1,1,1]}]:[]);
+ assert.equal(r.warnings[0].warning,"component:M-01:frame");
+ assert.equal(r.warnings[0].first_fraction,.5);
+ const cfg={enclosure:{width:800,height:600,depth:300},speakers:[]},boxes={frame:{min:[0,0,0],max:[10,10,10]}};
+ assert.deepEqual(build(cfg,boxes,{rigExplosion:20}).objects.find(o=>o.id==="frame").center,[5,5,25]);
+}
