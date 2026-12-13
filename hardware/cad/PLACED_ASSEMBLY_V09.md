@@ -1,0 +1,3 @@
+# Placed mechanical assembly
+
+Enter a plate pattern and assign an M-number, world X/Y/Z center and yaw in degrees. Add or replace the plate, select it for editing, or remove it. Product/studio WebGL views display the perforated plates. The explosion gap offsets only the added plates along world Z in list order; it is a visual aid, not an assembly sequence. Export/import assembly JSON to retain placements. SCAD exports assembled positions regardless of explosion gap. BOM JSON includes plate reference dimensions and IDs; quantities remain unverified. The export contains added plates only, not the complete rig. Plates are static world references, not attached to moving axes, and excluded from collision and motion review. No physical or fabrication approval.

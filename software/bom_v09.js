@@ -64,5 +64,19 @@ function assemblyReference(input,gap=0){
  if(!Number.isFinite(gap)||gap<0)throw Error("Nonnegative explosion gap required");
  return {plate:p,axes:p.holes.map((h,i)=>({id:"M-01-H"+(i+1),center:[...h,p.thickness/2+gap],diameter:p.hole_diameter})),gap_mm:gap,verified:false};
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference};
+function placedAssembly(records,gap=0){
+ if(!Array.isArray(records)||records.length>100||!Number.isFinite(gap)||gap<0)throw Error("Invalid assembly");
+ const ids=new Set();
+ const plates=records.map((r,i)=>{
+  if(!/^M-[0-9]{1,6}$/.test(r.id)||ids.has(r.id)||!Array.isArray(r.center)||r.center.length!==3||!r.center.every(Number.isFinite)||!Number.isFinite(r.yaw))throw Error("Invalid plate placement");
+  ids.add(r.id);const p=plateReference(r.input);
+  return {...p,id:r.id,center:r.center.slice(),display_center:[r.center[0],r.center[1],r.center[2]+gap*(i+1)],yaw:r.yaw};
+ });
+ return {plates,items:plates.map(p=>({id:p.id,count:1,reference_size_mm:[p.width,p.height,p.thickness]})),verified:false,safe_motion_approved:false};
+}
+function assemblyScad(records){
+ const a=placedAssembly(records);
+ return "// Unverified reference assembly; assembled positions only\\n"+a.plates.map((p,i)=>"// "+p.id+"\\ntranslate(["+p.center.join(",")+"]) rotate([0,"+p.yaw+",0]) {\\n"+plateScad(records[i].input)+"}").join("\\n");
+}
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad};
 });
