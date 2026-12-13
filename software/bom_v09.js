@@ -113,6 +113,16 @@ function driveComponents(records,pose={x:0,y:0,z:0,a:0}){
  return {...r,center,yaw:r.yaw+(r.frame==="yaw"?pose.a:0),verified:false};
  });
 }
+function driveBounds(records,pose){
+ return Object.fromEntries(driveComponents(records,pose).map(r=>[r.id,plateBounds({...r,width:r.size[0],height:r.size[1],thickness:r.size[2]})]));
+}
+function driveReview(records,plates,pose,boxes,enclosure){
+ const own=driveBounds(records,pose),others={...boxes,...Object.fromEntries(placedAssembly(plates,0,pose).plates.map(p=>[p.id,plateBounds(p)]))},pairs=[],clearances=[];
+ const compare=(id,a,b)=>{const min=a.min.map((v,i)=>Math.max(v,b.min[i])),max=a.max.map((v,i)=>Math.min(v,b.max[i])),distance=Math.hypot(...min.map((v,i)=>Math.max(0,v-max[i])));clearances.push({id,distance_mm:distance,verified:false});if(distance===0)pairs.push({id,center:min.map((v,i)=>(v+max[i])/2),size:min.map((v,i)=>Math.max(1,max[i]-v))});};
+ const entries=Object.entries(own);
+ for(let i=0;i<entries.length;i++){const [id,a]=entries[i];for(const [other,b] of Object.entries(others))compare(id+":"+other,a,b);for(const [other,b] of entries.slice(i+1))compare(id+":"+other,a,b);}
+ return {bounds:own,pairs,clearances:clearances.sort((a,b)=>a.distance_mm-b.distance_mm||a.id.localeCompare(b.id)),verified:false};
+}
 function driveItems(records){return driveComponents(records).map(r=>({id:r.id,kind:r.kind,count:1,reference_size_mm:r.size,verified_available:null,shortfall:null}));}
 function fastenerItems(records){
  const rows=new Map();
@@ -129,5 +139,5 @@ function mountingReview(records,pose,boxes){
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds};
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview};
 });
