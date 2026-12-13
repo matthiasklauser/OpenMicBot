@@ -91,5 +91,12 @@ function plateConflicts(records,pose,boxes){
  for(let i=0;i<plates.length;i++){const p=plates[i],a=plateBounds(p);for(const [id,b] of Object.entries(boxes))overlap(p.id+":"+id,a,b);for(let j=i+1;j<plates.length;j++)overlap(p.id+":"+plates[j].id,a,plateBounds(plates[j]));}
  return results;
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts};
+function rigReferenceScad(records,pose,boxes){
+ const proxies=Object.entries(boxes).map(([id,b])=>{if(!/^[a-zA-Z0-9_-]+$/.test(id)||![...b.min,...b.max].every(Number.isFinite)||b.min.length!==3||b.max.length!==3||b.min.some((v,i)=>v>=b.max[i]))throw Error("Invalid rig proxy");return "// "+id+"\\n%translate(["+b.min.join(",")+"]) cube(["+b.max.map((v,i)=>v-b.min[i]).join(",")+"]);";});
+ return "// Reference rig envelopes only; not fabrication geometry\\n"+proxies.join("\\n")+"\\n"+assemblyScad(records,pose);
+}
+function assemblyInstructions(records){
+ return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
+}
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,rigReferenceScad,assemblyInstructions};
 });
