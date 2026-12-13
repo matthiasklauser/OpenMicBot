@@ -102,3 +102,9 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
  const cfg={enclosure:{width:800,height:600,depth:300},speakers:[]},boxes={frame:{min:[0,0,0],max:[10,10,10]}};
  assert.deepEqual(build(cfg,boxes,{rigExplosion:20}).objects.find(o=>o.id==="frame").center,[5,5,25]);
 }
+
+{
+ const {motionReview}=require("../software/digital_twin_v09.js"),a={x:0,y:0,z:0,a:0};
+ const r=motionReview({}, {},a,{...a,x:10},{sceneCheck:(s,c,p)=>({capsule_world_mm:[p.x,0,0],warnings:[],aabbs_mm:{}})},10,()=>[],p=>({"M-01":{min:[p.x-1,0,0],max:[p.x+1,2,2]}}));
+ assert.deepEqual(r.bounds["M-01"],{min:[-1,0,0],max:[11,2,2]});
+}
