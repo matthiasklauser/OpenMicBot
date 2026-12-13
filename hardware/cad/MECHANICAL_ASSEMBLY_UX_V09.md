@@ -1,0 +1,3 @@
+# Mechanical assembly review UX
+
+Use Previous/Next plate to navigate the review list, load its parameters and focus the 3D component when available. This is a review order, not a physical installation sequence. The dimension toggle shows three local-axis guides for selected objects with explicit box dimensions; numeric dimensions remain in the inspector. Conflict markers can be selected and emphasized. Hole datum review transforms hole mid-plane centers into world coordinates and lists rig envelopes containing each point. It does not verify mating holes, surface contact, fastener fit or load. Construction report includes datum results. Physical validation remains mandatory.
