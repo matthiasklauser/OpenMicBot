@@ -53,6 +53,15 @@ function build(config,boxes,view={}){
  }
  if(view.cable&&view.cable.points)for(let i=1;i<view.cable.points.length;i++){const a=view.cable.points[i-1],b=view.cable.points[i];if(Math.hypot(...b.map((v,j)=>v-a[j]))>0)objects.push({id:"cable-"+i,type:"segment",start:a,end:b,radius:view.cable.diameter/2,center:a.map((v,j)=>(v+b[j])/2),material:"tolex",group:"decorative"});}
  for(const p of view.plates||[])objects.push({id:p.id,type:"plate",center:p.display_center,size:[p.width,p.height,p.thickness],holes:p.holes.map(h=>({x:h[0],y:h[1],r:p.hole_diameter/2})),yaw:p.yaw*Math.PI/180,material:"metal",group:"mechanical"});
+ const gap=view.rigExplosion||0;
+ if(Number.isFinite(gap)&&gap>0){
+  const groups=new Map();
+  for(const o of objects){if(o.group==="cabinet"||o.group==="speaker"||o.type==="segment")continue;
+   const key=o.id.startsWith("mic-")||o.id.startsWith("microphone")?"microphone":o.id.startsWith("xlr")?"xlr":o.id;
+   if(!groups.has(key))groups.set(key,groups.size+1);
+   o.center=[o.center[0],o.center[1],o.center[2]+gap*groups.get(key)];
+  }
+ }
  return {units:"mm",objects,physically_verified:false,safe_motion_approved:false};
 }
 function visibleObjects(model,cutaway=false){return model.objects.filter(o=>!cutaway||!['cabinet','speaker'].includes(o.group));}
@@ -80,7 +89,7 @@ function componentPairs(boxes){
  }
  return pairs;
 }
-function motionReview(scene,contract,start,end,geometry,steps=120){
+function motionReview(scene,contract,start,end,geometry,steps=120,extraPairs=()=>[]){
  if(!Number.isInteger(steps)||steps<1||steps>1000)throw new Error("Invalid sample count");
  const axes=["x","y","z","a"];
  if(!axes.every(k=>Number.isFinite(start[k])&&Number.isFinite(end[k])))throw new Error("Invalid pose");
@@ -88,7 +97,7 @@ function motionReview(scene,contract,start,end,geometry,steps=120){
  for(let i=0;i<=steps;i++){
  const fraction=i/steps,pose=Object.fromEntries(axes.map(k=>[k,start[k]+(end[k]-start[k])*fraction]));
  const report=geometry.sceneCheck(scene,contract,pose);
- const pairs=componentPairs(report.aabbs_mm),sampleWarnings=[...report.warnings,...pairs.map(p=>"component:"+p.id)];
+ const pairs=[...componentPairs(report.aabbs_mm),...extraPairs(pose,report.aabbs_mm)],sampleWarnings=[...report.warnings,...pairs.map(p=>"component:"+p.id)];
  samples.push({fraction,pose,point:report.capsule_world_mm,warnings:sampleWarnings,pairs});
  for(const [id,b] of Object.entries(report.aabbs_mm)){
  if(!bounds[id])bounds[id]={min:b.min.slice(),max:b.max.slice()};
