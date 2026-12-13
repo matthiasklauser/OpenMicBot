@@ -152,7 +152,7 @@
 <p id="mount-status" role="status">Enter dimensions to preview.</p>
 <button id="mount-scad" type="button" disabled>Export M-01 OpenSCAD</button>
 <div class="field-grid">
-<label>Plate ID<input id="assembly-id" value="M-01"></label>
+<label>Plate ID<input id="assembly-id" value="M-01"></label><label>Attachment frame<select id="assembly-frame"><option value="world">Static world</option><option value="x">X translation</option><option value="xy">XY translation</option><option value="xyz">XYZ translation</option><option value="yaw">XYZ and yaw</option></select></label>
 <label>X (mm)<input id="assembly-x" type="number" step="any" value="0"></label><label>Y (mm)<input id="assembly-y" type="number" step="any" value="0"></label><label>Z (mm)<input id="assembly-z" type="number" step="any" value="0"></label><label>YAW (degrees)<input id="assembly-yaw" type="number" step="any" value="0"></label>
 <label>Assembly explosion gap (mm)<input id="assembly-gap" type="number" min="0" step="any" value="0"></label>
 </div>
