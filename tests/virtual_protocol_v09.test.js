@@ -1,0 +1,5 @@
+const assert=require("node:assert/strict"),{create}=require("../software/virtual_protocol_v09.js"),motion=require("../software/virtual_motion_v09.js");
+const c=motion.create(Object.fromEntries(["x","y","z","a"].map(k=>[k,{min:-100,max:100,home:0}]))),p=create(c);
+const request=(id,command,extra={})=>JSON.stringify({version:"0.9",id,command,...extra}),send=(...a)=>JSON.parse(p.handle(request(...a)));
+assert.equal(JSON.parse(p.handle("{")).error,"INVALID_JSON");assert.equal(send("v","status",{version:"1"}).error,"INVALID_REQUEST");assert.equal(send("h","home").ok,true);
+const q=request("q","enqueue",{target:{x:1,y:2,z:3,a:4}});assert.equal(p.handle(q),p.handle(q));assert.equal(c.snapshot().queued,1);assert.equal(send("q","stop").error,"ID_CONFLICT");assert.equal(send("t","tick").state.pose.a,4);assert.equal(send("s","stop").state.state,"fault");assert.equal(send("r","reset").state.state,"unhomed");assert.equal(send("bad","unknown").error,"UNKNOWN_COMMAND");assert.equal(send("status","status").safe_motion_approved,false);
