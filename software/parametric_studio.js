@@ -403,8 +403,12 @@ function virtualAction(label,fn,applyPose=false){try{const c=virtualCurrent(),r=
 $("virtual-home").onclick=()=>virtualAction("Home",c=>c.home(),true);
 $("virtual-queue").onclick=()=>virtualAction("Queue",c=>{const v=driveVector("sync-target");if(v.length!==4)throw Error("Enter four target coordinates");return c.enqueue(Object.fromEntries(["x","y","z","a"].map((k,i)=>[k,v[i]])));});
 $("virtual-tick").onclick=()=>virtualAction("Tick",c=>c.tick(),true);
-$("virtual-stop").onclick=()=>virtualAction("Stop",c=>c.stop());
-$("virtual-reset").onclick=()=>virtualAction("Reset",c=>c.reset());
+let virtualPlayback=0;
+function pauseVirtual(){virtualPlayback++;}
+$("virtual-pause").onclick=pauseVirtual;
+$("virtual-play").onclick=()=>{pauseVirtual();stopPlayback();try{const c=virtualCurrent(),axes=["x","y","z","a"],v=["speed","accel","steps"].map(k=>driveVector("sync-"+k));if(v.some(a=>a.length!==4||a.some(n=>!Number.isFinite(n)||n<=0)))throw Error("Enter four positive axis limits");const limits=Object.fromEntries(axes.map((k,i)=>[k,{speed:v[0][i],acceleration:v[1][i],steps_per_unit:v[2][i]}]));if(c.snapshot().state!=="running")throw Error("Queue a virtual target first");checkpoint();const token=virtualPlayback;let last=null;function frame(now){if(token!==virtualPlayback||c!==virtualCurrent())return;try{const r=c.advance(last===null?0:Math.min(.1,(now-last)/1000),OMBBomV09.synchronizedMotion,limits);last=now;if(r.pose){pose={...r.pose};renderPose();draw();}$("virtual-status").textContent=JSON.stringify(r,null,2);if(r.state==="running")requestAnimationFrame(frame);}catch(e){pauseVirtual();$("virtual-status").textContent=e.message;}}requestAnimationFrame(frame);}catch(e){$("virtual-status").textContent=e.message;}};
+$("virtual-stop").onclick=()=>{pauseVirtual();virtualAction("Stop",c=>c.stop());};
+$("virtual-reset").onclick=()=>{pauseVirtual();virtualAction("Reset",c=>c.reset());};
 function driveAction(fn){try{fn();}catch(e){$("drive-status").textContent=e.message;}}
 function driveVector(id){return $(id).value.split(",").map(v=>v.trim()===""?NaN:Number(v));}
 $("drive-save").onclick=()=>driveAction(()=>{const r={id:$("drive-id").value.trim(),kind:$("drive-kind").value,frame:$("drive-frame").value,size:driveVector("drive-size"),center:driveVector("drive-center"),yaw:finiteValue($("drive-yaw").value)};applyDrive([...driveRecords.filter(x=>x.id!==r.id),r]);});
