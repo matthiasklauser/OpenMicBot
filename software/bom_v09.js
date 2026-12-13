@@ -123,6 +123,17 @@ function driveReview(records,plates,pose,boxes,enclosure){
  for(let i=0;i<entries.length;i++){const [id,a]=entries[i];for(const [other,b] of Object.entries(others))compare(id+":"+other,a,b);for(const [other,b] of entries.slice(i+1))compare(id+":"+other,a,b);}
  return {bounds:own,pairs,clearances:clearances.sort((a,b)=>a.distance_mm-b.distance_mm||a.id.localeCompare(b.id)),verified:false};
 }
+function driveKinematics(input){
+ const {kind,steps,microsteps,ratio,travel,speed}=input;
+ if(!["belt","screw"].includes(kind)||![steps,microsteps,ratio,travel,speed].every(v=>Number.isFinite(v)&&v>0)||!Number.isInteger(steps)||!Number.isInteger(microsteps))throw Error("Invalid drive parameters");
+ let advance;
+ if(kind==="belt"){if(!Number.isInteger(input.teeth)||input.teeth<=0||!Number.isFinite(input.pitch)||input.pitch<=0)throw Error("Invalid pulley");advance=input.teeth*input.pitch;}
+ else {if(!Number.isFinite(input.lead)||input.lead<=0)throw Error("Invalid screw lead");advance=input.lead;}
+ const mmPerRev=advance/ratio,stepsPerMm=steps*microsteps/mmPerRev;
+ const result={mm_per_motor_rev:mmPerRev,steps_per_mm:stepsPerMm,mm_per_microstep:1/stepsPerMm,travel_steps:Math.round(travel*stepsPerMm),motor_rpm:speed/mmPerRev*60,step_hz:speed*stepsPerMm,verified:false,safe_motion_approved:false};
+ if(Object.values(result).some(v=>typeof v==="number"&&(!Number.isFinite(v)||v<=0)))throw Error("Drive calculation outside supported range");
+ return result;
+}
 function driveItems(records){return driveComponents(records).map(r=>({id:r.id,kind:r.kind,count:1,reference_size_mm:r.size,verified_available:null,shortfall:null}));}
 function fastenerItems(records){
  const rows=new Map();
@@ -139,5 +150,5 @@ function mountingReview(records,pose,boxes){
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview};
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview,driveKinematics};
 });

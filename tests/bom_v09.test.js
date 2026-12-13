@@ -69,3 +69,6 @@ assert.equal(b.driveItems([drive])[0].count,1);
 
 const driveReview=b.driveReview([{...drive,frame:"world",center:[0,0,0]}],[],{x:0,y:0,z:0,a:0},{touch:{min:[5,-1,-1],max:[6,1,1]},far:{min:[15,-1,-1],max:[16,1,1]}});
 assert.deepEqual(driveReview.clearances.map(r=>r.distance_mm),[0,10]);assert.equal(driveReview.pairs[0].id,"D-01:touch");assert.equal(driveReview.verified,false);
+
+const kin={kind:"belt",steps:200,microsteps:16,ratio:1,teeth:20,pitch:2,travel:100,speed:10};
+assert.equal(b.driveKinematics(kin).steps_per_mm,80);assert.equal(b.driveKinematics(kin).travel_steps,8000);assert.equal(b.driveKinematics(kin).step_hz,800);assert.equal(b.driveKinematics({...kin,kind:"screw",lead:8}).steps_per_mm,400);assert.equal(b.driveKinematics({...kin,ratio:2}).steps_per_mm,160);assert.throws(()=>b.driveKinematics({...kin,pitch:0}));
