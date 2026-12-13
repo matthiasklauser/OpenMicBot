@@ -85,6 +85,12 @@ function plateBounds(p){
  const a=p.yaw*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),half=[(p.width*c+p.thickness*s)/2,p.height/2,(p.width*s+p.thickness*c)/2];
  return {min:p.center.map((v,i)=>v-half[i]),max:p.center.map((v,i)=>v+half[i])};
 }
+function plateClearances(records,pose,boxes){
+ const plates=placedAssembly(records,0,pose).plates,rows=[];
+ const measure=(id,a,b)=>{const gaps=a.min.map((v,i)=>Math.max(0,v-b.max[i],b.min[i]-a.max[i]));rows.push({id,distance_mm:Math.hypot(...gaps),verified:false});};
+ for(let i=0;i<plates.length;i++){const p=plates[i],a=plateBounds(p);for(const [id,b] of Object.entries(boxes))measure(p.id+":"+id,a,b);for(let j=i+1;j<plates.length;j++)measure(p.id+":"+plates[j].id,a,plateBounds(plates[j]));}
+ return rows.sort((a,b)=>a.distance_mm-b.distance_mm||a.id.localeCompare(b.id));
+}
 function plateConflicts(records,pose,boxes){
  const plates=placedAssembly(records,0,pose).plates,results=[];
  const overlap=(id,a,b)=>{const min=a.min.map((v,i)=>Math.max(v,b.min[i])),max=a.max.map((v,i)=>Math.min(v,b.max[i]));if(min.every((v,i)=>v<=max[i]))results.push({id,center:min.map((v,i)=>(v+max[i])/2),size:min.map((v,i)=>Math.max(1,max[i]-v))});};
@@ -98,5 +104,5 @@ function rigReferenceScad(records,pose,boxes){
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,rigReferenceScad,assemblyInstructions};
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions};
 });
