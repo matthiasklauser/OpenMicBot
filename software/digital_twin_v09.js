@@ -53,11 +53,18 @@ function build(config,boxes,view={}){
  }
  if(view.cable&&view.cable.points)for(let i=1;i<view.cable.points.length;i++){const a=view.cable.points[i-1],b=view.cable.points[i];if(Math.hypot(...b.map((v,j)=>v-a[j]))>0)objects.push({id:"cable-"+i,type:"segment",start:a,end:b,radius:view.cable.diameter/2,center:a.map((v,j)=>(v+b[j])/2),material:"tolex",group:"decorative"});}
  for(const p of view.plates||[])objects.push({id:p.id,type:"plate",center:p.display_center,size:[p.width,p.height,p.thickness],holes:p.holes.map(h=>({x:h[0],y:h[1],r:p.hole_diameter/2})),yaw:p.yaw*Math.PI/180,material:"metal",group:"mechanical"});
+ for(const p of view.plates||[]){const f=p.fastener;if(!f)continue;const a=p.yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  for(const [i,[x,y]] of p.holes.entries()){const center=z=>[p.display_center[0]+x*c+z*s,p.display_center[1]+y,p.display_center[2]-x*s+z*c],id=p.id+"-H"+(i+1),add=(suffix,z,r,h)=>objects.push({id:id+suffix,type:"lathe",center:center(z),profile:[[0,-h/2],[r,-h/2],[r,h/2],[0,h/2]],yaw:a,material:"metal",group:"mechanical",assemblyGroup:p.id});
+   add("-bolt",p.thickness/2-f.length/2,f.diameter/2,f.length);add("-head",p.thickness/2+f.diameter*.3,f.diameter*.85,f.diameter*.6);
+   if(f.washer)add("-washer",p.thickness/2+f.diameter*.08,f.diameter,f.diameter*.16);
+   if(f.nut)add("-nut",-p.thickness/2-f.diameter*.35,f.diameter*.85,f.diameter*.7);
+  }
+ }
  const gap=view.rigExplosion||0;
  if(Number.isFinite(gap)&&gap>0){
   const groups=new Map();
   for(const o of objects){if(o.group==="cabinet"||o.group==="speaker"||o.type==="segment")continue;
-   const key=o.id.startsWith("mic-")||o.id.startsWith("microphone")?"microphone":o.id.startsWith("xlr")?"xlr":o.id;
+   const key=o.assemblyGroup|| (o.id.startsWith("mic-")||o.id.startsWith("microphone")?"microphone":o.id.startsWith("xlr")?"xlr":o.id);
    if(!groups.has(key))groups.set(key,groups.size+1);
    o.center=[o.center[0],o.center[1],o.center[2]+gap*groups.get(key)];
   }
