@@ -64,19 +64,32 @@ function assemblyReference(input,gap=0){
  if(!Number.isFinite(gap)||gap<0)throw Error("Nonnegative explosion gap required");
  return {plate:p,axes:p.holes.map((h,i)=>({id:"M-01-H"+(i+1),center:[...h,p.thickness/2+gap],diameter:p.hole_diameter})),gap_mm:gap,verified:false};
 }
-function placedAssembly(records,gap=0){
+function placedAssembly(records,gap=0,pose={x:0,y:0,z:0,a:0}){
  if(!Array.isArray(records)||records.length>100||!Number.isFinite(gap)||gap<0)throw Error("Invalid assembly");
  const ids=new Set();
  const plates=records.map((r,i)=>{
   if(!/^M-[0-9]{1,6}$/.test(r.id)||ids.has(r.id)||!Array.isArray(r.center)||r.center.length!==3||!r.center.every(Number.isFinite)||!Number.isFinite(r.yaw))throw Error("Invalid plate placement");
-  ids.add(r.id);const p=plateReference(r.input);
-  return {...p,id:r.id,center:r.center.slice(),display_center:[r.center[0],r.center[1],r.center[2]+gap*(i+1)],yaw:r.yaw};
+  ids.add(r.id);const p=plateReference(r.input),frame=r.frame??"world";
+  if(!["world","x","xy","xyz","yaw"].includes(frame)||!["x","y","z","a"].every(k=>Number.isFinite(pose[k])))throw Error("Invalid attachment frame or pose");
+  const [x,y,z]=r.center,a=frame==="yaw"?pose.a*Math.PI/180:0;
+  const center=frame==="world"?r.center.slice():[x*Math.cos(a)+z*Math.sin(a)+pose.x,y+(frame==="x"?0:pose.y),-x*Math.sin(a)+z*Math.cos(a)+(["xyz","yaw"].includes(frame)?pose.z:0)];
+  return {...p,id:r.id,frame,center,display_center:[center[0],center[1],center[2]+gap*(i+1)],yaw:r.yaw+(frame==="yaw"?pose.a:0)};
  });
  return {plates,items:plates.map(p=>({id:p.id,count:1,reference_size_mm:[p.width,p.height,p.thickness]})),verified:false,safe_motion_approved:false};
 }
-function assemblyScad(records){
- const a=placedAssembly(records);
+function assemblyScad(records,pose){
+ const a=placedAssembly(records,0,pose);
  return "// Unverified reference assembly; assembled positions only\\n"+a.plates.map((p,i)=>"// "+p.id+"\\ntranslate(["+p.center.join(",")+"]) rotate([0,"+p.yaw+",0]) {\\n"+plateScad(records[i].input)+"}").join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad};
+function plateBounds(p){
+ const a=p.yaw*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),half=[(p.width*c+p.thickness*s)/2,p.height/2,(p.width*s+p.thickness*c)/2];
+ return {min:p.center.map((v,i)=>v-half[i]),max:p.center.map((v,i)=>v+half[i])};
+}
+function plateConflicts(records,pose,boxes){
+ const plates=placedAssembly(records,0,pose).plates,results=[];
+ const overlap=(id,a,b)=>{const min=a.min.map((v,i)=>Math.max(v,b.min[i])),max=a.max.map((v,i)=>Math.min(v,b.max[i]));if(min.every((v,i)=>v<=max[i]))results.push({id,center:min.map((v,i)=>(v+max[i])/2),size:min.map((v,i)=>Math.max(1,max[i]-v))});};
+ for(let i=0;i<plates.length;i++){const p=plates[i],a=plateBounds(p);for(const [id,b] of Object.entries(boxes))overlap(p.id+":"+id,a,b);for(let j=i+1;j<plates.length;j++)overlap(p.id+":"+plates[j].id,a,plateBounds(plates[j]));}
+ return results;
+}
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts};
 });
