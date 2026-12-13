@@ -414,7 +414,7 @@ $("virtual-reset").onclick=()=>{pauseVirtual();virtualAction("Reset",()=>virtual
 const positionKey="openmicbot.position-presets.v0.9";
 let positionLibrary={schema:OMBPositionPresetsV09.schema,presets:[]};
 function positionAction(fn){try{fn();}catch(e){$("position-status").textContent=e.message;}}
-function renderPositions(){const select=$("position-select"),old=select.value;select.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))select.value=old;for(const id of ["position-target","position-queue","position-remove","position-review","position-review-export"])$(id).disabled=!positionLibrary.presets.length;}
+function renderPositions(){for(const id of ["daw-a","daw-b"]){const el=$(id),old=el.value;el.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))el.value=old;}const select=$("position-select"),old=select.value;select.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))select.value=old;for(const id of ["position-target","position-queue","position-remove","position-review","position-review-export"])$(id).disabled=!positionLibrary.presets.length;}
 function storePositions(data){const next=OMBPositionPresetsV09.validate(data);localStorage.setItem(positionKey,JSON.stringify(next));positionLibrary=next;renderPositions();$("position-status").textContent=next.presets.length+" local presets; not physically verified.";}
 function positionContext(){const scene=sceneForCurrent();const {pose:ignored,...context}=scene;return JSON.stringify(context);}
 function selectedPosition(){const p=positionLibrary.presets.find(p=>p.id===$("position-select").value);if(!p)throw Error("Select a preset");return p;}
@@ -429,6 +429,15 @@ $("position-remove").onclick=()=>positionAction(()=>{const p=selectedPosition();
 $("position-export").onclick=()=>positionAction(()=>downloadBom(JSON.stringify(positionLibrary,null,2),"openmicbot-positions.json","application/json"));
 $("position-import").onchange=()=>{const input=$("position-import"),file=input.files[0];if(!file)return;if(file.size>262144){$("position-status").textContent="Preset file too large.";input.value="";return;}const reader=new FileReader();reader.onload=()=>positionAction(()=>{const next=OMBPositionPresetsV09.validate(JSON.parse(reader.result));if(window.confirm("Replace local preset library?"))storePositions(next);input.value="";});reader.onerror=()=>{$("position-status").textContent="Could not read preset file.";input.value="";};reader.readAsText(file);};
 positionAction(()=>{const saved=localStorage.getItem(positionKey);if(saved)positionLibrary=OMBPositionPresetsV09.validate(JSON.parse(saved));});renderPositions();
+let dawSession=null,dawController=null;
+function dawAction(fn){try{fn();}catch(e){$("daw-status").textContent=e.message;}}
+function dawCurrent(){if(!dawSession||dawController!==virtualCurrent())throw Error("Prepare a session for the current controller");return dawSession;}
+function dawShow(s){$("daw-status").textContent=JSON.stringify(s,null,2);}
+$("daw-load").onclick=()=>dawAction(()=>{if(dawSession)throw Error("Discard the existing session first");const a=$("daw-a").value,b=$("daw-b").value;if(!a||!b||a===b)throw Error("Select two distinct presets");const c=virtualCurrent(),session=OMBVirtualDawV09.create(positionLibrary,OMBPositionPresetsV09,virtualProtocol,(origin,p)=>{const r=presetPath(origin,p);showPresetPath(r);if(r.geometry.warnings.length||r.cable?.warnings.length)throw Error("Sampled path warnings; session move not queued");});const state=session.load({schema:OMBVirtualDawV09.schema,name:"A/B/A",sequence:[a,b,a]});dawSession=session;dawController=c;dawShow(state);});
+$("daw-next").onclick=()=>dawAction(()=>dawShow(dawCurrent().next()));
+$("daw-capture").onclick=()=>dawAction(()=>dawShow(dawCurrent().simulateCapture()));
+$("daw-export").onclick=()=>dawAction(()=>downloadBom(JSON.stringify(dawCurrent().status(),null,2),"openmicbot-virtual-session.json","application/json"));
+$("daw-clear").onclick=()=>dawAction(()=>{dawSession=null;dawController=null;$("daw-status").textContent="Session discarded; controller queue unchanged.";});
 function driveAction(fn){try{fn();}catch(e){$("drive-status").textContent=e.message;}}
 function driveVector(id){return $(id).value.split(",").map(v=>v.trim()===""?NaN:Number(v));}
 $("drive-save").onclick=()=>driveAction(()=>{const r={id:$("drive-id").value.trim(),kind:$("drive-kind").value,frame:$("drive-frame").value,size:driveVector("drive-size"),center:driveVector("drive-center"),yaw:finiteValue($("drive-yaw").value)};applyDrive([...driveRecords.filter(x=>x.id!==r.id),r]);});
