@@ -102,6 +102,18 @@ function rigReferenceScad(records,pose,boxes){
  const proxies=Object.entries(boxes).map(([id,b])=>{if(!/^[a-zA-Z0-9_-]+$/.test(id)||![...b.min,...b.max].every(Number.isFinite)||b.min.length!==3||b.max.length!==3||b.min.some((v,i)=>v>=b.max[i]))throw Error("Invalid rig proxy");return "// "+id+"\\n%translate(["+b.min.join(",")+"]) cube(["+b.max.map((v,i)=>v-b.min[i]).join(",")+"]);";});
  return "// Reference rig envelopes only; not fabrication geometry\\n"+proxies.join("\\n")+"\\n"+assemblyScad(records,pose);
 }
+const driveKinds=["motor","motor_mount","linear_rail","linear_bearing","lead_screw","pulley","belt"];
+function driveComponents(records,pose={x:0,y:0,z:0,a:0}){
+ if(!Array.isArray(records)||records.length>100||!["x","y","z","a"].every(k=>Number.isFinite(pose[k])))throw Error("Invalid drive records or pose");
+ const ids=new Set();
+ return records.map(r=>{
+ if(!/^D-[0-9]{1,6}$/.test(r.id)||ids.has(r.id)||!driveKinds.includes(r.kind)||!["world","x","xy","xyz","yaw"].includes(r.frame)||!Array.isArray(r.size)||r.size.length!==3||!r.size.every(v=>Number.isFinite(v)&&v>0)||!Array.isArray(r.center)||r.center.length!==3||!r.center.every(Number.isFinite)||!Number.isFinite(r.yaw))throw Error("Invalid drive component");
+ ids.add(r.id);const [x,y,z]=r.center,a=r.frame==="yaw"?pose.a*Math.PI/180:0;
+ const center=r.frame==="world"?r.center.slice():[x*Math.cos(a)+z*Math.sin(a)+pose.x,y+(r.frame==="x"?0:pose.y),-x*Math.sin(a)+z*Math.cos(a)+(["xyz","yaw"].includes(r.frame)?pose.z:0)];
+ return {...r,center,yaw:r.yaw+(r.frame==="yaw"?pose.a:0),verified:false};
+ });
+}
+function driveItems(records){return driveComponents(records).map(r=>({id:r.id,kind:r.kind,count:1,reference_size_mm:r.size,verified_available:null,shortfall:null}));}
 function fastenerItems(records){
  const rows=new Map();
  for(const p of placedAssembly(records).plates){const f=p.fastener;if(!f)continue;for(const [id,count] of [["bolt-"+f.diameter+"x"+f.length,4],...(f.nut?[["nut-"+f.diameter,4]]:[]),...(f.washer?[["washer-"+f.diameter,4]]:[])])rows.set(id,(rows.get(id)||0)+count);}
@@ -117,5 +129,5 @@ function mountingReview(records,pose,boxes){
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems};
+return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds};
 });
