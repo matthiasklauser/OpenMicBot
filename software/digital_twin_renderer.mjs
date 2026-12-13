@@ -54,7 +54,7 @@ export function createTwin(THREE,canvas,materials){
     const a=samples[i-1],b=samples[i],delta=new THREE.Vector3(...b.point).sub(new THREE.Vector3(...a.point));
     if(delta.length()>0){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(2,2,delta.length(),8),a.warnings.length||b.warnings.length?hitMaterial:pathMaterial);mesh.position.set(...a.point.map((v,j)=>(v+b.point[j])/2));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());group.add(mesh);}
    }
-   if(view.showEnvelopes)for(const [id,b] of Object.entries(view.motion.bounds)){if(!["microphone","xlr","xlr_elbow","carriage","depth_stage","pivot_cassette"].includes(id)&&!/^M-[0-9]+$/.test(id))continue;const mesh=new THREE.Mesh(new THREE.BoxGeometry(...b.min.map((v,j)=>Math.max(1,b.max[j]-v))),envelopeMaterial);mesh.position.set(...b.min.map((v,j)=>(v+b.max[j])/2));group.add(mesh);}
+   if(view.showEnvelopes)for(const [id,b] of Object.entries(view.motion.bounds)){if(!["microphone","xlr","xlr_elbow","carriage","depth_stage","pivot_cassette"].includes(id)&&!/^[MD]-[0-9]+$/.test(id))continue;const mesh=new THREE.Mesh(new THREE.BoxGeometry(...b.min.map((v,j)=>Math.max(1,b.max[j]-v))),envelopeMaterial);mesh.position.set(...b.min.map((v,j)=>(v+b.max[j])/2));group.add(mesh);}
   }
   const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
   key.position.set(-span*1.5,span*2.5,-span*2);key.shadow.camera.left=-span*2;key.shadow.camera.right=span*2;key.shadow.camera.top=span*2;key.shadow.camera.bottom=-span*2;key.shadow.camera.far=span*10;key.shadow.camera.updateProjectionMatrix();

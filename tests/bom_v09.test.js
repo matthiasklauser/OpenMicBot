@@ -66,3 +66,6 @@ const moved=b.driveComponents([drive],{x:100,y:20,z:50,a:90})[0];
 assert.deepEqual(moved.center,[100,20,40]);assert.equal(moved.yaw,90);assert.equal(moved.verified,false);
 assert.throws(()=>b.driveComponents([drive,drive]));assert.throws(()=>b.driveComponents([{...drive,size:[0,20,30]}]));
 assert.equal(b.driveItems([drive])[0].count,1);
+
+const driveReview=b.driveReview([{...drive,frame:"world",center:[0,0,0]}],[],{x:0,y:0,z:0,a:0},{touch:{min:[5,-1,-1],max:[6,1,1]},far:{min:[15,-1,-1],max:[16,1,1]}});
+assert.deepEqual(driveReview.clearances.map(r=>r.distance_mm),[0,10]);assert.equal(driveReview.pairs[0].id,"D-01:touch");assert.equal(driveReview.verified,false);
