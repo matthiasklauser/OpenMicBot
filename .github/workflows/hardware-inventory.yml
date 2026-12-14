@@ -18,3 +18,5 @@ jobs:
       - run: node tests/virtual_daw_v09.test.js
 
       - run: node tests/session_checkpoint_v09.test.js
+
+      - run: node tests/session_runner_v09.test.js
