@@ -83,3 +83,5 @@ for(const id of ["link-timeout","link-disconnect","link-reset","link-status"])as
 for(const id of ["retention-mass","retention-drop","retention-review","retention-export","retention-status"])assert(get(id));
 
 for(const id of ["stop-guide_min_mm","stop-guide_max_mm","stop-carriage_below_mm","stop-carriage_above_mm","stop-travel_min_mm","stop-travel_max_mm","stop-lower_stop_mm","stop-upper_stop_mm","stop-reserve_mm","stop-review","stop-export","stop-status"])assert(get(id));
+
+assert(get("stop-schematic"));
