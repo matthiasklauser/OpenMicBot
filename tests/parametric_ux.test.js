@@ -87,3 +87,5 @@ for(const id of ["stop-guide_min_mm","stop-guide_max_mm","stop-carriage_below_mm
 assert(get("stop-schematic"));
 
 for(const id of ["proxy-center_x_mm","proxy-center_z_mm","proxy-carriage_width_mm","proxy-carriage_depth_mm","proxy-stop_width_mm","proxy-stop_depth_mm","proxy-stop_thickness_mm","proxy-review","proxy-export","proxy-status"])assert(get(id));
+
+assert(get("proxy-overlap"));
