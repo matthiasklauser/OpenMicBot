@@ -20,3 +20,5 @@ jobs:
       - run: node tests/session_checkpoint_v09.test.js
 
       - run: node tests/session_runner_v09.test.js
+
+      - run: node tests/daw_exchange_v09.test.js
