@@ -20,4 +20,4 @@ jobs:
       - run: node tests/parametric_ux.test.js
       - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npx playwright test tests/studio_link_browser.spec.js tests/studio_daw_browser.spec.js --workers=1 --browser=${{ matrix.browser }}
+      - run: npx playwright test tests/studio_link_browser.spec.js tests/studio_daw_browser.spec.js tests/studio_y_stop_browser.spec.js --workers=1 --browser=${{ matrix.browser }}

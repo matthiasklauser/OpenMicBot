@@ -1,0 +1,25 @@
+const {test,expect}=require("@playwright/test");
+const {pathToFileURL}=require("node:url");
+const path=require("node:path");
+test("measured stop screening, diagram invalidation and export",async({page})=>{
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+ await page.locator("#stop-review").click();
+ await expect(page.locator("#stop-status")).toContainText('"geometry_screen_pass": false');
+ const v={guide_min_mm:0,guide_max_mm:300,carriage_below_mm:20,carriage_above_mm:30,travel_min_mm:40,travel_max_mm:250,lower_stop_mm:30,upper_stop_mm:260,reserve_mm:10};
+ for(const [key,value] of Object.entries(v))await page.locator("#stop-"+key).fill(String(value));
+ await page.locator("#stop-review").click();
+ await expect(page.locator("#stop-status")).toContainText('"geometry_screen_pass": true');
+ await expect(page.locator("#stop-status")).toContainText('"safe_motion_approved": false');
+ await expect(page.locator("#stop-schematic line")).toHaveCount(5);
+ const download=page.waitForEvent("download");
+ await page.locator("#stop-export").click();
+ expect((await download).suggestedFilename()).toBe("openmicbot-y-stop-envelope.json");
+ await page.locator("#stop-upper_stop_mm").fill("275");
+ await expect(page.locator("#stop-schematic line")).toHaveCount(0);
+ await page.locator("#stop-review").click();
+ await expect(page.locator("#stop-status")).toContainText("upper_guide below requested reserve");
+ await expect(page.locator("#stop-status")).toContainText('"geometry_screen_pass": false');
+ expect(errors).toEqual([]);
+});
