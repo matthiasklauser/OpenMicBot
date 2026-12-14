@@ -7,3 +7,5 @@ Studio now exposes seven additional measured inputs, reuses the vertical envelop
 Reviewed fixed stop blocks now appear in the technical wireframe and WebGL twin. Alternative carriage poses remain report-only to avoid implying simultaneous moving parts. Editing measurements removes the preview. The blocks remain separate from canonical collision geometry and engineering exports; profile changes do not recalibrate their measured world coordinates.
 
 The JS overlap screen compares fixed stop boxes with supplied component AABBs and reports positive overlap along all three axes. Exact face contact is not volumetric overlap; it is not evidence of adequate clearance. Alternative carriage poses are excluded. This standalone screen does not yet participate in Studio motion review, swept-volume checks or controller gates.
+
+Studio now reports fixed stop overlaps against current-pose canonical component and drive bounds, with per-axis depths and red technical wireframe highlights. This is a static screen, not a swept review; exact contact, mounting intent and guide geometry require separate assessment. WebGL conflict coloring and motion gating remain outstanding.
