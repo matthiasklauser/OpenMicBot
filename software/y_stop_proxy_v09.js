@@ -4,5 +4,8 @@ function build(input,envelope){const r=envelope.review(input);const keys=["cente
 const boxes=[];if(!missing.length){const v=r.inputs,x=input.center_x_mm,z=input.center_z_mm,b=v.carriage_below_mm,a=v.carriage_above_mm,t=input.stop_thickness_mm;if(a+b<=0)throw Error("Carriage height must be positive");function box(id,y,w,h,d){const min=[x-w/2,y,z-d/2],max=[x+w/2,y+h,z+d/2];if(![...min,...max].every(Number.isFinite)||min.some((n,i)=>n>=max[i]))throw Error("Invalid proxy extent");boxes.push({id,min,max});}
 box("carriage_lower",v.lower_stop_mm-b,input.carriage_width_mm,a+b,input.carriage_depth_mm);box("carriage_upper",v.upper_stop_mm-b,input.carriage_width_mm,a+b,input.carriage_depth_mm);box("stop_lower",v.lower_stop_mm-b-t,input.stop_width_mm,t,input.stop_depth_mm);box("stop_upper",v.upper_stop_mm+a,input.stop_width_mm,t,input.stop_depth_mm);}
 return {schema:"openmicbot.y-stop-proxy.v0.9",missing,boxes,screen:r,review_only:true,physically_verified:false,safe_motion_approved:false};}
-return {build};
+function overlaps(stops,components){const warnings=[];function valid(b){return b&&Array.isArray(b.min)&&Array.isArray(b.max)&&b.min.length===3&&b.max.length===3&&b.min.every((n,i)=>Number.isFinite(n)&&Number.isFinite(b.max[i])&&n<b.max[i]);}
+for(const stop of stops){if(!["stop_lower","stop_upper"].includes(stop.id))continue;if(!valid(stop))throw Error("Invalid stop bounds");for(const [id,b] of Object.entries(components)){if(!valid(b))throw Error("Invalid component bounds: "+id);const depth=stop.min.map((n,i)=>Math.min(stop.max[i],b.max[i])-Math.max(n,b.min[i]));if(depth.every(n=>n>0))warnings.push({stop:stop.id,component:id,overlap_mm:depth});}}
+return {warnings,review_only:true,physically_verified:false,safe_motion_approved:false};}
+return {build,overlaps};
 });
