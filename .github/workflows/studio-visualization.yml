@@ -14,3 +14,6 @@ jobs:
       - run: node tests/studio_materials_v09.test.js
       - run: node tests/studio_scene_v09.test.js
       - run: node tests/parametric_ux.test.js
+      - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/studio_link_browser.spec.js --workers=1
