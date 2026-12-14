@@ -64,7 +64,7 @@ for(const id of ["position-name","position-save","position-select","position-tar
 assert(js.includes("OMBPositionPresetsV09.validate("));
 
 for(const id of ["position-review","position-review-export","position-review-result"])assert(get(id));
-assert(js.includes("presetPath(c.pose,p)"));assert(js.includes("if(r.geometry.warnings.length)throw Error"));
+assert(js.includes("presetPath(c.pose,p)"));assert(js.includes("if(r.geometry.warnings.length||r.stops?.warnings.length)throw Error"));
 
 assert(js.includes("if(r.cable?.warnings.length)throw Error"));assert(js.includes("report:r.geometry};draw()"));
 
