@@ -129,6 +129,10 @@ function draw(){refreshBomIfChanged();
  const scene=sceneForCurrent();
  const report=OMBGeometryV09.sceneCheck(scene,OMBGeometryContractV09,pose);
  const boxes=report.aabbs_mm;
+ let stopHits=[];
+ $("proxy-overlap").textContent="No fixed stop overlap review.";
+ if(stopProxyPreview.length){try{const components={...boxes,...OMBBomV09.driveBounds(driveRecords,pose)};const r=OMBYStopProxyV09.overlaps(stopProxyPreview,components);stopHits=r.warnings; $("proxy-overlap").textContent=(stopHits.map(w=>w.stop+" / "+w.component+": "+w.overlap_mm.map(n=>n.toFixed(2)).join(" × ")+" mm overlap").join(" · ")||"No positive volume overlap at this pose.")+" Reference boxes only; no motion approval.";}catch(e){$("proxy-overlap").textContent="Stop overlap review unavailable: "+e.message;}}
+
  const fx=e.width/2-s.side_inset-s.profile/2,fy=e.height/2-s.top_inset-s.profile/2,fz=s.gantry_z;
  if(fx>0&&fy>0){for(const x of [-fx,fx])line([x,-fy,fz],[x,fy,fz],"#b8c5cb",6);
   line([-fx,fy,fz],[fx,fy,fz],"#879ba9",6);line([-fx,-fy,fz],[fx,-fy,fz],"#879ba9",6);
@@ -169,7 +173,7 @@ function draw(){refreshBomIfChanged();
  $("cable-status").textContent=(messages.join(" · ")||"No static cable proxy warnings.")+" Conservative component boxes may include intended connector contacts or empty space. Reference route only; no motion approval. Not saved in scene profiles.";
  }catch(err){$("cable-status").textContent="Cable review unavailable: "+err.message;}
  }
- for(const b of stopProxyPreview){for(let axis=0;axis<3;axis++){const other=[0,1,2].filter(j=>j!==axis);for(const a of [b.min[other[0]],b.max[other[0]]])for(const c of [b.min[other[1]],b.max[other[1]]]){const start=b.min.slice(),end=b.min.slice();start[other[0]]=end[other[0]]=a;start[other[1]]=end[other[1]]=c;end[axis]=b.max[axis];line(start,end,"#e1b06b",2);}}}
+ for(const b of stopProxyPreview){for(let axis=0;axis<3;axis++){const other=[0,1,2].filter(j=>j!==axis);for(const a of [b.min[other[0]],b.max[other[0]]])for(const c of [b.min[other[1]],b.max[other[1]]]){const start=b.min.slice(),end=b.min.slice();start[other[0]]=end[other[0]]=a;start[other[1]]=end[other[1]]=c;end[axis]=b.max[axis];line(start,end,stopHits.some(w=>w.stop===b.id)?"#ef886f":"#e1b06b",2);}}}
  const [px,py]=p([pose.x,pose.y,pose.z]);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle="#a5f2d3";ctx.fill();
  ctx.fillStyle="#dce8ee";ctx.font="12px system-ui";ctx.fillText("Nominal yaw datum",px+9,py-6);
  const warnings=report.warnings;
