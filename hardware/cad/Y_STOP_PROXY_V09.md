@@ -5,3 +5,5 @@ This is a packaging concept, not a mounting design. Centered blocks may be incom
 Studio now exposes seven additional measured inputs, reuses the vertical envelope fields, and exports review-only 3D bounds JSON. Editing any input invalidates the displayed report. The boxes are not yet drawn in the main 3D scene or included in collision checks.
 
 Reviewed fixed stop blocks now appear in the technical wireframe and WebGL twin. Alternative carriage poses remain report-only to avoid implying simultaneous moving parts. Editing measurements removes the preview. The blocks remain separate from canonical collision geometry and engineering exports; profile changes do not recalibrate their measured world coordinates.
+
+The JS overlap screen compares fixed stop boxes with supplied component AABBs and reports positive overlap along all three axes. Exact face contact is not volumetric overlap; it is not evidence of adequate clearance. Alternative carriage poses are excluded. This standalone screen does not yet participate in Studio motion review, swept-volume checks or controller gates.
