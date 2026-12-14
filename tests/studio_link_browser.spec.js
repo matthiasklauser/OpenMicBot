@@ -1,0 +1,21 @@
+const {test,expect}=require("@playwright/test");
+const {pathToFileURL}=require("node:url");
+const path=require("node:path");
+test("virtual link fault blocks protocol until explicit reconnect",async({page})=>{
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+ await page.locator("#virtual-home").click();
+ await expect(page.locator("#virtual-status")).toContainText('"state": "idle"');
+ await page.locator("#link-timeout").click();
+ await expect(page.locator("#link-status")).toContainText('"mode":"fault"');
+ await page.locator("#virtual-query").click();
+ await expect(page.locator("#virtual-status")).toContainText("Virtual link unavailable");
+ await page.locator("#link-reset").click();
+ await expect(page.locator("#link-status")).toContainText('"mode":"connected"');
+ await page.locator("#virtual-query").click();
+ await expect(page.locator("#virtual-response")).toContainText('"ok": true');
+ await page.locator("#link-disconnect").click();
+ await expect(page.locator("#link-status")).toContainText("Virtual link disconnected");
+ expect(errors).toEqual([]);
+});
