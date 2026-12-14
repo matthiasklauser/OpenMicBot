@@ -12,7 +12,7 @@ for(const id of ["profile","view","target","mic","connector","canvas","status","
  "mark","sweep","save","import","undo","redo","warningDetails","manualOffset","savedName","savedSelect",
  "saveLocal","loadLocal","duplicateLocal","renameLocal","deleteLocal","storageStatus"])assert(get(id),"Missing essential control: "+id);
 const scripts=[...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(scripts,["geometry_contract_v09.js","geometry_v09.js","scene_profile_v09.js","scene_manager_v09.js","rig_profiles.js","rig_presets.js","warning_details_v09.js","edit_history_v09.js","cable_proxy_v09.js","cable_motion_v09.js","cable_anchor_v09.js","cable_dynamic_v09.js","cable_route_v09.js","studio_materials_v09.js","studio_scene_v09.js","digital_twin_v09.js","bom_v09.js","virtual_motion_v09.js","virtual_protocol_v09.js","position_presets_v09.js","session_checkpoint_v09.js","virtual_daw_v09.js","session_runner_v09.js","daw_exchange_v09.js","mock_daw_transport_v09.js","virtual_link_v09.js","y_retention_review_v09.js","y_stop_envelope_v09.js","parametric_studio.js"]);
+assert.deepEqual(scripts,["geometry_contract_v09.js","geometry_v09.js","scene_profile_v09.js","scene_manager_v09.js","rig_profiles.js","rig_presets.js","warning_details_v09.js","edit_history_v09.js","cable_proxy_v09.js","cable_motion_v09.js","cable_anchor_v09.js","cable_dynamic_v09.js","cable_route_v09.js","studio_materials_v09.js","studio_scene_v09.js","digital_twin_v09.js","bom_v09.js","virtual_motion_v09.js","virtual_protocol_v09.js","position_presets_v09.js","session_checkpoint_v09.js","virtual_daw_v09.js","session_runner_v09.js","daw_exchange_v09.js","mock_daw_transport_v09.js","virtual_link_v09.js","y_retention_review_v09.js","y_stop_envelope_v09.js","y_stop_proxy_v09.js","parametric_studio.js"]);
 for(const name of scripts)assert(fs.existsSync(path.join(root,name)),"Missing local script "+name);
 assert(html.includes('href="parametric_studio.css"'));
 assert(html.includes('lang="en"'));
@@ -85,3 +85,5 @@ for(const id of ["retention-mass","retention-drop","retention-review","retention
 for(const id of ["stop-guide_min_mm","stop-guide_max_mm","stop-carriage_below_mm","stop-carriage_above_mm","stop-travel_min_mm","stop-travel_max_mm","stop-lower_stop_mm","stop-upper_stop_mm","stop-reserve_mm","stop-review","stop-export","stop-status"])assert(get(id));
 
 assert(get("stop-schematic"));
+
+for(const id of ["proxy-center_x_mm","proxy-center_z_mm","proxy-carriage_width_mm","proxy-carriage_depth_mm","proxy-stop_width_mm","proxy-stop_depth_mm","proxy-stop_thickness_mm","proxy-review","proxy-export","proxy-status"])assert(get(id));
