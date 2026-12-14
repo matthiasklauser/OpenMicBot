@@ -1,0 +1,3 @@
+# Y stop 3D review proxies
+The OpenSCAD module and JS box generator share a Y-up datum. They represent the carriage at both contact positions and two stop blocks centered on the measured carriage X/Z reference. All widths, depths and thicknesses are explicit inputs. Missing measurements produce no JS boxes; OpenSCAD has no default instance. The two carriage boxes represent alternative poses, not simultaneous parts.
+This is a packaging concept, not a mounting design. Centered blocks may be incompatible with actual guides or drive hardware. No fastener, impact, material, retention or collision certification is implied. Studio integration and native Fusion joints remain outstanding. Test values are synthetic.
