@@ -26,3 +26,5 @@ jobs:
       - run: node tests/mock_daw_transport_v09.test.js
 
       - run: node tests/virtual_link_v09.test.js
+
+      - run: node tests/y_retention_review_v09.test.js
