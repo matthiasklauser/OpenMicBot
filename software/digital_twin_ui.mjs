@@ -23,7 +23,7 @@ try{
  view.cutaway=toggle.checked;view.showEnvelopes=envelopeToggle.checked;envelopes.hidden=!view.motion;
  const model=api.build(config,boxes,view),targets=api.focusTargets(model,view.cutaway);
  let cableWarnings=[];try{cableWarnings=api.cableConflicts(boxes,view.cable,window.OMBCableProxyV09);}catch(error){console.warn("Cable conflict preview unavailable",error);}
- const conflicts=[...api.conflicts(boxes,view.warnings),...cableWarnings,...(view.componentPairs||[])];view.conflicts=conflicts;
+ const conflicts=[...api.conflicts(boxes,view.warnings),...cableWarnings,...(view.componentPairs||[]),...(view.stopConflicts||[])];view.conflicts=conflicts;
  const choices=[...targets.map(t=>({id:t.id,label:t.id,center:t.center})),...conflicts.map(c=>({id:"conflict:"+c.id,label:"Possible conflict: "+c.id,center:c.center}))];
  const options=[new Option("Whole cabinet",""),...choices.map(c=>new Option(c.label,c.id))];if(focus.replaceChildren)focus.replaceChildren(...options);else{focus.textContent="";for(const option of options)focus.appendChild(option);}
  focus.value=selected;if(focus.selectedIndex<0)focus.value="";
