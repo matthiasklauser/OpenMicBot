@@ -449,6 +449,12 @@ $("daw-run").onclick=()=>dawAction(()=>{const session=dawCurrent(),c=dawControll
 $("daw-pause").onclick=()=>{if(dawRunner){dawRunToken++;runnerShow(dawRunner.pause());}};
 $("daw-abort").onclick=runnerAbort;
 let dawExchange=null;
+let mockDaw=OMBMockDawTransportV09.create(),mockSource=null;
+function mockDawAction(fn){try{fn();const s=mockDaw.status();$("mock-daw-status").textContent=(s.connected?"Mock connected":"Mock disconnected")+"; "+s.markers.length+" markers; no audio.";}catch(e){$("mock-daw-status").textContent=e.message;}}
+$("mock-daw-connect").onclick=()=>mockDawAction(()=>mockDaw.connect());
+$("mock-daw-disconnect").onclick=()=>mockDawAction(()=>mockDaw.disconnect());
+$("mock-daw-reset").onclick=()=>mockDawAction(()=>{mockDaw=OMBMockDawTransportV09.create();mockSource=null;});
+$("mock-daw-publish").onclick=()=>mockDawAction(()=>{const d=exchangeCurrent(),s=mockDaw.status();if(!s.connected)throw Error("Connect mock first");if(d.takes.length>1024)throw Error("Mock marker limit reached");const source=JSON.stringify(d.checkpoint);if(mockSource!==null&&mockSource!==source)throw Error("Different checkpoint; clear mock markers first");mockSource=source;for(const t of d.takes)mockDaw.publish({id:"capture-"+t.index,index:t.index,preset:t.preset});});
 function exchangeAction(fn){try{fn();}catch(e){$("exchange-status").textContent=e.message;}}
 function exchangeCurrent(){if(!dawExchange)throw Error("Create or import a sidecar first");return dawExchange;}
 function exchangeSelect(){const t=dawExchange?.takes[Number($("exchange-take").value)];$("exchange-track").value=t?.track??"";$("exchange-label").value=t?.take??"";}
