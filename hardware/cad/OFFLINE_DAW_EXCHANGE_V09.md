@@ -11,3 +11,5 @@ Portable JSON sidecar associates virtual capture markers with editable project, 
 5. Reopen and validate the sidecar before restoring the virtual session. Actual recording and movement remain manual and outside this prototype.
 
 Confirm exact Cubase version, macOS Catalina compatibility, available remote-control interfaces and licensing before choosing a live transport. UI integration and actual Cubase interoperability tests remain outstanding.
+
+Studio now exposes sidecar creation from a resumable checkpoint, track/take label editing, project naming, JSON export and metadata-only import (5 MB maximum). Import never restores or moves the controller. To resume, use the separate session checkpoint workflow. Native Cubase interoperability remains unverified.
