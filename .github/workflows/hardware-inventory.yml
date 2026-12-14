@@ -28,3 +28,5 @@ jobs:
       - run: node tests/virtual_link_v09.test.js
 
       - run: node tests/y_retention_review_v09.test.js
+
+      - run: node tests/y_stop_envelope_v09.test.js
