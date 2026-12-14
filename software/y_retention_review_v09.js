@@ -1,0 +1,5 @@
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.OMBYRetentionReviewV09=api;})(globalThis,function(){
+"use strict";
+function review(input){if(!input||typeof input!=="object")throw Error("Invalid input");const mass=input.moving_mass_kg??null,drop=input.possible_drop_mm??null;for(const [name,v] of [["moving_mass_kg",mass],["possible_drop_mm",drop]])if(v!==null&&(!Number.isFinite(v)||v<0||(name==="moving_mass_kg"&&v===0)))throw Error("Invalid "+name);const missing=[];if(mass===null)missing.push("moving_mass_kg");if(drop===null)missing.push("possible_drop_mm");const force=mass===null?null:mass*9.80665,energy=force===null||drop===null?null:force*drop/1000;if((force!==null&&!Number.isFinite(force))||(energy!==null&&!Number.isFinite(energy)))throw Error("Calculation overflow");return {schema:"openmicbot.y-retention-screen.v0.9",moving_mass_kg:mass,possible_drop_mm:drop,static_weight_n:force,potential_energy_j:energy,missing,impact_force_n:null,retention_approved:false,physically_verified:false,safe_motion_approved:false};}
+return {review};
+});
