@@ -15,3 +15,5 @@ Batch extension: WebGL conflict markers use the fixed stop bounds. Standalone sw
 Studio assembly controls now expose explicit sampled start-to-current pose review against canonical and drive bounds, stop stock JSON export, and four-hole mounting review/export. Reports are snapshots; repeat after pose or component changes. No stock allocation, SCAD generation from UI, automatic motion gating, or native Fusion validation is implied.
 
 Static and sampled stop overlap reviews now include nominal assembly plate bounds (zero exploded gap), drive bounds and scene bounds with distinct source prefixes. These are conservative AABB checks, not exact hole or contact geometry. The schematic clears its accessible description when measurements change.
+
+Reviewed fixed blocks are included in the main Studio BOM with one unit per stop, explicit reference size in JSON and unknown verified stock. Clearing measurements removes these rows. CSV includes IDs/counts/unknown stock under the existing schema, not block dimensions. No stock is automatically allocated or declared compatible.
