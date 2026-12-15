@@ -34,3 +34,5 @@ jobs:
       - run: node tests/y_stop_proxy_v09.test.js
 
       - run: python3 -m unittest discover -s tests -p stop_manifest_test.py
+
+      - run: node tests/inventory_blank_bridge.test.js

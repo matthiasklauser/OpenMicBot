@@ -1,0 +1,12 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "script",
+  "author": "OpenMicBot",
+  "description": {
+    "en": "Review-only stop assembly importer"
+  },
+  "version": "0.9.0",
+  "runOnStartup": false,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

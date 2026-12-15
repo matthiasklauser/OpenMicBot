@@ -17,6 +17,8 @@ function validateStock(stock){
  reconcile([],stock);
  for(const x of stock){
   if(!x.id.trim()||!["unknown","verified","rejected"].includes(x.condition))throw Error("Invalid inventory condition or ID");
+  if(x.size_mm!=null&&(!Array.isArray(x.size_mm)||x.size_mm.length!==3||!x.size_mm.every(n=>Number.isFinite(n)&&n>0)))throw Error("Blank dimensions must be three positive numbers");
+  if(x.material!=null&&(typeof x.material!=="string"||!x.material.trim()))throw Error("Invalid material label");
   if(x.lengths_mm!=null&&(!Array.isArray(x.lengths_mm)||x.lengths_mm.length!==x.count||!x.lengths_mm.every(n=>Number.isFinite(n)&&n>0)))throw Error("Lengths must match count and be positive");
  }
  return stock;
@@ -169,5 +171,7 @@ function mountingReview(records,pose,boxes){
 function assemblyInstructions(records){
  return ["# Reference assembly review","Not approved for fabrication or motion.",...placedAssembly(records).plates.flatMap(p=>["## "+p.id,"Attachment frame: "+p.frame,"Plate: "+[p.width,p.height,p.thickness].join(" x ")+" mm","Check four hole centers: "+p.holes.map(h=>h.join(", ")).join("; ")+" mm","Verify mating parts, fastener engagement and clearance before installation."])].join("\\n");
 }
-return {requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview,driveKinematics,driveMotionPlan,synchronizedMotion};
+function measuredBlanks(stock){validateStock(stock);return stock.filter(x=>x.size_mm&&Number.isInteger(x.count)).map(x=>({...x,size_mm:x.size_mm.slice()}));}
+function mergeBlanks(stock,blanks){validateStock(stock);validateStock(blanks);if(blanks.some(x=>!x.size_mm||!Number.isInteger(x.count)))throw Error("Measured blank dimensions and count required");const next=stock.map(x=>({...x}));for(const b of blanks){const i=next.findIndex(x=>x.id===b.id);if(i>=0){if(!next[i].size_mm)throw Error("ID belongs to a non-blank inventory record: "+b.id);next[i]={...next[i],...b};}else next.push({...b});}return validateStock(next);}
+return {measuredBlanks,mergeBlanks,requirements,reconcile,csv,validateStock,planCuts,matchRails,review,mountingReference,plateReference,plateScad,assemblyReference,placedAssembly,assemblyScad,plateBounds,plateConflicts,plateClearances,rigReferenceScad,assemblyInstructions,mountingReview,fastenerItems,driveComponents,driveItems,driveKinds,driveBounds,driveReview,driveKinematics,driveMotionPlan,synchronizedMotion};
 });
