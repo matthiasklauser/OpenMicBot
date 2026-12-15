@@ -1,7 +1,10 @@
 """Fusion script prototype: run in a new empty design, review geometry manually."""
 import json
 import traceback
-from .stop_manifest import validate
+try:
+    from .stop_manifest import validate
+except ImportError:
+    from stop_manifest import validate
 
 def run(context):
     import adsk.core
