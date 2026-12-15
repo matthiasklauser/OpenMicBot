@@ -5,3 +5,5 @@ const r=p.build(v,e);assert.equal(r.boxes.length,4);assert.deepEqual(r.boxes[2].
 const hits=p.overlaps(r.boxes,{intrusion:{min:[-10,6,46],max:[10,9,54]},touch:{min:[-10,10,46],max:[10,12,54]},clear:{min:[100,100,100],max:[110,110,110]}});assert.deepEqual(hits.warnings,[{stop:"stop_lower",component:"intrusion",overlap_mm:[20,3,8]}]);assert.equal(hits.safe_motion_approved,false);assert.throws(()=>p.overlaps(r.boxes,{bad:{min:[0,0,0],max:[0,1,1]}}));
 
 const start={x:-100,y:0,z:0,a:0},end={...start,x:100};const swept=p.sweep(r.boxes,start,end,q=>({moving:{min:[q.x-2,6,46],max:[q.x+2,9,54]}}),20);assert.equal(swept.samples,21);assert.equal(swept.warnings.length,1);assert.equal(swept.warnings[0].first_fraction,.45);assert.equal(p.mounting(40,30,5,20,10,4,3).holes.length,4);assert.throws(()=>p.mounting(20,30,5,20,10,4,3));assert.equal(p.bom(r).length,2);assert.equal(p.bom(r)[0].stock_id,null);
+
+const main=p.mainBom(r);assert.equal(main.length,2);assert.deepEqual(main[0],{id:"review-y-stop_lower",kind:"stop_review",count:1,reference_size_mm:[30,5,10],verified_available:null,shortfall:null,review_only:true});assert.deepEqual(p.mainBom({boxes:[]}),[]);
