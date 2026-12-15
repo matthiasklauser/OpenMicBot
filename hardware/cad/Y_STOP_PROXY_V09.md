@@ -17,3 +17,5 @@ Studio assembly controls now expose explicit sampled start-to-current pose revie
 Static and sampled stop overlap reviews now include nominal assembly plate bounds (zero exploded gap), drive bounds and scene bounds with distinct source prefixes. These are conservative AABB checks, not exact hole or contact geometry. The schematic clears its accessible description when measurements change.
 
 Reviewed fixed blocks are included in the main Studio BOM with one unit per stop, explicit reference size in JSON and unknown verified stock. Clearing measurements removes these rows. CSV includes IDs/counts/unknown stock under the existing schema, not block dimensions. No stock is automatically allocated or declared compatible.
+
+The stockCandidates API screens measured rectangular blanks (id, size_mm, count, condition, evidence). Axis permutations are allowed; only verified records with evidence and positive count are candidates. A single blank can appear against both stops; this is not allocation. Material, machining allowance, holes and load capacity are not evaluated. Studio input integration remains outstanding.
