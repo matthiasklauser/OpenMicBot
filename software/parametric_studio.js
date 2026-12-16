@@ -512,9 +512,21 @@ const positionPast=[],positionFuture=[];
 function positionSnapshot(){
  return {library:positionLibrary,selection:["position-select","daw-a","daw-b"].map(id=>$(id).value)};
 }
+let storedPositionVersion;
+function readStoredPositions(){
+ const raw=localStorage.getItem(positionKey);
+ const library=raw===null?{schema:OMBPositionPresetsV09.schema,presets:[]}
+  :OMBPositionPresetsV09.validate(JSON.parse(raw));
+ positionLibrary=library;
+ storedPositionVersion=raw;
+}
 function persistPositions(data){
  const next=OMBPositionPresetsV09.validate(data);
- localStorage.setItem(positionKey,JSON.stringify(next));
+ const serialized=JSON.stringify(next);
+ if(localStorage.getItem(positionKey)!==storedPositionVersion)
+  throw Error("Saved presets changed or could not be loaded. Export your current list before reloading saved presets.");
+ localStorage.setItem(positionKey,serialized);
+ storedPositionVersion=serialized;
  positionLibrary=next;
 }
 function syncPresetHistoryButtons(){
@@ -577,7 +589,14 @@ $("position-queue").onclick=()=>positionAction(()=>{const p=selectedPosition(),r
 $("position-remove").onclick=()=>positionAction(()=>{const p=selectedPosition();if(window.confirm("Delete preset "+p.name+"?"))storePositions(OMBPositionPresetsV09.remove(positionLibrary,p.id));});
 $("position-export").onclick=()=>positionAction(()=>downloadBom(JSON.stringify(positionLibrary,null,2),"openmicbot-positions.json","application/json"));
 $("position-import").onchange=()=>{const input=$("position-import"),file=input.files[0];if(!file)return;input.value="";if(file.size>262144){$("position-status").textContent="Preset file too large.";input.value="";return;}const reader=new FileReader();reader.onload=()=>positionAction(()=>{const next=OMBPositionPresetsV09.validate(JSON.parse(reader.result));if(window.confirm("Replace local preset library?"))storePositions(next);});reader.onerror=()=>{$("position-status").textContent="Could not read preset file.";input.value="";};reader.readAsText(file);};
-positionAction(()=>{const saved=localStorage.getItem(positionKey);if(saved)positionLibrary=OMBPositionPresetsV09.validate(JSON.parse(saved));});renderPositions();
+positionAction(readStoredPositions);
+renderPositions();
+$("position-reload").onclick=()=>positionAction(()=>{
+ if(!window.confirm("Reload saved presets and clear preset undo and redo history?"))return;
+ readStoredPositions();
+ positionPast.length=positionFuture.length=0;
+ refreshPositionHistory("Saved presets reloaded. ");
+});
 let dawSession=null,dawController=null,dawRunner=null,dawRunToken=0;
 function runnerSceneKey(){return JSON.stringify([positionContext(),assemblyRecords,driveRecords,cablePreview]);}
 let runnerScene=null;

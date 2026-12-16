@@ -169,3 +169,38 @@ test("preset history restores selection and supports retrying rejected imports",
  await expect(field("undo")).toBeDisabled();
  await expect(field("redo")).toBeDisabled();
 });
+
+test("stale preset edits cannot overwrite newer stored positions",async({page})=>{
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+ const field=id=>page.locator("#position-"+id);
+ await field("name").fill("Original");
+ await field("save").click();
+ const key="openmicbot.position-presets.v0.9";
+ const newer=await page.evaluate(key=>{
+  const data=JSON.parse(localStorage.getItem(key));
+  data.presets[0].name="Other edit";
+  const raw=JSON.stringify(data);
+  localStorage.setItem(key,raw);
+  return raw;
+ },key);
+ await field("undo").click();
+ await expect(field("status")).toContainText("Saved presets changed");
+ await expect(field("undo")).toBeEnabled();
+ await expect(field("select").locator("option")).toHaveText("Original");
+ await field("name").fill("Draft");
+ await field("save").click();
+ expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(newer);
+ page.on("dialog",dialog=>dialog.accept());
+ await field("reload").click();
+ await expect(field("select").locator("option")).toHaveText("Other edit");
+ await expect(field("undo")).toBeDisabled();
+ await expect(field("name")).toHaveValue("Draft");
+ await field("save").click();
+ await expect(field("select").locator("option")).toHaveCount(2);
+ await page.evaluate(key=>localStorage.setItem(key,"{}"),key);
+ await field("reload").click();
+ await expect(field("status")).toContainText("Invalid preset library");
+ await expect(field("select").locator("option")).toHaveCount(2);
+ await expect(field("undo")).toBeEnabled();
+});
