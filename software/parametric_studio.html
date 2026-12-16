@@ -44,13 +44,24 @@
 </label>
 </div>
 <details><summary>3D camera controls</summary><div class="field-grid">
-<label>Yaw (degrees)<input id="camera-yaw" type="range" min="-180" max="180" value="35"></label>
-<label>Pitch (degrees)<input id="camera-pitch" type="range" min="-89" max="89" value="20"></label>
-<label>Zoom<input id="camera-zoom" type="range" min="0.25" max="3" step="0.05" value="1"></label>
-<label>Horizontal pan<input id="camera-panX" type="range" min="-450" max="450" value="0"></label>
-<label>Vertical pan<input id="camera-panY" type="range" min="-330" max="330" value="0"></label>
+<div><label for="camera-yaw">Yaw (degrees)</label>
+<input id="camera-yaw" type="range" min="-180" max="180" value="35">
+<input id="camera-number-yaw" aria-label="Exact Yaw (degrees)" aria-describedby="camera-feedback" type="number" required min="-180" max="180" value="35"></div>
+<div><label for="camera-pitch">Pitch (degrees)</label>
+<input id="camera-pitch" type="range" min="-89" max="89" value="20">
+<input id="camera-number-pitch" aria-label="Exact Pitch (degrees)" aria-describedby="camera-feedback" type="number" required min="-89" max="89" value="20"></div>
+<div><label for="camera-zoom">Zoom</label>
+<input id="camera-zoom" type="range" min="0.25" max="3" step="0.05" value="1">
+<input id="camera-number-zoom" aria-label="Exact Zoom" aria-describedby="camera-feedback" type="number" required min="0.25" max="3" step="0.05" value="1"></div>
+<div><label for="camera-panX">Horizontal pan</label>
+<input id="camera-panX" type="range" min="-450" max="450" value="0">
+<input id="camera-number-panX" aria-label="Exact Horizontal pan" aria-describedby="camera-feedback" type="number" required min="-450" max="450" value="0"></div>
+<div><label for="camera-panY">Vertical pan</label>
+<input id="camera-panY" type="range" min="-330" max="330" value="0">
+<input id="camera-number-panY" aria-label="Exact Vertical pan" aria-describedby="camera-feedback" type="number" required min="-330" max="330" value="0"></div>
 <button id="camera-reset" type="button">Reset camera</button></div>
-<p class="helper">Keyboard-adjustable orthographic wireframe camera. Reference geometry only.</p></details>
+<p class="helper">Enter an exact value and press Enter or leave the field to apply. Escape restores the current value. Pan uses canvas units. These controls switch to the wireframe orbit view.</p>
+<p id="camera-feedback" role="status" class="helper">Reference geometry only.</p></details>
 <details><summary>Static cable clearance experiment</summary>
 <p class="helper">Enter a manually chosen cable centerline in world coordinates (mm), one X,Y,Z point per line. This is not an automatic route or a verified bend simulation.</p>
 <label>Cable centerline<textarea id="cable-points" rows="4" placeholder="0,0,100&#10;0,50,150"></textarea></label>

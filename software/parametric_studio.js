@@ -198,8 +198,52 @@ function draw(){refreshBomIfChanged();
 }
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
 $("view").onchange=draw;
-for(const key of ["yaw","pitch","zoom","panX","panY"]){$("camera-"+key).oninput=function(){camera[key]=Number(this.value);$("view").value="orbit";draw();};}
-$("camera-reset").onclick=()=>{Object.assign(camera,{yaw:35,pitch:20,zoom:1,panX:0,panY:0});for(const key of Object.keys(camera))$("camera-"+key).value=camera[key];$("view").value="orbit";draw();};
+const cameraKeys=Object.keys(camera);
+function syncCameraField(key){
+ const slider=$("camera-"+key),field=$("camera-number-"+key);
+ slider.value=field.value=String(camera[key]);
+ field.removeAttribute("aria-invalid");
+ const unit=key==="zoom"?" times":key.startsWith("pan")?" canvas units":" degrees";
+ slider.setAttribute("aria-valuetext",camera[key]+unit);
+}
+function cameraFeedback(){
+ const invalid=cameraKeys.map(k=>$("camera-number-"+k)).find(el=>el.hasAttribute("aria-invalid"));
+ $("camera-feedback").textContent=invalid
+  ? invalid.getAttribute("aria-label")+": enter "+invalid.min+" to "+invalid.max+" in steps of "+(invalid.step||1)+"."
+  : "Reference geometry only.";
+}
+function applyCamera(key,value){
+ camera[key]=value;
+ syncCameraField(key);
+ cameraFeedback();
+ $("view").value="orbit";
+ draw();
+}
+for(const key of cameraKeys){
+ const slider=$("camera-"+key),field=$("camera-number-"+key);
+ syncCameraField(key);
+ slider.oninput=()=>applyCamera(key,slider.valueAsNumber);
+ function commit(){
+  if(!field.validity.valid){
+   field.setAttribute("aria-invalid","true");
+   cameraFeedback();
+   return;
+  }
+  applyCamera(key,field.valueAsNumber);
+ }
+ field.onchange=commit;
+ field.onkeydown=e=>{
+  if(e.key==="Enter"){e.preventDefault();commit();}
+  if(e.key==="Escape"){e.preventDefault();syncCameraField(key);cameraFeedback();}
+ };
+}
+$("camera-reset").onclick=()=>{
+ Object.assign(camera,{yaw:35,pitch:20,zoom:1,panX:0,panY:0});
+ cameraKeys.forEach(syncCameraField);
+ cameraFeedback();
+ $("view").value="orbit";
+ draw();
+};
 $("mic").onchange=()=>{const before=snapshot();before.mic=lastMic;checkpoint(before);
  lastMic=$("mic").value;start=null;$("sweep").disabled=true;draw()};$("connector").onchange=()=>{const before=snapshot();before.connector=lastConnector;checkpoint(before);
  lastConnector=$("connector").value;start=null;$("sweep").disabled=true;draw()};$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){checkpoint();pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
