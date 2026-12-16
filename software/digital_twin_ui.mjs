@@ -128,7 +128,7 @@ try{
  view.focus=choices.find(c=>c.id===focus.value)?.center||[0,0,0];
  const item=model.objects.find(o=>o.id===(focus.value==="follow-speaker"?speaker?.id:focus.value)),conflict=conflicts.find(c=>"conflict:"+c.id===focus.value);
  const itemLabel=item&&/^speaker-\d+$/.test(item.id)?"Speaker "+(Number(item.id.slice(8))+1):item?.id;
- inspector.textContent=item?itemLabel+" | "+item.type+" | center "+item.center.map(n=>n.toFixed(1)).join(", ")+" mm"+(item.size?" | dimensions "+item.size.map(n=>n.toFixed(1)).join(" × ")+" mm":"")+(item.holes?" | "+item.holes.length+" holes":""):conflict?"Possible overlap: "+conflict.id:"Select a component to inspect its reference dimensions.";
+ inspector.textContent=item?itemLabel+" | "+item.type+" | center "+item.center.map(n=>n.toFixed(1)).join(", ")+" mm"+(item.size?" | dimensions "+item.size.map(n=>n.toFixed(1)).join(" × ")+" mm":"")+(item.holes?" | "+item.holes.length+" holes":""):conflict?api.conflictDescription(conflict):"Select a component to inspect its reference dimensions.";
  view.dimensionTarget=dimensionToggle.checked&&item?.size?item.id:null;view.selectedConflict=conflict?.id||null;dimensionLabel.hidden=false;
  inspector.hidden=false;focus.hidden=false;cutaway.hidden=false;last=[config,boxes,view];render(config,boxes,view);
  };

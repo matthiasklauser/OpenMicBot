@@ -71,7 +71,7 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
  const model={objects:[{id:"cabinet-left",group:"cabinet",center:[0,0,0]},{id:"microphone",group:"reference",center:[1,2,3]},{id:"microphone-visual",group:"decorative",center:[1,2,3]}]};
  assert.deepEqual(focusTargets(model,true),[{id:"microphone-visual",center:[1,2,3]}]);
  const boxes={mic:{min:[4,-1,-1],max:[6,1,1]}};
- assert.deepEqual(cableConflicts(boxes,{points:[[0,0,0],[10,0,0]],diameter:2},proxy),[{id:"cable-1:mic",target:"cable-1",center:[5,0,0],size:[12,2,2]}]);
+ assert.deepEqual(cableConflicts(boxes,{points:[[0,0,0],[10,0,0]],diameter:2},proxy),[{id:"cable-1:mic",target:"cable-1",overlap_mm:[2,2,2],center:[5,0,0],size:[12,2,2]}]);
  assert.deepEqual(cableConflicts(boxes,null,proxy),[]);
 }
 
@@ -86,7 +86,7 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
 {
  const {componentPairs,motionReview}=require("../software/digital_twin_v09.js");
  const box=(x)=>({min:[x,0,0],max:[x+2,2,2]});
- assert.deepEqual(componentPairs({microphone:box(0),frame:box(2),bridge:box(5),pivot_cassette:box(0)}),[{id:"microphone:frame",center:[2,1,1],size:[1,2,2]}]);
+ assert.deepEqual(componentPairs({microphone:box(0),frame:box(2),bridge:box(5),pivot_cassette:box(0)}),[{id:"microphone:frame",overlap_mm:[0,2,2],center:[2,1,1],size:[1,2,2]}]);
  assert.equal(componentPairs({microphone:box(0),frame:box(3)}).length,0);
  const a={x:0,y:0,z:0,a:0},b={...a,x:4};
  const r=motionReview({}, {},a,b,{sceneCheck:(s,c,p)=>({capsule_world_mm:[p.x,0,0],warnings:[],aabbs_mm:{microphone:box(p.x),frame:box(4)}})},4);
@@ -107,4 +107,17 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
  const {motionReview}=require("../software/digital_twin_v09.js"),a={x:0,y:0,z:0,a:0};
  const r=motionReview({}, {},a,{...a,x:10},{sceneCheck:(s,c,p)=>({capsule_world_mm:[p.x,0,0],warnings:[],aabbs_mm:{}})},10,()=>[],p=>({"M-01":{min:[p.x-1,0,0],max:[p.x+1,2,2]}}));
  assert.deepEqual(r.bounds["M-01"],{min:[-1,0,0],max:[11,2,2]});
+}
+
+{
+ const {componentPairs,conflictDescription}=require("../software/digital_twin_v09.js");
+ const microphone={min:[0,0,0],max:[10,8,6]};
+ const hit=x=>componentPairs({microphone,frame:{min:[x,2,3],max:[20,12,10]}})[0];
+ assert.match(conflictDescription(hit(10)),/touch: microphone:frame.*X 0.00 mm/);
+ assert.deepEqual(hit(9.75).overlap_mm,[0.25,6,3]);
+ assert.equal(hit(9.75).size[0],1);
+ assert.match(conflictDescription(hit(9.75)),/overlap: microphone:frame.*X 0.25 mm, Y 6.00 mm, Z 3.00 mm/);
+ assert.match(conflictDescription(hit(9.999)),/X <0.01 mm/);
+ assert.match(conflictDescription({id:"frame",size:[4,4,4]}),/No axis overlap/);
+ assert.match(conflictDescription({id:"bad",overlap_mm:[NaN,1,2]}),/No axis overlap/);
 }
