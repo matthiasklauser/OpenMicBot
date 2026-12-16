@@ -95,3 +95,37 @@ test("mock sidecar publication is idempotent and isolates checkpoints",async({pa
  await expect(output).toContainText("Simulated sidecar markers: 1");
  await expect(page.locator("#mock-status")).toContainText("0 simulated markers");
 });
+
+test("keyboard jumps and preset saving without randomUUID",async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(window.crypto,"randomUUID",{value:undefined}));
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.setViewportSize({width:375,height:740});
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ const nav=page.getByRole("navigation",{name:"Jump to studio section"});
+ const links=nav.getByRole("link");
+ await expect(links).toHaveCount(6);
+ for(const width of [375,1280]){
+  await page.setViewportSize({width,height:740});
+  expect(await links.evaluateAll(nodes=>nodes.every(a=>{
+   const box=a.getBoundingClientRect();
+   return box.left>=0 && box.right<=innerWidth && box.height>=44;
+  }))).toBe(true);
+ }
+ for(const link of await links.all()){
+  const target=await link.getAttribute("href");
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(target)).toBeFocused();
+ }
+ for(const name of ["Near","Far"]){
+  await page.locator("#position-name").fill(name);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#position-save")).toBeFocused();
+  await page.keyboard.press("Enter");
+ }
+ const ids=await page.locator("#position-select option").evaluateAll(options=>options.map(o=>o.value));
+ expect(new Set(ids).size).toBe(2);
+ expect(ids.every(id=>/^p-[a-f0-9]{32}$/.test(id))).toBe(true);
+ await page.reload();
+ await expect(page.locator("#position-select option")).toHaveCount(2);
+});
