@@ -37,6 +37,18 @@ export function createTwin(THREE,canvas,materials){
   if(sceneKey===previousKey){renderCamera(enclosure,view);return;}
   previousKey=null;generation++;clear();
   for(const o of globalThis.OMBDigitalTwinV09.visibleObjects(model,view.cutaway)){
+   if(o.id==="speaker-"+view.speakerTarget){
+    const radius=Math.max(...o.profile.map(point=>point[0]))*.89;
+    const points=Array.from({length:96},(_,i)=>{
+     const angle=i*Math.PI/48;
+     return new THREE.Vector3(radius*Math.cos(angle),radius*Math.sin(angle),0);
+    });
+    const ring=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),dimensionMaterial);
+    ring.position.set(...o.center);
+    ring.renderOrder=11;
+    ring.raycast=()=>{};
+    group.add(ring);
+   }
    if(model.objects.some(v=>v.id===o.id+"-visual"))continue;
    const geometryKey=JSON.stringify([o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
    const geometry=cached(geometryKey,()=>{let geometry;

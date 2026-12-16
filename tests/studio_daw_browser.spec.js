@@ -234,3 +234,25 @@ test("exact wireframe camera controls validate and synchronize",async({page})=>{
  await expect(field("zoom")).toHaveValue("1");
  await expect(page.locator('[id^="camera-number-"][aria-invalid]')).toHaveCount(0);
 });
+
+test("speaker selection and virtual pose travel together through undo and redo",async({page})=>{
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ const target=page.locator("#target"),info=page.locator("#target-info");
+ const pose=()=>page.locator("#pose input").evaluateAll(inputs=>inputs.map(i=>i.value));
+ await expect(target).toHaveValue("1");
+ const original=await pose();
+ await target.selectOption("0");
+ await expect(info).toContainText("Speaker 1 center");
+ const changed=await pose();
+ expect(changed).not.toEqual(original);
+ await page.locator("#undo").click();
+ await expect(target).toHaveValue("1");
+ await expect(info).toContainText("Speaker 2 center");
+ expect(await pose()).toEqual(original);
+ await page.locator("#redo").click();
+ await expect(target).toHaveValue("0");
+ expect(await pose()).toEqual(changed);
+ await page.locator("#target-center").click();
+ await page.locator("#undo").click();
+ await expect(target).toHaveValue("1");
+});

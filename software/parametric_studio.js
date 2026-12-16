@@ -9,6 +9,7 @@ function sceneForCurrent(){return {schema:"openmicbot.scene.v0.9",units:"mm",
  manual_capsule_offset_mm:clone(capsuleOffset)};}
 let config=clone(OMBPresetProfiles.vertical_2x12),pose={...poseDefault},start=null,suggestion=null,capsuleOffset=[0,0,0];
 const editHistory=new OMBEditHistoryV09.History(60);
+let lastTarget="",lastProfile="";
 let lastMic=$("mic").value,lastConnector=$("connector").value;
 function snapshot(){return {config:clone(config),pose:clone(pose),capsuleOffset:clone(capsuleOffset),
  mic:$("mic").value,connector:$("connector").value,profile:$("profile").value,
@@ -19,9 +20,10 @@ function applyHistoryState(state){
  config=clone(state.config);pose=clone(state.pose);capsuleOffset=clone(state.capsuleOffset);
  $("mic").value=state.mic;$("connector").value=state.connector;
  lastMic=state.mic;lastConnector=state.connector;
- if(state.profile)$("profile").value=state.profile;
+ if(state.profile)lastProfile=$("profile").value=state.profile;
  start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;
- renderControls();if(state.target&&Number(state.target)<config.speakers.length)$("target").value=state.target;
+ renderControls();if(state.target!==undefined)$("target").value=state.target;
+ syncSpeakerTarget();
  draw();updateHistoryButtons();
 }
 const keysEnclosure=["width","height","depth","margin"];
@@ -56,17 +58,26 @@ function renderPose(){
  const el=$("pose");el.replaceChildren();
  for(const a of keys)el.append(field(a,pose[a],v=>{pose[a]=v},a==="a"?1:1));
 }
+function syncSpeakerTarget(){
+ lastTarget=$("target").value;
+ const sp=lastTarget===""?null:config.speakers[Number(lastTarget)];
+ $("target-center").disabled=!sp;
+ $("target-info").textContent=sp
+  ? "Speaker "+(Number(lastTarget)+1)+" center: X "+sp.x+" mm, Y "+sp.y+" mm. Preview only."
+  : "Choose a speaker to center the virtual position.";
+}
 function renderTargets(){
  const t=$("target"),v=t.value;t.replaceChildren();
  config.speakers.forEach((s,i)=>{const op=document.createElement("option");op.value=String(i);op.textContent="Speaker "+(i+1)+" ("+s.x+", "+s.y+")";t.append(op)});
- if(config.speakers.length)t.value=Number(v)<config.speakers.length?v:"0";
+ if(config.speakers.length)t.value=v!==""&&Number(v)<config.speakers.length?v:"";
+ syncSpeakerTarget();
 }
 function renderControls(){
  fillSection("enclosure",config.enclosure,keysEnclosure);
  fillSection("structure",config.structure,keysStructure);
  renderSpeakers();renderTravel();renderPose();renderTargets();renderCapsuleOffset();$("add").disabled=config.speakers.length>=16;
 }
-function resetProfile(key,record=true){if(record)checkpoint();config=clone(OMBPresetProfiles[key]);capsuleOffset=[0,0,0];pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();draw()}
+function resetProfile(key,record=true){if(record){const before=snapshot();before.profile=lastProfile;checkpoint(before);}lastProfile=key;config=clone(OMBPresetProfiles[key]);capsuleOffset=[0,0,0];pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();$("target").value=String(config.speakers.length-1);syncSpeakerTarget();draw()}
 const camera={yaw:35,pitch:20,zoom:1,panX:0,panY:0};
 function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
  if(mode==="front"){u=x;w=-y}
@@ -125,7 +136,7 @@ function draw(){refreshBomIfChanged();
  for(const z of [0,D])polygon([[-W,-H,z],[W,-H,z],[W,H,z],[-W,H,z]],"#607b8b");
  for(const x of [-W,W])for(const y of [-H,H])line([x,y,0],[x,y,D],"#526672");
  const ring=Array.from({length:48},(_,i)=>i*Math.PI/24);
- if(mode!=="side"&&mode!=="top")config.speakers.forEach((sp,i)=>{polygon(ring.map(a=>[sp.x+sp.diameter/2*Math.cos(a),sp.y+sp.diameter/2*Math.sin(a),1]),"#668e9b",i===Number($("target").value)?"#4d879333":"#485a6330")});
+ if(mode!=="side"&&mode!=="top")config.speakers.forEach((sp,i)=>{polygon(ring.map(a=>[sp.x+sp.diameter/2*Math.cos(a),sp.y+sp.diameter/2*Math.sin(a),1]),"#668e9b",String(i)===lastTarget?"#4d879333":"#485a6330")});
  const scene=sceneForCurrent();
  const report=OMBGeometryV09.sceneCheck(scene,OMBGeometryContractV09,pose);
  const boxes=report.aabbs_mm;
@@ -191,7 +202,7 @@ function draw(){refreshBomIfChanged();
  status.className=warnings.length?"error":"";
  status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
    "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
- if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,plates:placedPlates(),stopProxies:stopProxyPreview,stopMountGuides:stopMountGuides(),stopMaterial:$("proxy-material").value,stopConflicts:stopHits.map(w=>{const b=stopProxyPreview.find(b=>b.id===w.stop);return {id:w.stop+' / '+w.component,center:b.min.map((n,i)=>n+(b.max[i]-n)/2),size:b.min.map((n,i)=>b.max[i]-n)};}),driveComponents:OMBBomV09.driveComponents(driveRecords,pose),rigExplosion:Math.max(0,finiteValue($("rig-explosion").value)||0),warnings:report.warnings,motion:currentMotion(),componentPairs:[...OMBDigitalTwinV09.componentPairs(boxes),...OMBBomV09.plateConflicts(assemblyRecords,pose,boxes),...OMBBomV09.driveReview(driveRecords,assemblyRecords,pose,boxes).pairs]});}
+ if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,speakerTarget:lastTarget===""?null:Number(lastTarget),studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,plates:placedPlates(),stopProxies:stopProxyPreview,stopMountGuides:stopMountGuides(),stopMaterial:$("proxy-material").value,stopConflicts:stopHits.map(w=>{const b=stopProxyPreview.find(b=>b.id===w.stop);return {id:w.stop+' / '+w.component,center:b.min.map((n,i)=>n+(b.max[i]-n)/2),size:b.min.map((n,i)=>b.max[i]-n)};}),driveComponents:OMBBomV09.driveComponents(driveRecords,pose),rigExplosion:Math.max(0,finiteValue($("rig-explosion").value)||0),warnings:report.warnings,motion:currentMotion(),componentPairs:[...OMBDigitalTwinV09.componentPairs(boxes),...OMBBomV09.plateConflicts(assemblyRecords,pose,boxes),...OMBBomV09.driveReview(driveRecords,assemblyRecords,pose,boxes).pairs]});}
  if(!visual && window.OMBTwinHide)window.OMBTwinHide();
  if(visual){ctx.clearRect(0,0,canvas.width,canvas.height);OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio",boxes);}
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
@@ -246,7 +257,23 @@ $("camera-reset").onclick=()=>{
 };
 $("mic").onchange=()=>{const before=snapshot();before.mic=lastMic;checkpoint(before);
  lastMic=$("mic").value;start=null;$("sweep").disabled=true;draw()};$("connector").onchange=()=>{const before=snapshot();before.connector=lastConnector;checkpoint(before);
- lastConnector=$("connector").value;start=null;$("sweep").disabled=true;draw()};$("target").onchange=()=>{const sp=config.speakers[Number($("target").value)];if(sp){checkpoint();pose.x=sp.x;pose.y=sp.y;renderPose();draw()}};
+ lastConnector=$("connector").value;start=null;$("sweep").disabled=true;draw()};function centerSpeaker(){
+ const value=$("target").value;
+ const sp=value===""?null:config.speakers[Number(value)];
+ if(!sp)return;
+ if(lastTarget!==value||pose.x!==sp.x||pose.y!==sp.y){
+  const before=snapshot();
+  before.target=lastTarget;
+  checkpoint(before);
+ }
+ syncSpeakerTarget();
+ pose.x=sp.x;
+ pose.y=sp.y;
+ renderPose();
+ draw();
+}
+$("target").onchange=centerSpeaker;
+$("target-center").onclick=centerSpeaker;
 $("add").onclick=()=>{if(config.speakers.length>=16)return;checkpoint();config.speakers.push({x:0,y:0,diameter:305});start=null;$("sweep").disabled=true;renderControls();draw()};
 $("suggest").onclick=()=>{try{suggestion=OMBConfig.suggestedTravel(config);$("apply").disabled=!suggestion.valid;$("result").textContent=suggestion.valid?"Suggested limits: X "+suggestion.x.join(" to ")+" mm · Y "+suggestion.y.join(" to ")+" mm · Z "+suggestion.z.join(" to ")+" mm. Apply only to this offline design.":"The enclosure leaves no valid suggested travel. Revise geometry.";}catch(err){$("result").textContent=err.message}};
 $("apply").onclick=()=>{if(!suggestion||!suggestion.valid){$("result").textContent="Calculate a valid suggestion first.";return}checkpoint();for(const k of keys)config.travel[k]=clone(suggestion[k]);suggestion=null;$("apply").disabled=true;renderTravel();draw();$("result").textContent="Suggested bounds applied to THIS OFFLINE PROFILE ONLY. Not calibrated hardware limits."};
