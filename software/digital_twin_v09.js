@@ -60,7 +60,8 @@ function build(config,boxes,view={}){
    if(f.nut)add("-nut",-p.thickness/2-f.diameter*.35,f.diameter*.85,f.diameter*.7);
   }
  }
- for(const b of view.stopProxies||[]){if(!["stop_lower","stop_upper"].includes(b.id))continue;box("review-y-"+b.id,b.min.map((n,i)=>n+(b.max[i]-n)/2),b.min.map((n,i)=>b.max[i]-n),"metal","mechanical");}
+ for(const b of view.stopProxies||[]){if(!["stop_lower","stop_upper"].includes(b.id))continue;box("review-y-"+b.id,b.min.map((n,i)=>n+(b.max[i]-n)/2),b.min.map((n,i)=>b.max[i]-n),({metal:"metal",polymer:"tolex",wood:"wood"})[view.stopMaterial]||"metal","mechanical");}
+ for(const h of view.stopMountGuides||[]){for(const y of [h.minY,h.maxY]){for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16,rad=h.radius,start=[h.x+rad*Math.cos(a),y,h.z+rad*Math.sin(a)],end=[h.x+rad*Math.cos(b),y,h.z+rad*Math.sin(b)];objects.push({id:h.id+"-"+y+"-"+i,type:"segment",start,end,radius:Math.min(.2,rad/8),center:start.map((v,j)=>(v+end[j])/2),material:"metal",group:"mechanical"});}}}
  for(const r of view.driveComponents||[])objects.push({id:r.id,type:"box",center:r.center,size:r.size,yaw:r.yaw*Math.PI/180,material:r.kind==="belt"?"fabric":"metal",group:"mechanical"});
  const gap=view.rigExplosion||0;
  if(Number.isFinite(gap)&&gap>0){
