@@ -50,3 +50,9 @@ small{font-size:12px}
 #warningDetails li:last-child{border-bottom:0}
 #warningDetails strong{display:block;color:var(--omb-mist);font-weight:650}
 #warningDetails span{display:block;color:var(--omb-muted);font-size:13px}
+
+.studio-jumps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.studio-jumps a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:var(--accent);border:1px solid var(--outline);border-radius:8px;background:var(--surface);font-weight:600;text-underline-offset:3px}
+.studio-jumps a:hover{background:var(--surface2)}
+.studio-jumps a:focus,h2[tabindex="-1"]:focus{outline:3px solid var(--focus);outline-offset:3px}
+h2[tabindex="-1"],#position-name{scroll-margin-top:16px}

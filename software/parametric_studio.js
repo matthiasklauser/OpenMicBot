@@ -511,7 +511,12 @@ function renderPositions(){for(const id of ["daw-a","daw-b"]){const el=$(id),old
 function storePositions(data){const next=OMBPositionPresetsV09.validate(data);localStorage.setItem(positionKey,JSON.stringify(next));positionLibrary=next;renderPositions();$("position-status").textContent=next.presets.length+" local presets; not physically verified.";}
 function positionContext(){const scene=sceneForCurrent();const {pose:ignored,...context}=scene;return JSON.stringify(context);}
 function selectedPosition(){const p=positionLibrary.presets.find(p=>p.id===$("position-select").value);if(!p)throw Error("Select a preset");return p;}
-$("position-save").onclick=()=>positionAction(()=>{const name=$("position-name").value.trim();const id="p-"+crypto.randomUUID();storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},context:positionContext()}));$("position-select").value=id;});
+function newPositionId(){
+ if(typeof window.crypto.randomUUID==="function")return "p-"+window.crypto.randomUUID();
+ const bytes=window.crypto.getRandomValues(new Uint8Array(16));
+ return "p-"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+}
+$("position-save").onclick=()=>positionAction(()=>{const name=$("position-name").value.trim();const id=newPositionId();storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},context:positionContext()}));$("position-select").value=id;});
 $("position-target").onclick=()=>positionAction(()=>{const p=selectedPosition(),review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);$("sync-target").value=["x","y","z","a"].map(k=>p.pose[k]).join(", ");$("position-status").textContent="Target loaded; no movement requested. "+(review.warnings.join("; ")||"Scene context and travel match; not safety verified.");});
 function sampledComponentPairs(q,boxes){
  const pairs=[
