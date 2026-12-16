@@ -508,7 +508,45 @@ const positionKey="openmicbot.position-presets.v0.9";
 let positionLibrary={schema:OMBPositionPresetsV09.schema,presets:[]};
 function positionAction(fn){try{fn();}catch(e){$("position-status").textContent=e.message;}}
 function renderPositions(){for(const id of ["daw-a","daw-b"]){const el=$(id),old=el.value;el.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))el.value=old;}const select=$("position-select"),old=select.value;select.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))select.value=old;for(const id of ["position-target","position-queue","position-remove","position-review","position-review-export"])$(id).disabled=!positionLibrary.presets.length;}
-function storePositions(data){const next=OMBPositionPresetsV09.validate(data);localStorage.setItem(positionKey,JSON.stringify(next));positionLibrary=next;renderPositions();$("position-status").textContent=next.presets.length+" local presets; not physically verified.";}
+const positionPast=[],positionFuture=[];
+function positionSnapshot(){
+ return {library:positionLibrary,selection:["position-select","daw-a","daw-b"].map(id=>$(id).value)};
+}
+function persistPositions(data){
+ const next=OMBPositionPresetsV09.validate(data);
+ localStorage.setItem(positionKey,JSON.stringify(next));
+ positionLibrary=next;
+}
+function syncPresetHistoryButtons(){
+ $("position-undo").disabled=!positionPast.length;
+ $("position-redo").disabled=!positionFuture.length;
+}
+// Firefox can restore button state independently of the in-memory history.
+window.addEventListener("pageshow",syncPresetHistoryButtons);
+function refreshPositionHistory(message){
+ renderPositions();
+ syncPresetHistoryButtons();
+ $("position-status").textContent=message+positionLibrary.presets.length+" local presets; not physically verified.";
+}
+function storePositions(data){
+ const previous=positionSnapshot();
+ persistPositions(data);
+ positionPast.push(previous);
+ if(positionPast.length>20)positionPast.shift();
+ positionFuture.length=0;
+ refreshPositionHistory("");
+}
+function restorePositions(from,to,message){
+ if(!from.length)return;
+ const previous=positionSnapshot(),target=from[from.length-1];
+ persistPositions(target.library);
+ from.pop();
+ to.push(previous);
+ refreshPositionHistory(message);
+ ["position-select","daw-a","daw-b"].forEach((id,i)=>{$(id).value=target.selection[i];});
+}
+$("position-undo").onclick=()=>positionAction(()=>restorePositions(positionPast,positionFuture,"Preset change undone. "));
+$("position-redo").onclick=()=>positionAction(()=>restorePositions(positionFuture,positionPast,"Preset change restored. "));
 function positionContext(){const scene=sceneForCurrent();const {pose:ignored,...context}=scene;return JSON.stringify(context);}
 function selectedPosition(){const p=positionLibrary.presets.find(p=>p.id===$("position-select").value);if(!p)throw Error("Select a preset");return p;}
 function newPositionId(){
@@ -538,7 +576,7 @@ $("position-review-export").onclick=()=>positionAction(()=>{const r=presetPath(p
 $("position-queue").onclick=()=>positionAction(()=>{const p=selectedPosition(),review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);if(!review.compatible)throw Error(review.warnings.join("; "));const c=virtualCurrent().snapshot();if(c.state!=="idle"||c.queued!==0||!c.pose)throw Error("Home virtual controller and finish its queue before preset review");const r=presetPath(c.pose,p);showPresetPath(r);if(r.geometry.warnings.length)throw Error("Sampled geometry warnings; preset not queued");if(r.cable?.warnings.length)throw Error("Sampled dynamic cable warnings; preset not queued");virtualAction("Preset "+p.name,()=>virtualCommand("enqueue",{target:p.pose}));});
 $("position-remove").onclick=()=>positionAction(()=>{const p=selectedPosition();if(window.confirm("Delete preset "+p.name+"?"))storePositions(OMBPositionPresetsV09.remove(positionLibrary,p.id));});
 $("position-export").onclick=()=>positionAction(()=>downloadBom(JSON.stringify(positionLibrary,null,2),"openmicbot-positions.json","application/json"));
-$("position-import").onchange=()=>{const input=$("position-import"),file=input.files[0];if(!file)return;if(file.size>262144){$("position-status").textContent="Preset file too large.";input.value="";return;}const reader=new FileReader();reader.onload=()=>positionAction(()=>{const next=OMBPositionPresetsV09.validate(JSON.parse(reader.result));if(window.confirm("Replace local preset library?"))storePositions(next);input.value="";});reader.onerror=()=>{$("position-status").textContent="Could not read preset file.";input.value="";};reader.readAsText(file);};
+$("position-import").onchange=()=>{const input=$("position-import"),file=input.files[0];if(!file)return;input.value="";if(file.size>262144){$("position-status").textContent="Preset file too large.";input.value="";return;}const reader=new FileReader();reader.onload=()=>positionAction(()=>{const next=OMBPositionPresetsV09.validate(JSON.parse(reader.result));if(window.confirm("Replace local preset library?"))storePositions(next);});reader.onerror=()=>{$("position-status").textContent="Could not read preset file.";input.value="";};reader.readAsText(file);};
 positionAction(()=>{const saved=localStorage.getItem(positionKey);if(saved)positionLibrary=OMBPositionPresetsV09.validate(JSON.parse(saved));});renderPositions();
 let dawSession=null,dawController=null,dawRunner=null,dawRunToken=0;
 function runnerSceneKey(){return JSON.stringify([positionContext(),assemblyRecords,driveRecords,cablePreview]);}
