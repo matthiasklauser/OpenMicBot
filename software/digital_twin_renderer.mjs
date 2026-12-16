@@ -33,11 +33,11 @@ export function createTwin(THREE,canvas,materials){
  const w=canvas.clientWidth||900,h=canvas.clientHeight||660;if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);
  }
  function render(model,enclosure,view={}){
-  const sceneKey=JSON.stringify([model,enclosure,view.cutaway,view.studio,view.conflicts,view.motion,view.showEnvelopes,view.dimensionTarget,view.selectedConflict]);
+  const sceneKey=JSON.stringify([model,enclosure,view.cutaway,view.studio,view.conflicts,view.motion,view.showEnvelopes,view.dimensionTarget,view.selectedConflict,view.speakerTarget,view.hideTargetRing]);
   if(sceneKey===previousKey){renderCamera(enclosure,view);return;}
   previousKey=null;generation++;clear();
   for(const o of globalThis.OMBDigitalTwinV09.visibleObjects(model,view.cutaway)){
-   if(o.id==="speaker-"+view.speakerTarget){
+   if(!view.hideTargetRing && o.id==="speaker-"+view.speakerTarget){
     const radius=Math.max(...o.profile.map(point=>point[0]))*.89;
     const points=Array.from({length:96},(_,i)=>{
      const angle=i*Math.PI/48;

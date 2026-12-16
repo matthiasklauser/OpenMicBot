@@ -87,3 +87,27 @@ test("3D camera keeps working when camera storage is blocked",async({page})=>{
  await canvas.press("Home");
  await expect(page.locator("#twin-camera-yaw")).toHaveValue("35");
 });
+
+test("speaker ring changes rendered pixels and camera follows the target",async({page})=>{
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ const canvas=page.locator("#twin-canvas"),focus=page.locator("[data-twin-focus]");
+ await expect(canvas).toBeVisible({timeout:30000});
+ await page.locator("#view").selectOption("product");
+ await page.getByText("Studio and product camera",{exact:true}).click();
+ const ring=page.getByRole("checkbox",{name:"Show selected speaker ring"});
+ const before=await canvas.screenshot();
+ await ring.uncheck();
+ const hidden=await canvas.screenshot();
+ expect(hidden.equals(before)).toBe(false);
+ await ring.check();
+ expect((await canvas.screenshot()).equals(before)).toBe(true);
+ await focus.selectOption("follow-speaker");
+ await expect(page.getByText(/^Speaker 2 .*lathe/)).toBeVisible();
+ await page.locator("#target").selectOption("0");
+ await expect(focus).toHaveValue("follow-speaker");
+ await expect(page.getByText(/^Speaker 1 .*lathe/)).toBeVisible();
+ await page.locator("#undo").click();
+ await expect(page.getByText(/^Speaker 2 .*lathe/)).toBeVisible();
+ await canvas.press("Home");
+ await expect(focus).toHaveValue("");
+});
