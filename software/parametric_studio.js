@@ -517,10 +517,15 @@ function persistPositions(data){
  localStorage.setItem(positionKey,JSON.stringify(next));
  positionLibrary=next;
 }
-function refreshPositionHistory(message){
- renderPositions();
+function syncPresetHistoryButtons(){
  $("position-undo").disabled=!positionPast.length;
  $("position-redo").disabled=!positionFuture.length;
+}
+// Firefox can restore button state independently of the in-memory history.
+window.addEventListener("pageshow",syncPresetHistoryButtons);
+function refreshPositionHistory(message){
+ renderPositions();
+ syncPresetHistoryButtons();
  $("position-status").textContent=message+positionLibrary.presets.length+" local presets; not physically verified.";
 }
 function storePositions(data){

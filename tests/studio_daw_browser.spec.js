@@ -167,4 +167,5 @@ test("preset history restores selection and supports retrying rejected imports",
  await page.reload();
  await expect(field("select").locator("option")).toHaveCount(3);
  await expect(field("undo")).toBeDisabled();
+ await expect(field("redo")).toBeDisabled();
 });
