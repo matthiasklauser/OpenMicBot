@@ -27,7 +27,12 @@ try{
  grid.className="field-grid";
  const feedback=document.createElement("p");
  feedback.setAttribute("role","status");
- cameraPanel.append(summary,grid,feedback);
+ const ringLabel=document.createElement("label"),ringToggle=document.createElement("input");
+ ringToggle.type="checkbox";
+ ringToggle.checked=true;
+ ringToggle.onchange=()=>redraw();
+ ringLabel.append(ringToggle,document.createTextNode(" Show selected speaker ring"));
+ cameraPanel.append(summary,grid,feedback,ringLabel);
  canvas.before(cameraPanel);
  function syncCamera(){
   for(const [key,input] of fields){
@@ -114,12 +119,16 @@ try{
  const model=api.build(config,boxes,view),targets=api.focusTargets(model,view.cutaway);
  let cableWarnings=[];try{cableWarnings=api.cableConflicts(boxes,view.cable,window.OMBCableProxyV09);}catch(error){console.warn("Cable conflict preview unavailable",error);}
  const conflicts=[...api.conflicts(boxes,view.warnings),...cableWarnings,...(view.componentPairs||[]),...(view.stopConflicts||[])];view.conflicts=conflicts;
- const choices=[...targets.map(t=>({id:t.id,label:t.id,center:t.center})),...conflicts.map(c=>({id:"conflict:"+c.id,label:"Possible conflict: "+c.id,center:c.center}))];
+ view.hideTargetRing=!ringToggle.checked;
+ const speaker=targets.find(t=>t.id==="speaker-"+view.speakerTarget);
+ const follow=speaker?[{id:"follow-speaker",label:"Follow selected speaker",center:speaker.center}]:[];
+ const choices=[...follow,...targets.map(t=>({id:t.id,label:/^speaker-\d+$/.test(t.id)?"Speaker "+(Number(t.id.slice(8))+1):t.id,center:t.center})),...conflicts.map(c=>({id:"conflict:"+c.id,label:"Possible conflict: "+c.id,center:c.center}))];
  const options=[new Option("Whole cabinet",""),...choices.map(c=>new Option(c.label,c.id))];if(focus.replaceChildren)focus.replaceChildren(...options);else{focus.textContent="";for(const option of options)focus.appendChild(option);}
  focus.value=selected;if(focus.selectedIndex<0)focus.value="";
  view.focus=choices.find(c=>c.id===focus.value)?.center||[0,0,0];
- const item=model.objects.find(o=>o.id===focus.value),conflict=conflicts.find(c=>"conflict:"+c.id===focus.value);
- inspector.textContent=item?item.id+" | "+item.type+" | center "+item.center.map(n=>n.toFixed(1)).join(", ")+" mm"+(item.size?" | dimensions "+item.size.map(n=>n.toFixed(1)).join(" × ")+" mm":"")+(item.holes?" | "+item.holes.length+" holes":""):conflict?"Possible overlap: "+conflict.id:"Select a component to inspect its reference dimensions.";
+ const item=model.objects.find(o=>o.id===(focus.value==="follow-speaker"?speaker?.id:focus.value)),conflict=conflicts.find(c=>"conflict:"+c.id===focus.value);
+ const itemLabel=item&&/^speaker-\d+$/.test(item.id)?"Speaker "+(Number(item.id.slice(8))+1):item?.id;
+ inspector.textContent=item?itemLabel+" | "+item.type+" | center "+item.center.map(n=>n.toFixed(1)).join(", ")+" mm"+(item.size?" | dimensions "+item.size.map(n=>n.toFixed(1)).join(" × ")+" mm":"")+(item.holes?" | "+item.holes.length+" holes":""):conflict?"Possible overlap: "+conflict.id:"Select a component to inspect its reference dimensions.";
  view.dimensionTarget=dimensionToggle.checked&&item?.size?item.id:null;view.selectedConflict=conflict?.id||null;dimensionLabel.hidden=false;
  inspector.hidden=false;focus.hidden=false;cutaway.hidden=false;last=[config,boxes,view];render(config,boxes,view);
  };
