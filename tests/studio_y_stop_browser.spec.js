@@ -42,3 +42,43 @@ test("blank inventory bridge preserves records and rejects collisions",async({pa
  expect(JSON.parse(await page.locator("#proxy-stock").inputValue())).toContainEqual(blank);
  });
  
+
+test("inventory protects drafts and supports undo across blank merges", async ({page})=>{
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+ const count=page.locator('[data-stock-id="controller"] [data-field="count"]');
+ const blank=page.locator('[data-stock-id="sample"]');
+ await count.fill("3");
+ await expect(page.locator("#bom-stock-export")).toBeDisabled();
+ const upload={name:"inventory.json",mimeType:"application/json",buffer:Buffer.from("[]")};
+ await page.locator("#bom-stock").setInputFiles(upload);
+ await expect(page.locator("#bom-stock-status")).toContainText("pending inventory edits");
+ await expect(count).toHaveValue("3");
+ await page.locator("#proxy-stock").fill(JSON.stringify([{id:"sample",size_mm:[10,20,30],condition:"unknown",count:1}]));
+ await page.locator("#blank-to-inventory").click();
+ await expect(page.locator("#blank-status")).toContainText("pending inventory edits");
+ await expect(count).toHaveValue("3");
+ await expect(blank).toHaveCount(0);
+ await page.locator("#bom-stock-save").click();
+ await page.locator("#blank-to-inventory").click();
+ await expect(blank).toHaveCount(1);
+ await page.locator("#bom-undo").click();
+ await expect(blank).toHaveCount(0);
+ await expect(count).toHaveValue("3");
+ await page.locator("#bom-undo").click();
+ await expect(count).toHaveValue("");
+ await page.locator("#bom-redo").click();
+ await expect(count).toHaveValue("3");
+ await count.fill("4");
+ await expect(page.locator("#bom-redo")).toBeDisabled();
+ await page.locator("#bom-discard").click();
+ await expect(count).toHaveValue("3");
+ await count.fill("5");
+ await page.locator("#bom-stock-save").click();
+ await expect(page.locator("#bom-redo")).toBeDisabled();
+ await page.locator("#bom-stock").setInputFiles(upload);
+ await expect(page.locator("#bom-stock-status")).toHaveText("Inventory imported.");
+ await expect(count).toHaveValue("");
+ await page.locator("#bom-undo").click();
+ await expect(count).toHaveValue("5");
+});
