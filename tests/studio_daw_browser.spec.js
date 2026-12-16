@@ -204,3 +204,33 @@ test("stale preset edits cannot overwrite newer stored positions",async({page})=
  await expect(field("select").locator("option")).toHaveCount(2);
  await expect(field("undo")).toBeEnabled();
 });
+
+test("exact wireframe camera controls validate and synchronize",async({page})=>{
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+ const field=k=>page.locator("#camera-number-"+k);
+ const slider=k=>page.locator("#camera-"+k);
+ for(const [key,value] of Object.entries({yaw:"-45",pitch:"15",zoom:"1.25",panX:"80",panY:"-20"})){
+  await field(key).fill(value);
+  await field(key).press("Enter");
+  await expect(slider(key)).toHaveValue(value);
+ }
+ await expect(page.locator("#view")).toHaveValue("orbit");
+ await field("zoom").fill("1.23");
+ await field("zoom").press("Enter");
+ await expect(field("zoom")).toHaveAttribute("aria-invalid","true");
+ await expect(slider("zoom")).toHaveValue("1.25");
+ await expect(page.locator("#camera-feedback")).toContainText("0.05");
+ await field("zoom").press("Escape");
+ await expect(field("zoom")).toHaveValue("1.25");
+ await slider("yaw").press("ArrowRight");
+ await expect(field("yaw")).toHaveValue("-44");
+ await field("pitch").fill("90");
+ await field("pitch").press("Tab");
+ await expect(slider("pitch")).toHaveValue("15");
+ await page.locator("#camera-reset").click();
+ await expect(field("yaw")).toHaveValue("35");
+ await expect(field("pitch")).toHaveValue("20");
+ await expect(field("zoom")).toHaveValue("1");
+ await expect(page.locator('[id^="camera-number-"][aria-invalid]')).toHaveCount(0);
+});
