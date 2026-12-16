@@ -82,3 +82,26 @@ test("inventory protects drafts and supports undo across blank merges", async ({
  await page.locator("#bom-undo").click();
  await expect(count).toHaveValue("5");
 });
+
+test("preset review reports sampled fixed stops and invalidates changed bounds",async({page})=>{
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+ await page.locator("#position-name").fill("Stop check");
+ await page.locator("#position-save").click();
+ const result=page.locator("#position-review-result");
+ await page.locator("#position-review").click();
+ await expect(result).toContainText("No fixed stops reviewed");
+ const inputs={guide_min_mm:0,guide_max_mm:300,carriage_below_mm:20,carriage_above_mm:30,travel_min_mm:40,travel_max_mm:250,lower_stop_mm:30,upper_stop_mm:260,reserve_mm:10};
+ for(const [k,v] of Object.entries(inputs))await page.locator("#stop-"+k).fill(String(v));
+ const proxy={center_x_mm:0,center_z_mm:50,carriage_width_mm:40,carriage_depth_mm:20,stop_width_mm:3000,stop_depth_mm:3000,stop_thickness_mm:1000};
+ for(const [k,v] of Object.entries(proxy))await page.locator("#proxy-"+k).fill(String(v));
+ await page.locator("#proxy-review").click();
+ await page.locator("#position-review").click();
+ await expect(result).toContainText("component:stop_");
+ const report=JSON.parse(await result.textContent());
+ expect(report.stop_bounds).toHaveLength(2);
+ expect(report.samples).toBe(121);
+ expect(report.safe_motion_approved).toBe(false);
+ await page.locator("#proxy-stop_width_mm").fill("30");
+ await expect(result).toContainText("Review the preset path again");
+});

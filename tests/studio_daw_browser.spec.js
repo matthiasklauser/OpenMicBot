@@ -26,6 +26,11 @@ test("offline DAW session preparation and mock connection lifecycle",async({page
  await expect(page.locator("#mock-status")).toContainText("0 simulated markers; no audio");
  await page.locator("#daw-clear").click();
  await expect(page.locator("#daw-status")).toContainText("Session discarded");
+ await page.locator("#mock-reset").click();
+ await expect(page.locator("#mock-status")).toContainText("Connected (mock) — 0 simulated markers");
+ await expect(page.locator("#mock-status")).toContainText("Markers cleared");
+ expect(JSON.parse(await page.locator("#daw-status").textContent())).toEqual(original);
+ expect(await page.locator("#virtual-status").textContent()).toBe(before);
  expect(errors).toEqual([]);
 });
 
