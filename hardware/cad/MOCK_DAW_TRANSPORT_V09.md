@@ -7,3 +7,5 @@ A future transport must separately establish the exact Cubase version, supported
 Studio integration: connect/disconnect and sync controls publish completed virtual capture markers. Reconnection replays the current session prefix using stable per-session indices; duplicate publication is harmless. A new or discarded session resets the in-memory marker store while preserving the mock connection preference. Transport errors are displayed separately and do not initiate movement or represent recording success. No persistence beyond the session instance.
 
 Clear mock markers resets only the local marker list and retains connection state. Sync or the next connected session update replays completed captures. Clearing markers leaves the controller and session unchanged.
+
+Publishing a validated sidecar requires a mock connection. The marker list is independent of automatic session replay. Publishing the same checkpoint twice leaves one copy. Clear sidecar markers before switching checkpoints. Publication does not record audio or send data outside Studio.

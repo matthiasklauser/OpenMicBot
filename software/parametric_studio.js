@@ -568,6 +568,32 @@ $("mock-reset").onclick=()=>{
 $("mock-sync").onclick=()=>{if(dawSession)mockSync(dawSession.status());else mockRender("Prepare a session first.");};
 let dawExchange=null;
 function exchangeAction(fn){try{fn();}catch(e){$("exchange-status").textContent=e.message;}}
+// Sidecar publication is independent of automatic live-session replay.
+let sidecarPublication=null;
+$("mock-publish").onclick=()=>{
+ const output=$("mock-publication");
+ try{
+  if(!mockTransport.status().connected)throw Error("Connect mock first.");
+  const data=exchangeCurrent();
+  if(!data.takes.length)throw Error("No capture markers in this sidecar.");
+  if(data.takes.length>1024)throw Error("Mock marker limit reached.");
+  const source=JSON.stringify(data.checkpoint);
+  if(sidecarPublication&&sidecarPublication.source!==source)
+   throw Error("Different checkpoint. Clear sidecar markers first.");
+  if(!sidecarPublication){
+   const transport=OMBMockDawTransportV09.create();
+   transport.connect();
+   for(const t of data.takes)transport.publish({id:"capture-"+t.index,index:t.index,preset:t.preset});
+   sidecarPublication={source,markers:transport.disconnect().markers};
+  }
+  output.textContent="Simulated sidecar markers: "+sidecarPublication.markers.length+". No audio.\n"+
+   sidecarPublication.markers.map(m=>(m.index+1)+". "+m.preset).join("\n");
+ }catch(e){output.textContent=e.message+(sidecarPublication?" Previous publication retained.":"");}
+};
+$("mock-clear-publication").onclick=()=>{
+ sidecarPublication=null;
+ $("mock-publication").textContent="Sidecar markers cleared.";
+};
 function exchangeCurrent(){if(!dawExchange)throw Error("Create or import a sidecar first");return dawExchange;}
 function exchangeSelect(){const t=dawExchange?.takes[Number($("exchange-take").value)];$("exchange-track").value=t?.track??"";$("exchange-label").value=t?.take??"";}
 function exchangeRender(){const d=exchangeCurrent(),el=$("exchange-take"),old=el.value;el.replaceChildren(...d.takes.map(t=>new Option((t.index+1)+": "+t.preset+" — "+t.take,String(t.index))));if(d.takes.some(t=>String(t.index)===old))el.value=old;$("exchange-project").value=d.project;exchangeSelect();$("exchange-status").textContent=d.project+" — "+d.takes.length+" virtual capture markers; no audio.";}
