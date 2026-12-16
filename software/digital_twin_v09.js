@@ -83,11 +83,20 @@ function conflicts(boxes,warnings=[]){
 function focusTargets(model,cutaway=false){
  return visibleObjects(model,cutaway).filter(o=>!o.id.startsWith("speaker-screw-")&&!o.id.startsWith("speaker-rim-")&&!model.objects.some(v=>v.id===o.id+"-visual")).map(o=>({id:o.id,center:o.center.slice()}));
 }
+function conflictDescription(hit){
+ const depth=hit.overlap_mm;
+ if(!Array.isArray(depth)||depth.length!==3||!depth.every(n=>Number.isFinite(n)&&n>=0))
+  return "Possible overlap: "+hit.id+". No axis overlap measurements available.";
+ const axes=depth.map((n,i)=>"XYZ"[i]+" "+(n>0&&n<0.01?"<0.01":n.toFixed(2))+" mm");
+ const kind=depth.includes(0)?"Bounding boxes touch":"Bounding boxes overlap";
+ return kind+": "+hit.id+". "+axes.join(", ")+". Axis-aligned bounds at the current pose. Physical contact is unverified.";
+}
 function cableConflicts(boxes,cable,proxy){
  if(!cable||!proxy)return [];
  const r=cable.diameter/2;
  const segments=cable.points.slice(1).map((b,i)=>({min:b.map((v,j)=>Math.min(v,cable.points[i][j])-r),max:b.map((v,j)=>Math.max(v,cable.points[i][j])+r)}));
- return proxy.componentOverlaps(segments,boxes).warnings.map(w=>{const b=segments[w.segment-1];return {id:"cable-"+w.segment+":"+w.component,target:"cable-"+w.segment,center:b.min.map((v,i)=>(v+b.max[i])/2),size:b.min.map((v,i)=>b.max[i]-v)};});
+ return proxy.componentOverlaps(segments,boxes).warnings.map(w=>{const b=segments[w.segment-1];return {id:"cable-"+w.segment+":"+w.component,target:"cable-"+w.segment,
+ overlap_mm:b.min.map((v,i)=>Math.min(b.max[i],boxes[w.component].max[i])-Math.max(v,boxes[w.component].min[i])),center:b.min.map((v,i)=>(v+b.max[i])/2),size:b.min.map((v,i)=>b.max[i]-v)};});
 }
 function componentPairs(boxes){
  const pairs=[];
@@ -95,7 +104,7 @@ function componentPairs(boxes){
  for(const a of ["microphone","xlr","xlr_elbow"])for(const b of ["frame","bridge"]){
  const x=boxes[a],y=boxes[b];if(!x||!y)continue;
  const min=x.min.map((v,i)=>Math.max(v,y.min[i])),max=x.max.map((v,i)=>Math.min(v,y.max[i]));
- if(min.every((v,i)=>v<=max[i]))pairs.push({id:a+":"+b,center:min.map((v,i)=>(v+max[i])/2),size:min.map((v,i)=>Math.max(1,max[i]-v))});
+ if(min.every((v,i)=>v<=max[i]))pairs.push({id:a+":"+b,overlap_mm:min.map((v,i)=>max[i]-v),center:min.map((v,i)=>(v+max[i])/2),size:min.map((v,i)=>Math.max(1,max[i]-v))});
  }
  return pairs;
 }
@@ -117,6 +126,6 @@ function motionReview(scene,contract,start,end,geometry,steps=120,extraPairs=()=
  }
  return {samples,bounds,warnings:[...warnings.values()],physically_verified:false,safe_motion_approved:false};
 }
-const api={build,visibleObjects,conflicts,focusTargets,cableConflicts,motionReview,componentPairs};
+const api={conflictDescription,build,visibleObjects,conflicts,focusTargets,cableConflicts,motionReview,componentPairs};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBDigitalTwinV09=api;
 })(this);
