@@ -128,6 +128,10 @@
 <p class="helper">Blank counts and lengths are unknown. Only inspected records with evidence are used for matching.</p>
 <div id="bom-editor"></div>
 <button id="bom-stock-save" type="button">Apply inventory edits</button>
+<button id="bom-discard" type="button" disabled>Discard pending edits</button>
+<button id="bom-undo" type="button" disabled>Undo inventory change</button>
+<button id="bom-redo" type="button" disabled>Redo inventory change</button>
+<p>Undo covers the last 20 inventory changes in this session. Loading a construction clears inventory history.</p>
 <button id="bom-stock-export" type="button">Export inventory JSON</button>
 <p id="bom-stock-status" role="status"></p>
 </details>
