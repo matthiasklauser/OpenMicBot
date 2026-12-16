@@ -29,3 +29,5 @@ Blank register can be explicitly saved/restored in browser local storage and exp
 Main inventory now accepts optional three-axis blank dimensions and unverified material labels. Explicit load/apply controls transfer measured blanks between the working register and main inventory; apply never deletes unrelated inventory or overwrites non-blank IDs. Export main inventory or construction review to retain applied records. Material labels do not establish strength or suitability. Fusion script manifest and installation instructions are provided; runtime remains unverified.
 
 Technical wireframe views show cyan mounting-hole rings and axes derived from the same world-space CAD manifest. Invalid or incomplete hole dimensions suppress the guides. These are outlines only, not boolean cutouts in the WebGL twin or approved fasteners.
+
+WebGL twin receives mounting ring guides from the same manifest as technical views. Rings are surface markers, not cutouts or fasteners. The illustrative material selector changes appearance and adds an unverified material label to CAD JSON; no structural properties are inferred.
