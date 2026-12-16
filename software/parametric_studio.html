@@ -35,7 +35,9 @@
 <label for="view">Camera view
 <select id="view"><option value="studio">Recording studio</option><option value="product">Textured product</option><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option><option value="orbit">Adjustable 3D orbit</option></select>
 </label>
-<label for="target">Speaker target<select id="target"></select></label>
+<label for="target">Speaker target<select id="target" aria-describedby="target-info"></select></label>
+<button type="button" id="target-center">Recenter virtual position</button>
+<p class="helper" role="status" id="target-info"></p>
 <label for="mic">Microphone
 <select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select>
 </label>
