@@ -58,5 +58,40 @@ test("checkpoint round trip and invalid import preserve virtual controller",asyn
  expect(await page.locator("#virtual-status").textContent()).toBe(before);
  await page.locator("#mock-connect").click();
  await expect(page.locator("#mock-status")).toContainText("0 simulated markers; no audio");
+ await page.locator("#mock-reset").click();
+ await expect(page.locator("#mock-status")).toContainText("Connected (mock) — 0 simulated markers");
+ await expect(page.locator("#mock-status")).toContainText("Markers cleared");
+ expect(JSON.parse(await page.locator("#daw-status").textContent())).toEqual(original);
+ expect(await page.locator("#virtual-status").textContent()).toBe(before);
  expect(errors).toEqual([]);
+});
+
+test("mock sidecar publication is idempotent and isolates checkpoints",async({page})=>{
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+ const publish=page.locator("#mock-publish"),output=page.locator("#mock-publication");
+ await publish.click();
+ await expect(output).toContainText("Connect mock first");
+ await page.locator("#mock-connect").click();
+ async function load(name){
+  const data=await page.evaluate(name=>{
+   const p=window.OMBPositionPresetsV09,c=window.OMBSessionCheckpointV09;
+   const library={schema:p.schema,presets:[{id:"a",name:"A",pose:{x:0,y:0,z:0,a:0}},{id:"b",name:"B",pose:{x:1,y:0,z:0,a:0}}]};
+   const status={session:{schema:"openmicbot.virtual-daw-session.v0.9",name,sequence:["a","b"]},index:1,pending:null,results:[{preset:"a",audio_recorded:false}]};
+   return window.OMBDawExchangeV09.create("Demo",c.create(status,library,p),p,c);
+  },name);
+  await page.locator("#exchange-import").setInputFiles({name:"demo.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))});
+  await expect(page.locator("#exchange-import")).toHaveValue("");
+ }
+ await load("First");
+ await publish.click();
+ await publish.click();
+ await expect(output).toContainText("Simulated sidecar markers: 1");
+ await load("Second");
+ await publish.click();
+ await expect(output).toContainText("Different checkpoint");
+ await page.locator("#mock-clear-publication").click();
+ await publish.click();
+ await expect(output).toContainText("Simulated sidecar markers: 1");
+ await expect(page.locator("#mock-status")).toContainText("0 simulated markers");
 });
