@@ -41,7 +41,7 @@ try{
  ]){
   const wrapper=document.createElement("label"),input=document.createElement("input");
   wrapper.textContent=label;
-  Object.assign(input,{id:"twin-camera-"+key,type:"number",required:true,min:String(min),max:String(max),step:"any"});
+  Object.assign(input,{id:"twin-camera-"+key,autocomplete:"off",type:"number",required:true,min:String(min),max:String(max),step:"any"});
   wrapper.append(input);
   grid.append(wrapper);
   fields.set(key,input);
@@ -61,10 +61,51 @@ try{
    if(e.key==="Escape"){e.preventDefault();input.value=String(camera[key]);feedback.textContent="";}
   };
  }
+ const storageKey="openmicbot.twin-camera.v1";
+ const storageNote=document.createElement("p");
+ storageNote.className="helper";
+ storageNote.textContent="Camera angles, zoom and offsets are saved in this browser. Reset 3D camera clears them.";
+ cameraPanel.append(storageNote);
+ const normalNote=storageNote.textContent;
+ try{
+  const raw=localStorage.getItem(storageKey);
+  if(raw!==null){
+   const saved=JSON.parse(raw);
+   const valid=saved && [...fields].every(([key,input])=>
+    Number.isFinite(saved[key]) && saved[key]>=Number(input.min) && saved[key]<=Number(input.max));
+   if(!valid)throw new Error("Invalid saved camera");
+   for(const key of fields.keys())camera[key]=saved[key];
+  }
+ }catch{
+  storageNote.textContent="Saved camera unavailable. Using defaults.";
+ }
+ let previous=JSON.stringify(camera),pending=false,timer;
+ function flushCamera(){
+  clearTimeout(timer);
+  if(!pending)return;
+  pending=false;
+  try{
+   if(previous===JSON.stringify(defaults))localStorage.removeItem(storageKey);
+   else localStorage.setItem(storageKey,previous);
+   storageNote.textContent=normalNote;
+  }catch{
+   storageNote.textContent="Camera changes could not be saved in this browser.";
+  }
+ }
+ function scheduleCameraSave(){
+  const current=JSON.stringify(camera);
+  if(current===previous)return;
+  previous=current;
+  pending=true;
+  clearTimeout(timer);
+  timer=setTimeout(flushCamera,200);
+ }
+ window.addEventListener("pagehide",flushCamera);
  const render=window.OMBTwinRender;
  window.OMBTwinRender=(config,boxes,view)=>{
  if(Math.abs(camera.yaw)>180)camera.yaw=((camera.yaw+180)%360+360)%360-180;
  for(const key of Object.keys(camera))camera[key]=Number(camera[key].toFixed(6));
+ scheduleCameraSave();
  Object.assign(view,camera);
  cameraPanel.hidden=reset.hidden=false;
  syncCamera();
@@ -86,7 +127,7 @@ try{
  const originalRender=window.OMBTwinRender,originalHide=window.OMBTwinHide;
  window.OMBTwinRender=(...args)=>{originalRender(...args);reset.hidden=canvas.hidden;};
  window.OMBTwinHide=()=>{originalHide();reset.hidden=true;inspector.hidden=true;dimensionLabel.hidden=true;};
- reset.onclick=()=>{if(!last)return;Object.assign(camera,defaults);feedback.textContent="";focus.value="";redraw();};
+ reset.onclick=()=>{if(!last)return;Object.assign(camera,defaults);previous=JSON.stringify(camera);pending=true;flushCamera();feedback.textContent="";focus.value="";redraw();};
  canvas.tabIndex=0;canvas.setAttribute("aria-label","3D preview. Arrow keys rotate, plus and minus zoom, Home resets.");
  canvas.addEventListener("keydown",e=>{if(!last)return;const v=camera;switch(e.key){case "ArrowLeft":v.yaw-=5;break;case "ArrowRight":v.yaw+=5;break;case "ArrowUp":v.pitch=Math.min(80,v.pitch+5);break;case "ArrowDown":v.pitch=Math.max(-80,v.pitch-5);break;case "+":case "=":v.zoom=Math.min(4,v.zoom*1.1);break;case "-":v.zoom=Math.max(.4,v.zoom/1.1);break;case "Home":reset.click();e.preventDefault();return;default:return;}e.preventDefault();redraw();});
  canvas.style.touchAction="none";
