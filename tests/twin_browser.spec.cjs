@@ -47,3 +47,43 @@ test("precise camera values survive scene redraws and stay separate from wirefra
  await expect(yaw).toHaveValue("35");
  await expect(zoom).toHaveValue("1");
 });
+
+test("3D camera persists edits, clears reset and rejects invalid stored values",async({page})=>{
+ const key="openmicbot.twin-camera.v1";
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ const canvas=page.locator("#twin-canvas"),yaw=page.locator("#twin-camera-yaw");
+ await expect(canvas).toBeVisible({timeout:30000});
+ await canvas.press("ArrowRight");
+ await page.reload();
+ await expect(yaw).toHaveValue("40");
+ await canvas.press("Home");
+ await page.reload();
+ await expect(yaw).toHaveValue("35");
+ expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
+ await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({yaw:15,pitch:100,zoom:1,panX:0,panY:0})),key);
+ await page.reload();
+ await expect(yaw).toHaveValue("35");
+ await expect(page.locator("#twin-camera-pitch")).toHaveValue("20");
+ await canvas.press("ArrowLeft");
+ await expect(yaw).toHaveValue("30");
+});
+
+test("3D camera keeps working when camera storage is blocked",async({page})=>{
+ await page.addInitScript(()=>{
+  for(const name of ["getItem","setItem","removeItem"]){
+   const original=Storage.prototype[name];
+   Storage.prototype[name]=function(key,...args){
+    if(key==="openmicbot.twin-camera.v1")throw new DOMException("Blocked","SecurityError");
+    return original.call(this,key,...args);
+   };
+  }
+ });
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ const canvas=page.locator("#twin-canvas");
+ await expect(canvas).toBeVisible({timeout:30000});
+ await canvas.press("ArrowRight");
+ await expect(page.locator("#twin-camera-yaw")).toHaveValue("40");
+ await expect(page.getByText("Camera changes could not be saved in this browser.")).toHaveCount(1);
+ await canvas.press("Home");
+ await expect(page.locator("#twin-camera-yaw")).toHaveValue("35");
+});
