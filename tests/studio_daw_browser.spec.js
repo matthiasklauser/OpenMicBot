@@ -129,3 +129,42 @@ test("keyboard jumps and preset saving without randomUUID",async({page})=>{
  await page.reload();
  await expect(page.locator("#position-select option")).toHaveCount(2);
 });
+
+test("preset history restores selection and supports retrying rejected imports",async({page})=>{
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+ const field=id=>page.locator("#position-"+id);
+ const save=async name=>{
+  await field("name").fill(name);
+  await field("save").click();
+ };
+ await save("Near");
+ await save("Far");
+ await page.locator("#daw-b").selectOption({label:"Far"});
+ const far=await field("select").inputValue();
+ page.on("dialog",dialog=>dialog.accept());
+ await field("remove").click();
+ await expect(field("select").locator("option")).toHaveCount(1);
+ await field("undo").click();
+ await expect(field("select")).toHaveValue(far);
+ await expect(page.locator("#daw-b")).toHaveValue(far);
+ await field("redo").click();
+ await expect(field("select").locator("option")).toHaveCount(1);
+ await field("undo").click();
+ const file={name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{}")};
+ for(let i=0;i<2;i++){
+  await field("status").evaluate(el=>el.textContent="");
+  await field("import").setInputFiles(file);
+  await expect(field("status")).toContainText("Invalid preset library");
+  await expect(field("import")).toHaveValue("");
+ }
+ await expect(field("redo")).toBeEnabled();
+ await save("Center");
+ await expect(field("redo")).toBeDisabled();
+ await field("import").setInputFiles({...file,buffer:Buffer.from(JSON.stringify({schema:"openmicbot.position-presets.v0.9",presets:[]}))});
+ await expect(field("select").locator("option")).toHaveCount(0);
+ await field("undo").click();
+ await page.reload();
+ await expect(field("select").locator("option")).toHaveCount(3);
+ await expect(field("undo")).toBeDisabled();
+});
