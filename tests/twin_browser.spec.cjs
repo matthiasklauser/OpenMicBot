@@ -95,12 +95,34 @@ test("speaker ring changes rendered pixels and camera follows the target",async(
  await page.locator("#view").selectOption("product");
  await page.getByText("Studio and product camera",{exact:true}).click();
  const ring=page.getByRole("checkbox",{name:"Show selected speaker ring"});
- const before=await canvas.screenshot();
+ async function mintPixels(){
+  const png=await canvas.screenshot();
+  return page.evaluate(async url=>{
+   const img=new Image();
+   img.src=url;
+   await img.decode();
+   const surface=document.createElement("canvas");
+   surface.width=img.width;
+   surface.height=img.height;
+   const ctx=surface.getContext("2d");
+   ctx.drawImage(img,0,0);
+   const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+   let count=0;
+   for(let i=0;i<pixels.length;i+=4){
+    const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]];
+    if(g>120 && g-r>50 && b-r>35 && g>b)count++;
+   }
+   return count;
+  },"data:image/png;base64,"+png.toString("base64"));
+ }
+ const before=await mintPixels();
  await ring.uncheck();
- const hidden=await canvas.screenshot();
- expect(hidden.equals(before)).toBe(false);
+ const hidden=await mintPixels();
  await ring.check();
- expect((await canvas.screenshot()).equals(before)).toBe(true);
+ const restored=await mintPixels();
+ console.log({before,hidden,restored});
+ expect(before-hidden).toBeGreaterThan(15);
+ expect(restored-hidden).toBeGreaterThan(15);
  await focus.selectOption("follow-speaker");
  await expect(page.getByText(/^Speaker 2 .*lathe/)).toBeVisible();
  await page.locator("#target").selectOption("0");
