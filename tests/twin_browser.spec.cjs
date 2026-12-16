@@ -18,3 +18,32 @@ test("offline twin camera and motion report",async({page})=>{
 });
 
 test("preset persistence and virtual protocol controls",async({page})=>{const errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");await page.locator("#position-name").fill("Test A");await page.locator("#position-save").click();await expect(page.locator("#position-select option")).toHaveCount(1);await page.locator("#position-name").fill("Test B");await page.locator("#position-save").click();await page.reload();await expect(page.locator("#position-select option")).toHaveCount(2);await page.locator("#virtual-home").click();await expect(page.locator("#virtual-status")).toContainText('"state": "idle"');await page.locator("details").filter({has:page.locator("#virtual-query")}).evaluateAll(nodes=>nodes.forEach(node=>node.open=true));await page.locator("#virtual-query").click();await expect(page.locator("#virtual-response")).toContainText('"ok": true');await page.locator("#daw-a").selectOption({label:"Test A"});await page.locator("#daw-b").selectOption({label:"Test B"});await page.locator("#daw-load").click();await expect(page.locator("#daw-status")).toContainText("A/B/A");await page.locator("#daw-capture").click();await expect(page.locator("#daw-status")).toContainText("No pending capture");expect(errors).toEqual([]);});
+
+test("precise camera values survive scene redraws and stay separate from wireframe",async({page})=>{
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ const canvas=page.locator("#twin-canvas"),view=page.locator("#view");
+ await expect(canvas).toBeVisible({timeout:30000});
+ const panel=page.locator("details").filter({has:page.locator("#twin-camera-yaw")});
+ await panel.locator("summary").click();
+ const yaw=page.locator("#twin-camera-yaw"),zoom=page.locator("#twin-camera-zoom");
+ await yaw.fill("178");
+ await yaw.press("Enter");
+ await canvas.press("ArrowRight");
+ await expect(yaw).toHaveValue("-177");
+ await zoom.fill("5");
+ await zoom.press("Enter");
+ await expect(zoom).toHaveValue("1");
+ await expect(panel.getByRole("status")).toContainText("Previous value restored");
+ await zoom.fill("1.45");
+ await zoom.press("Enter");
+ await view.selectOption("product");
+ await expect(zoom).toHaveValue("1.45");
+ await view.selectOption("orbit");
+ await expect(panel).toBeHidden();
+ await expect(page.locator("#camera-number-yaw")).toHaveValue("35");
+ await view.selectOption("studio");
+ await expect(yaw).toHaveValue("-177");
+ await canvas.press("Home");
+ await expect(yaw).toHaveValue("35");
+ await expect(zoom).toHaveValue("1");
+});
