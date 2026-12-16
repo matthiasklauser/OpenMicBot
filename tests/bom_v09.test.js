@@ -78,3 +78,28 @@ const short=b.driveMotionPlan({...kin,travel:1},50);assert.equal(short.profile,"
 
 const syncStart={x:0,y:0,z:0,a:0},syncEnd={x:100,y:-50,z:0,a:90},syncLimits=Object.fromEntries(["x","y","z","a"].map(k=>[k,{speed:10,acceleration:50,steps_per_unit:80}]));
 const sync=b.synchronizedMotion(syncStart,syncEnd,syncLimits);assert.deepEqual(sync.samples[120].pose,syncEnd);assert.equal(sync.samples[120].relative_steps.y,-4000);assert.ok(Math.abs(sync.duration_s-10.2)<1e-9);assert.ok(sync.samples.every(p=>Object.values(p.velocity).every(v=>Math.abs(v)<=10+1e-9)));assert.throws(()=>b.synchronizedMotion(syncStart,syncStart,syncLimits));
+
+{
+ const {conflictDescription}=require("../software/digital_twin_v09.js");
+ const pose={x:0,y:0,z:0,a:0};
+ const probe=z=>({probe:{min:[-1,-1,z],max:[1,1,6]}});
+ const plates=[records[1]];
+ const drives=[{...drive,frame:"world",center:[0,0,0],size:[10,10,6]}];
+ for(const z of [3.25,3,2.875]){
+  const boxes=probe(z);
+  const review=b.driveReview(drives,[],pose,boxes);
+  const hits=b.plateConflicts(plates,pose,boxes);
+  assert.equal(b.plateClearances(plates,pose,boxes)[0].distance_mm,Math.max(0,z-3));
+  assert.equal(review.clearances[0].distance_mm,Math.max(0,z-3));
+  for(const pairs of [hits,review.pairs]){
+   assert.equal(pairs.length,z>3?0:1);
+   if(z>3)continue;
+   assert.deepEqual(pairs[0].overlap_mm,[2,2,3-z]);
+   assert.equal(pairs[0].size[2],1);
+   assert.match(conflictDescription(pairs[0]),z===3?/touch:/ : /Z 0.13 mm/);
+  }
+ }
+ const pair=b.plateConflicts([...plates,{...plates[0],id:"M-03",center:[0,0,6]}],pose,{});
+ assert.equal(pair.length,1);
+ assert.equal(pair[0].overlap_mm[2],0);
+}

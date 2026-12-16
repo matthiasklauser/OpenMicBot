@@ -88,16 +88,35 @@ function plateBounds(p){
  const a=p.yaw*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),half=[(p.width*c+p.thickness*s)/2,p.height/2,(p.width*s+p.thickness*c)/2];
  return {min:p.center.map((v,i)=>v-half[i]),max:p.center.map((v,i)=>v+half[i])};
 }
+function compareBounds(id,a,b){
+ const min=a.min.map((v,i)=>Math.max(v,b.min[i]));
+ const max=a.max.map((v,i)=>Math.min(v,b.max[i]));
+ const depth=max.map((v,i)=>v-min[i]);
+ const distance=Math.hypot(...depth.map(v=>Math.max(0,-v)));
+ const clearance={id,distance_mm:distance,verified:false};
+ // A touching axis has zero depth. Only the visible marker has a 1 mm minimum.
+ const pair=distance===0?{
+  id,overlap_mm:depth,center:min.map((v,i)=>(v+max[i])/2),
+  size:depth.map(v=>Math.max(1,v))
+ }:null;
+ return {clearance,pair};
+}
+function visitPlatePairs(records,pose,boxes,visit){
+ const plates=placedAssembly(records,0,pose).plates;
+ const bounds=plates.map(plateBounds);
+ plates.forEach((plate,i)=>{
+  for(const [id,b] of Object.entries(boxes))visit(compareBounds(plate.id+":"+id,bounds[i],b));
+  for(let j=i+1;j<plates.length;j++)visit(compareBounds(plate.id+":"+plates[j].id,bounds[i],bounds[j]));
+ });
+}
 function plateClearances(records,pose,boxes){
- const plates=placedAssembly(records,0,pose).plates,rows=[];
- const measure=(id,a,b)=>{const gaps=a.min.map((v,i)=>Math.max(0,v-b.max[i],b.min[i]-a.max[i]));rows.push({id,distance_mm:Math.hypot(...gaps),verified:false});};
- for(let i=0;i<plates.length;i++){const p=plates[i],a=plateBounds(p);for(const [id,b] of Object.entries(boxes))measure(p.id+":"+id,a,b);for(let j=i+1;j<plates.length;j++)measure(p.id+":"+plates[j].id,a,plateBounds(plates[j]));}
+ const rows=[];
+ visitPlatePairs(records,pose,boxes,({clearance})=>rows.push(clearance));
  return rows.sort((a,b)=>a.distance_mm-b.distance_mm||a.id.localeCompare(b.id));
 }
 function plateConflicts(records,pose,boxes){
- const plates=placedAssembly(records,0,pose).plates,results=[];
- const overlap=(id,a,b)=>{const min=a.min.map((v,i)=>Math.max(v,b.min[i])),max=a.max.map((v,i)=>Math.min(v,b.max[i]));if(min.every((v,i)=>v<=max[i]))results.push({id,center:min.map((v,i)=>(v+max[i])/2),size:min.map((v,i)=>Math.max(1,max[i]-v))});};
- for(let i=0;i<plates.length;i++){const p=plates[i],a=plateBounds(p);for(const [id,b] of Object.entries(boxes))overlap(p.id+":"+id,a,b);for(let j=i+1;j<plates.length;j++)overlap(p.id+":"+plates[j].id,a,plateBounds(plates[j]));}
+ const results=[];
+ visitPlatePairs(records,pose,boxes,({pair})=>{if(pair)results.push(pair);});
  return results;
 }
 function rigReferenceScad(records,pose,boxes){
@@ -120,7 +139,11 @@ function driveBounds(records,pose){
 }
 function driveReview(records,plates,pose,boxes,enclosure){
  const own=driveBounds(records,pose),others={...boxes,...Object.fromEntries(placedAssembly(plates,0,pose).plates.map(p=>[p.id,plateBounds(p)]))},pairs=[],clearances=[];
- const compare=(id,a,b)=>{const min=a.min.map((v,i)=>Math.max(v,b.min[i])),max=a.max.map((v,i)=>Math.min(v,b.max[i])),distance=Math.hypot(...min.map((v,i)=>Math.max(0,v-max[i])));clearances.push({id,distance_mm:distance,verified:false});if(distance===0)pairs.push({id,center:min.map((v,i)=>(v+max[i])/2),size:min.map((v,i)=>Math.max(1,max[i]-v))});};
+ const compare=(id,a,b)=>{
+  const {clearance,pair}=compareBounds(id,a,b);
+  clearances.push(clearance);
+  if(pair)pairs.push(pair);
+ };
  const entries=Object.entries(own);
  for(let i=0;i<entries.length;i++){const [id,a]=entries[i];for(const [other,b] of Object.entries(others))compare(id+":"+other,a,b);for(const [other,b] of entries.slice(i+1))compare(id+":"+other,a,b);}
  return {bounds:own,pairs,clearances:clearances.sort((a,b)=>a.distance_mm-b.distance_mm||a.id.localeCompare(b.id)),verified:false};
