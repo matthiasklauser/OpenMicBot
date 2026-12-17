@@ -56,7 +56,74 @@ function renderCapsuleOffset(){
 }
 function renderPose(){
  const el=$("pose");el.replaceChildren();
- for(const a of keys)el.append(field(a,pose[a],v=>{pose[a]=v},a==="a"?1:1));
+ const labels={x:"X horizontal (mm)",y:"Y height (mm)",z:"Z depth (mm)",a:"A yaw (degrees)"};
+ for(const axis of keys){
+  const row=field(axis,pose[axis],value=>{pose[axis]=value});
+  row.firstChild.textContent=labels[axis];
+  const input=row.querySelector("input");
+  input.id="pose-"+axis;
+  const group=document.createElement("div");
+  group.className="axis-control";
+  row.htmlFor=input.id;
+  group.append(row);
+  for(const delta of [-1,1]){
+   const button=document.createElement("button");
+   button.type="button";
+   button.textContent=delta<0?"-":"+";
+   button.setAttribute("aria-label",(delta<0?"Decrease ":"Increase ")+labels[axis]);
+   button.onclick=()=>{
+    input.value=Number((pose[axis]+delta).toFixed(8));
+    input.dispatchEvent(new Event("change"));
+   };
+   group.append(button);
+  }
+  el.append(group);
+ }
+}
+
+// The nominal pickup axis is local -Z rotated about +Y. Project onto z=0.
+function drawAim([x,y,z]){
+ const a=pose.a*Math.PI/180, sin=Math.sin(a),cos=Math.cos(a);
+ const speaker=lastTarget===""?null:config.speakers[Number(lastTarget)];
+ const hit=cos>1e-8 && z>=0 ? x-z*sin/cos : null;
+ const ctx=$("aim-map").getContext("2d");
+ ctx.save();
+ ctx.scale(2,2);
+ ctx.clearRect(0,0,360,135);
+ ctx.font="bold 12px system-ui";ctx.textAlign="center";
+ ctx.fillStyle="#e1edf2";
+ ctx.fillText("Speaker front",90,17);ctx.fillText("Mic from above",270,17);
+ const mint="#83efce",copper="#ffba80";
+ function line(x1,y1,x2,y2,color,width=1){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+  ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ }
+ const fmt=v=>String(Math.round(v*10)/10);
+ let message="Select a speaker to see the aim point.";
+ if(speaker){
+  const dx=hit===null?0:hit-speaker.x,dy=y-speaker.y;
+  const radius=speaker.diameter/2;
+  const scale=46/Math.max(radius,Math.abs(dx),Math.abs(dy),1);
+  ctx.strokeStyle="#93b3c5";
+  for(const r of [radius,radius*0.28]){
+   ctx.beginPath();ctx.arc(90,78,r*scale,0,2*Math.PI);ctx.stroke();
+  }
+  line(83,78,97,78,"#93b3c5");line(90,71,90,85,"#93b3c5");
+  if(hit!==null){
+   const u=90+dx*scale,v=78-dy*scale;
+   ctx.fillStyle=Math.hypot(dx,dy)>radius?copper:mint;
+   ctx.beginPath();ctx.arc(u,v,5,0,2*Math.PI);ctx.fill();
+   message=(Math.hypot(dx,dy)>radius?"Outside speaker":"Aim from center")+" · X "+fmt(dx)+" mm · Y "+fmt(dy)+" mm";
+  }else message="No forward intersection with the grille.";
+ }
+ line(191,29,349,29,"#93b3c5",3);
+ ctx.translate(270,78);ctx.rotate(-a);
+ line(0,38,0,5,"#afc1d0",12);
+ line(0,10,0,0,copper,17);
+ line(0,0,0,-42,mint,3);
+ line(-7,-33,0,-43,mint,3);line(7,-33,0,-43,mint,3);
+ ctx.restore();
+ $("aim-readout").textContent=message;
 }
 function syncSpeakerTarget(){
  lastTarget=$("target").value;
@@ -122,7 +189,7 @@ function draw(){refreshBomIfChanged();
  const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
  const e=config.enclosure,s=config.structure,mode=$("view").value;
  const valid=OMBConfig.validate(config);const status=$("status");
- if(valid.length){status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
+ if(valid.length){$("aim-map").getContext("2d").clearRect(0,0,720,270);$("aim-readout").textContent="Check cabinet settings.";status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
  const W=e.width/2,H=e.height/2,D=e.depth;
  const maxW=(mode==="side"?D:mode==="top"?e.width:mode==="front"?e.width:e.width+.55*D);
  const maxH=(mode==="top"?D:mode==="front"?e.height:mode==="side"?e.height:e.height+.2*D);
@@ -139,6 +206,7 @@ function draw(){refreshBomIfChanged();
  if(mode!=="side"&&mode!=="top")config.speakers.forEach((sp,i)=>{polygon(ring.map(a=>[sp.x+sp.diameter/2*Math.cos(a),sp.y+sp.diameter/2*Math.sin(a),1]),"#668e9b",String(i)===lastTarget?"#4d879333":"#485a6330")});
  const scene=sceneForCurrent();
  const report=OMBGeometryV09.sceneCheck(scene,OMBGeometryContractV09,pose);
+ drawAim(report.capsule_world_mm);
  const boxes=report.aabbs_mm;
  let stopHits=[];
  $("proxy-overlap").textContent="No fixed stop overlap review.";

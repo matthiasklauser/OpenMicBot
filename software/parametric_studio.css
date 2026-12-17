@@ -65,3 +65,41 @@ h2[tabindex="-1"],#position-name{scroll-margin-top:16px}
 .tool-group textarea{width:100%;max-width:100%}
 .tool-group button{margin:3px 0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Keep the aim view and its controls together at every width. */
+.omb-app-header img{max-width:210px;height:auto}
+header .omb-app-header{margin-bottom:6px;padding:0}
+header .intro{margin:4px 0}
+.studio-jumps a:first-child{background:var(--accent);color:var(--bg)}
+.aim-select{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:end}
+.aim-select label{min-width:0;margin:0;grid-row:1}
+#target-info{font-size:12px;margin:0;line-height:1.3}
+#aim-map{margin-top:10px;background:var(--bg)}
+#aim-readout{font-size:13px;font-weight:600;margin:6px 0;color:var(--accent)}
+#pose{gap:6px 10px}
+.axis-control{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:3px;align-items:end}
+.axis-control label{display:contents}
+.axis-control span{grid-column:1/-1;font-size:13px}
+.axis-control button,.axis-control input{padding:4px;height:42px;text-align:center}
+.axis-control input{grid-column:2;grid-row:2;appearance:textfield}
+.axis-control button{font-size:19px}
+.axis-control input::-webkit-inner-spin-button{appearance:none}
+@media(max-width:1050px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .grid>aside{display:contents}
+ .panel[aria-labelledby="position-title"]{order:-1}
+ #aim-map{max-width:440px;margin:10px auto 0}
+}
+@media(max-width:620px){
+ header .omb-header-copy,header .intro{display:none}
+ header .omb-app-header img{width:148px}
+ .studio-jumps a{padding:4px 8px;min-height:36px;font-size:13px}
+ .studio-jumps{margin:8px 0}
+ .grid .panel{margin-bottom:0}
+ #pose{gap:6px}
+ .axis-control{grid-template-columns:32px minmax(0,1fr) 32px}
+}
+canvas[hidden]{display:none}
+@media(max-width:1050px){
+ .grid>aside>.panel,.grid>.preview{grid-column:1/-1}
+ .grid>aside>.panel[aria-labelledby="position-title"]{grid-row:1}
+}
