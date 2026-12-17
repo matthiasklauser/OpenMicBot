@@ -447,7 +447,7 @@ function syncSpeakerTarget(){
  hint.textContent=tr("Tap a speaker to select it","Tryck på en högtalare för att välja");
  if(config.speakers.length>1)$("speaker-caption").append(hint);
  $("target-info").textContent=sp
-  ? "Speaker "+(Number(lastTarget)+1)+" center: X "+sp.x+" mm, Y "+sp.y+" mm. Preview only."
+  ? tr("Speaker ","Högtalare ")+(Number(lastTarget)+1)+tr(" center: X "," mittpunkt: X ")+sp.x+" mm, Y "+sp.y+tr(" mm. Preview only."," mm. Endast simulering.")
   : "Choose a speaker to center the virtual position.";
 }
 function renderTargets(){
