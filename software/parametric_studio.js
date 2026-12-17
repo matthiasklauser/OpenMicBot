@@ -1088,6 +1088,7 @@ const favoriteKey=positionKey+".favorites";
 let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]"));}catch{}
 const slots={a:null,b:null};
+const takes=createTakeLibrary({tr,read:()=>positionLibrary,store:storePositions,redraw:renderCards,download:downloadBom});
 function previewSaved(p){
  if(recordingLocked)return;
  const review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);
@@ -1138,7 +1139,7 @@ function renderCards(){
   button.textContent=tr("Show ","Visa ")+key.toUpperCase()+(preset?" · "+preset.name:"");
   button.onclick=()=>previewSaved(preset);
  }
- for(const p of presets){
+ for(const p of takes.filter(presets)){
   const card=document.createElement("div");
   card.className="position-card";
   function button(text,label,action){
@@ -1193,11 +1194,12 @@ function renderCards(){
    });
    assign.dataset.assign=key;assign.setAttribute("aria-pressed",String(slots[key]===p.id));
   }
-  cards.append(card);
+  cards.append(takes.decorate(card,p));
  }
 }
 $("quick-save").onclick=()=>{
  if(!validatePose()||$("quick-save").disabled||OMBConfig.validate(config).length)return;
+ takes.begin();
  $("save-name").value=$("mic").value+" · "+speakerName(Number(lastTarget))+" · "+pose.a+"° · "+pose.z+" mm";
  $("save-favorite").checked=false;
  $("save-error").textContent="";
@@ -1208,21 +1210,22 @@ $("quick-save").onclick=()=>{
 };
 $("cancel-save").onclick=()=>$("save-dialog").close();
 $("save-name").onkeydown=e=>{if(e.key==="Enter")$("confirm-save").click();};
-$("confirm-save").onclick=()=>{
+$("confirm-save").onclick=async()=>{
  const name=$("save-name").value.trim();
  if(!name){$("save-error").textContent=tr("Enter a name.","Ange ett namn.");return;}
+ const editing=takes.editing;
  try{
-  const id=newPositionId();
-  storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},...(lastTarget===""?{}:{speaker:Number(lastTarget)}),context:positionContext()}));
+  const id=await takes.commit({id:newPositionId(),name,pose:{...pose},...(lastTarget===""?{}:{speaker:Number(lastTarget)}),context:positionContext()});
+  if(!id)return;
   $("position-select").value=id;
-  if($("save-favorite").checked){
+  if(!editing&&$("save-favorite").checked){
    favorites.add(id);
    try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));}catch{}
    renderCards();
   }
   $("save-dialog").close();
   workspace.highlight(-1);
-  $("quick-feedback").textContent=tr("Saved on this device: ","Sparad på den här enheten: ")+name;
+  $(editing?"position-status":"quick-feedback").textContent=tr("Saved on this device: ","Sparad på den här enheten: ")+name;
  }catch(error){$("save-error").textContent=error.message;}
 };
 
@@ -1307,7 +1310,7 @@ $("position-review-export").onclick=()=>positionAction(()=>{const r=presetPath(p
 $("position-queue").onclick=()=>positionAction(()=>{const p=selectedPosition(),review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);if(!review.compatible)throw Error(review.warnings.join("; "));const c=virtualCurrent().snapshot();if(c.state!=="idle"||c.queued!==0||!c.pose)throw Error("Home virtual controller and finish its queue before preset review");const r=presetPath(c.pose,p);showPresetPath(r);if(r.geometry.warnings.length)throw Error("Sampled geometry warnings; preset not queued");if(r.cable?.warnings.length)throw Error("Sampled dynamic cable warnings; preset not queued");virtualAction("Preset "+p.name,()=>virtualCommand("enqueue",{target:p.pose}));});
 $("position-remove").onclick=()=>positionAction(()=>{const p=selectedPosition();if(window.confirm("Delete preset "+p.name+"?"))storePositions(OMBPositionPresetsV09.remove(positionLibrary,p.id));});
 $("position-export").onclick=()=>positionAction(()=>downloadBom(JSON.stringify(positionLibrary,null,2),"openmicbot-positions.json","application/json"));
-$("position-import").onchange=()=>{const input=$("position-import"),file=input.files[0];if(!file)return;input.value="";if(file.size>262144){$("position-status").textContent="Preset file too large.";input.value="";return;}const reader=new FileReader();reader.onload=()=>!recordingLocked&&positionAction(()=>{const next=OMBPositionPresetsV09.validate(JSON.parse(reader.result));if(window.confirm("Replace local preset library?"))storePositions(next);});reader.onerror=()=>{$("position-status").textContent="Could not read preset file.";input.value="";};reader.readAsText(file);};
+$("position-import").onchange=()=>{const input=$("position-import"),file=input.files[0];if(!file)return;input.value="";if(file.size>16777216){$("position-status").textContent="Preset file too large.";input.value="";return;}const reader=new FileReader();reader.onload=()=>!recordingLocked&&positionAction(()=>{const next=OMBPositionPresetsV09.validate(JSON.parse(reader.result));if(window.confirm("Replace local preset library?"))storePositions(next);});reader.onerror=()=>{$("position-status").textContent="Could not read preset file.";input.value="";};reader.readAsText(file);};
 positionAction(readStoredPositions);
 renderPositions();
 $("position-reload").onclick=()=>positionAction(()=>{

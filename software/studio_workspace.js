@@ -6,6 +6,11 @@ window.StudioWorkspace=(()=>{
  try{sv=(localStorage.getItem("omb.lang")||(sv?"sv":"en"))==="sv";}catch{}
  const tr=(en,se)=>sv?se:en;
  const words={
+ "Project, song and audio":"Projekt, låt och ljud","Project":"Projekt","Song":"Låt","Track":"Spår","Notes":"Anteckningar","Tags":"Taggar","Rating":"Betyg",
+ "Audio reference (max 25 MB)":"Ljudreferens (högst 25 MB)","Keep a copy of the selected file in this browser":"Spara en kopia av ljudfilen i den här webbläsaren",
+ "Otherwise reattach after reload. Exports contain the filename only.":"Annars behöver du välja filen igen efter omladdning. Bara filnamnet ingår i exporten.",
+ "Unlink audio":"Koppla loss ljudfilen","Clear local audio copies":"Rensa lokala ljudkopior","Search positions and notes":"Sök bland positioner och anteckningar",
+ "Export session notes (JSON)":"Exportera inspelningsanteckningar (JSON)","For use alongside Cubase. This file contains notes, not audio or a Cubase project.":"För användning med Cubase. Filen innehåller anteckningar. Ljud och Cubase-projekt sparas separat.",
  "Previous position":"Föregående läge","Recent positions":"Historik","Fullscreen":"Helskärm","Clear history":"Rensa historik",
  "Restore the microphone and equipment from your last 20 edits.":"Återställ mikrofon och utrustning från de 20 senaste ändringarna.",
  "Lock position":"Lås position","Position locked":"Positionen är låst","Unlock microphone?":"Lås upp mikrofonen?",
