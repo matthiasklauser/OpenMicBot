@@ -16,20 +16,23 @@ h1{font-size:clamp(27px,4vw,42px);line-height:1.13;margin:20px 0 10px}.intro{fon
 .actions{display:flex;flex-wrap:wrap;gap:14px}.actions a{padding:9px 14px;border:1px solid var(--omb-outline);border-radius:8px}
 footer{padding:20px 0;color:var(--omb-muted);border-top:1px solid var(--omb-outline)}
 @media(max-width:670px){.cards{grid-template-columns:1fr}.card{padding:19px}}
+.actions .start{background:var(--omb-mint);color:var(--omb-midnight);font-weight:750;text-decoration:none}
+details{margin:24px 0}summary{cursor:pointer;padding:14px 0;font-weight:650}
 </style></head>
 <body><main><header class="hero">
 <img src="../assets/brand/logo-primary.svg" alt="OpenMicBot" width="560" height="130">
 <p class="eyebrow">Design workspace · Offline tools</p>
-<h1>Explore mic positioning before building hardware.</h1>
-<p class="intro">Configure speaker cabinets, study microphone movement and compare mechanical concepts. Every tool is available offline and reports <strong>illustrative geometry only</strong>.</p>
+<h1>Position a microphone</h1>
+<p class="intro">Choose a cabinet, aim at a speaker and save your setup. All previews are illustrative and run offline.</p>
 </header>
 <div class="notice" role="note">Hardware control is disabled. Neither empty clearance warnings nor example dimensions certify safe motion or manufacturing readiness.</div>
+<div class="actions"><a class="start" href="parametric_studio.html">Open Parametric Rig Studio &rarr;</a><a href="parametric_studio.html#profiles-title">Load a profile</a></div>
+<details id="tools"><summary>Advanced tools and earlier prototypes</summary>
 <section aria-label="Available OpenMicBot design tools" class="cards">
-<article class="card"><span class="tag">START HERE · v0.7+</span><h2>Parametric Rig Studio</h2><p>Set arbitrary cabinet dimensions, arrange 1–16 speakers, choose a microphone and export a profile for further study.</p><a href="parametric_studio.html">Open Parametric Rig Studio</a></article>
 <article class="card"><span class="tag">REFERENCE GEOMETRY</span><h2>XYZA Integration Studio</h2><p>Explore four-axis poses in the original two-speaker reference layout. Illustrative collision envelopes only.</p><a href="xyza_studio.html">Open XYZA Integration Studio</a></article>
 <article class="card"><span class="tag">MECHANICAL STUDY</span><h2>Pivot Feasibility Lab</h2><p>Compare three hypothetical coaxial bearing/pulley arrangements and their envelope limits.</p><a href="pivot_feasibility.html">Open Pivot Feasibility Lab</a></article>
 <article class="card"><span class="tag">SIMULATION ONLY · v0.9</span><h2>Offline Motion Emulator</h2><p>Simulate four-axis homing, virtual movement, overtravel rejection, watchdog faults and recovery. No real controller connections.</p><a href="motion_emulator.html">Open Motion Emulator</a></article>
 <article class="card"><span class="tag">EARLIER PROTOTYPES</span><h2>Pivot Lab and Original Studio</h2><p>Review earlier manual mic adjustments and motion proxies. These are legacy concept viewers, not validated models.</p><div class="actions"><a href="pivot_lab.html">Pivot Lab</a><a href="studio.html">Original Studio</a></div></article>
-</section>
+</section></details>
 <footer><p>OpenMicBot · Open-source robotic microphone positioning · <a href="../assets/brand/BRAND_GUIDELINES.md">Brand guidelines</a> · <a href="../README.md">Project README</a></p></footer>
 </main></body></html>
