@@ -69,7 +69,7 @@ function setFraming(close){
  $("frame-note").hidden=!close;
  $("close-up").setAttribute("aria-pressed",String(close));
  $("whole").setAttribute("aria-pressed",String(!close));
- if(!["studio","product"].includes($("view").value))$("view").value="studio";
+ if(!["studio","product","aim"].includes($("view").value))$("view").value="studio";
  draw();
 }
 $("close-up").onclick=()=>setFraming(true);
@@ -532,7 +532,10 @@ function draw(){
  const scale=Math.min(810/Math.max(1,maxW),550/Math.max(1,maxH));
  const origin=[450,mode==="top"?75:330];
  if(mode==="orbit"){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;origin[0]-=D/2*Math.sin(a)*scale*camera.zoom;origin[1]-=D/2*Math.cos(a)*Math.sin(b)*scale*camera.zoom;}
- const visual=mode==="studio"||mode==="product";
+ const visual=["studio","product","aim"].includes(mode);
+ for(const button of document.querySelectorAll("[data-look]")){
+  button.setAttribute("aria-pressed",String(button.dataset.look===(visual?mode:"orbit")));
+ }
  $("frame-note").hidden=!visual||!closeUp;
  $("close-up").setAttribute("aria-pressed",String(visual&&closeUp));
  $("whole").setAttribute("aria-pressed",String(visual&&!closeUp));
@@ -629,9 +632,9 @@ function draw(){
  status.className=warnings.length?"error":"";
  status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
    "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
- if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,closeUp,aimEnd,speakerTarget:lastTarget===""?null:Number(lastTarget),studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,plates:placedPlates(),stopProxies:stopProxyPreview,stopMountGuides:stopMountGuides(),stopMaterial:$("proxy-material").value,stopConflicts:stopHits.map(w=>{const b=stopProxyPreview.find(b=>b.id===w.stop);return {id:w.stop+' / '+w.component,overlap_mm:w.overlap_mm,center:b.min.map((n,i)=>n+(b.max[i]-n)/2),size:b.min.map((n,i)=>b.max[i]-n)};}),driveComponents:OMBBomV09.driveComponents(driveRecords,pose),rigExplosion:Math.max(0,finiteValue($("rig-explosion").value)||0),warnings:report.warnings,motion:currentMotion(),componentPairs:[...OMBDigitalTwinV09.componentPairs(boxes),...OMBBomV09.plateConflicts(assemblyRecords,pose,boxes),...OMBBomV09.driveReview(driveRecords,assemblyRecords,pose,boxes).pairs]});}
+ if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,closeUp,aimEnd,speakerTarget:lastTarget===""?null:Number(lastTarget),studio:mode==="studio",aiming:mode==="aim",micName:scene.microphone,micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,plates:placedPlates(),stopProxies:stopProxyPreview,stopMountGuides:stopMountGuides(),stopMaterial:$("proxy-material").value,stopConflicts:stopHits.map(w=>{const b=stopProxyPreview.find(b=>b.id===w.stop);return {id:w.stop+' / '+w.component,overlap_mm:w.overlap_mm,center:b.min.map((n,i)=>n+(b.max[i]-n)/2),size:b.min.map((n,i)=>b.max[i]-n)};}),driveComponents:OMBBomV09.driveComponents(driveRecords,pose),rigExplosion:Math.max(0,finiteValue($("rig-explosion").value)||0),warnings:report.warnings,motion:currentMotion(),componentPairs:[...OMBDigitalTwinV09.componentPairs(boxes),...OMBBomV09.plateConflicts(assemblyRecords,pose,boxes),...OMBBomV09.driveReview(driveRecords,assemblyRecords,pose,boxes).pairs]});}
  if(!visual && window.OMBTwinHide)window.OMBTwinHide();
- if(visual){ctx.clearRect(0,0,canvas.width,canvas.height);OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio",boxes);}
+ if(visual){ctx.clearRect(0,0,canvas.width,canvas.height);OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio",boxes,report.capsule_world_mm,scene.microphone);}
  if(aimEnd){
   ctx.save();
   ctx.setLineDash([6,4]);
@@ -711,6 +714,12 @@ function restorePreview(){
 
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
 $("view").onchange=draw;
+for(const button of document.querySelectorAll("[data-look]")){
+ button.onclick=()=>{
+  $("view").value=button.dataset.look;
+  draw();
+ };
+}
 const cameraKeys=Object.keys(camera);
 function syncCameraField(key){
  const slider=$("camera-"+key),field=$("camera-number-"+key);
@@ -1493,7 +1502,7 @@ $("confirm-unlock").onclick=()=>{
 for(const type of ["click","pointerdown","pointermove","pointerup","input","change","keydown","dblclick"]){
  document.addEventListener(type,event=>{
   if(!recordingLocked||!(event.target instanceof Element))return;
-  if(event.target.closest("#record-lock,#unlock-dialog,#view-tabs,#quick-save,#save-dialog,#near-warning,#warningPanel,#review-title,#close-up,#whole,#view,#twin-canvas,#canvas,[data-twin-camera-reset],.status-section>summary"))return;
+  if(event.target.closest("#record-lock,#unlock-dialog,#view-tabs,#quick-save,#save-dialog,#near-warning,#warningPanel,#review-title,#looks,#close-up,#whole,#view,#twin-canvas,#canvas,[data-twin-camera-reset],.status-section>summary"))return;
   if(type==="keydown"&&["Tab","Escape"].includes(event.key))return;
   event.preventDefault();
   event.stopImmediatePropagation();

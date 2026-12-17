@@ -21,7 +21,7 @@ try{
  const inspector=document.createElement("p");inspector.hidden=true;inspector.setAttribute("role","status");inspectorPanel.append(inspector);
  const dimensionLabel=document.createElement("label"),dimensionToggle=document.createElement("input");dimensionToggle.type="checkbox";dimensionLabel.hidden=true;dimensionLabel.append(dimensionToggle,document.createTextNode(" Show selected component dimension guides"));inspectorPanel.append(dimensionLabel);dimensionToggle.onchange=()=>redraw();
  const redraw=()=>{if(last&&window.OMBTwinRender&&!canvas.hidden)window.OMBTwinRender(last[0],last[1],{...last[2],closeUp:requestedClose});};
- const defaults={yaw:35,pitch:20,zoom:1,panX:0,panY:0};
+ const defaults={yaw:43,pitch:16,zoom:1,panX:0,panY:0};
  const camera={...defaults},fields=new Map();
  const cameraPanel=document.createElement("details");
  cameraPanel.hidden=true;
@@ -150,10 +150,16 @@ try{
  canvas.tabIndex=0;canvas.setAttribute("aria-label","3D preview. Arrow keys rotate, plus and minus zoom, Home resets.");
  canvas.addEventListener("keydown",e=>{if(!last)return;const v=camera;switch(e.key){case "ArrowLeft":v.yaw-=5;break;case "ArrowRight":v.yaw+=5;break;case "ArrowUp":v.pitch=Math.min(80,v.pitch+5);break;case "ArrowDown":v.pitch=Math.max(-80,v.pitch-5);break;case "+":case "=":v.zoom=Math.min(4,v.zoom*1.1);break;case "-":v.zoom=Math.max(.4,v.zoom/1.1);break;case "Home":reset.click();e.preventDefault();return;default:return;}e.preventDefault();redraw();});
  canvas.style.touchAction="none";
+ let queued=false;
+ function requestCamera(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(()=>{queued=false;redraw();});
+ }
  canvas.addEventListener("pointerdown",e=>{active=[e.pointerId,e.clientX,e.clientY,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
- canvas.addEventListener("pointermove",e=>{if(!active||active[0]!==e.pointerId||!last)return;if(Math.hypot(e.clientX-active[3],e.clientY-active[4])<5)return;const v=camera;v.yaw=(v.yaw||0)+(e.clientX-active[1])*.4;v.pitch=Math.max(-80,Math.min(80,(v.pitch||0)+(e.clientY-active[2])*.4));active=[e.pointerId,e.clientX,e.clientY,active[3],active[4]];redraw();});
+ canvas.addEventListener("pointermove",e=>{if(!active||active[0]!==e.pointerId||!last)return;if(Math.hypot(e.clientX-active[3],e.clientY-active[4])<5)return;const v=camera;v.yaw=(v.yaw||0)+(e.clientX-active[1])*.4;v.pitch=Math.max(-80,Math.min(80,(v.pitch||0)+(e.clientY-active[2])*.4));active=[e.pointerId,e.clientX,e.clientY,active[3],active[4]];requestCamera();});
  canvas.addEventListener("pointerup",e=>{if(active&&Math.hypot(e.clientX-active[3],e.clientY-active[4])<5){let id=twin.pick(e.clientX,e.clientY);if(id?.startsWith('speaker-rim-'))id=id.replace('speaker-rim-','speaker-');if(id?.startsWith('speaker-screw-'))id='speaker-'+id.split('-')[2];if(id&&Array.from(focus.options).some(o=>o.value===id)){focus.value=id;redraw();}}});
  for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,()=>{active=null;});
- canvas.addEventListener("wheel",e=>{if(!last)return;e.preventDefault();camera.zoom=Math.max(.4,Math.min(4,(camera.zoom||1)*Math.exp(-e.deltaY*.001)));redraw();},{passive:false});
+ canvas.addEventListener("wheel",e=>{if(!last)return;e.preventDefault();camera.zoom=Math.max(.4,Math.min(4,(camera.zoom||1)*Math.exp(-e.deltaY*.001)));requestCamera();},{passive:false});
  document.getElementById("view").dispatchEvent(new Event("change"));
 }catch(error){canvas.hidden=true;fallback.hidden=false;console.warn("Optional Three.js preview unavailable",error);}
