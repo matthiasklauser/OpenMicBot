@@ -88,7 +88,8 @@ function validatePose(){
   const value=$("pose-"+axis).valueAsNumber;
   return value<min||value>max;
  });
- if(valid&&outside)$("input-error").textContent="Outside setup limits. Preview only. Return within range to save a position.";
+ if(valid&&outside)$("input-error").textContent="Outside the configured range. Adjust the position before saving.";
+ $("restore-range").hidden=!outside||!valid;
  $("quick-save").disabled=$("position-save").disabled=!valid||outside;
  return valid;
 }
@@ -99,6 +100,7 @@ function changePose(next,record=true){
  syncPose();
  draw();
 }
+$("restore-range").onclick=()=>changePose(Object.fromEntries(keys.map(k=>[k,bounded(k,pose[k])])));
 function stepFor(axis){
  const step=Number($("precision").value);
  return axis==="a" && step===10?5:step;
@@ -176,8 +178,19 @@ function aimAt(dx,dy,record=true){
  changePose({x:Math.round((pose.x+dx-g.dx)*1000)/1000,
              y:Math.round((pose.y+dy-g.dy)*1000)/1000},record);
 }
+function shortcut(button){
+ const g=aimGeometry;
+ const x=rounded(pose.x+g.radius*Number(button.dataset.radius)-g.dx);
+ const y=rounded(pose.y-g.dy);
+ return {x,y,reachable:x===bounded("x",x)&&y===bounded("y",y)};
+}
 for(const button of $("aim-points").children){
- button.onclick=()=>aimGeometry&&aimAt(aimGeometry.radius*Number(button.dataset.radius),0);
+ button.onclick=()=>{
+  if(!aimGeometry||aimGeometry.hit===null)return;
+  const {x,y,reachable}=shortcut(button);
+  if(!reachable&&!confirm("This point is outside the configured range. Preview the nearest reachable point instead?"))return;
+  changePose({x:bounded("x",x),y:bounded("y",y)});
+ };
 }
 for(const [i,id] of ["cap-percent","cone-percent","edge-percent"].entries()){
  const input=$(id),button=$("aim-points").children[i+1];
@@ -361,6 +374,11 @@ function drawAim([x,y,z]){
   const radius=speaker.diameter/2;
   const scale=drag?.front?drag.scale:65/Math.max(radius,Math.abs(dx),Math.abs(dy),1);
   aimGeometry={dx,dy,radius,scale,depthScale,hit};
+  for(const button of $("aim-points").children){
+   const limited=hit!==null&&!shortcut(button).reachable;
+   button.classList.toggle("limited",limited);
+   button.title=limited?"Outside range. Select for the nearest alternative.":"";
+  }
   ctx.strokeStyle="#93b3c5";
   for(const r of [radius,radius*Number($("aim-points").children[1].dataset.radius)]){
    ctx.beginPath();ctx.arc(90,96,r*scale,0,2*Math.PI);ctx.stroke();
@@ -423,7 +441,7 @@ function renderControls(){
  fillSection("structure",config.structure,keysStructure);
  renderSpeakers();renderTravel();renderPose();renderTargets();renderCapsuleOffset();$("add").disabled=config.speakers.length>=16;
 }
-function resetProfile(key,record=true){if(record){const before=snapshot();before.profile=lastProfile;checkpoint(before);}lastProfile=key;config=clone(OMBPresetProfiles[key]);capsuleOffset=[0,0,0];pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();$("target").value=String(config.speakers.length-1);syncSpeakerTarget();draw()}
+function resetProfile(key,record=true){if(record){const before=snapshot();before.profile=lastProfile;checkpoint(before);}lastProfile=$("profile").value=key;config=clone(OMBPresetProfiles[key]);capsuleOffset=[0,0,0];pose={...poseDefault};const sp=config.speakers[config.speakers.length-1];if(sp){pose.x=sp.x;pose.y=sp.y}pose.z=(config.travel.z[0]+config.travel.z[1])/2;start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;renderControls();$("target").value=String(config.speakers.length-1);syncSpeakerTarget();draw()}
 const camera={yaw:35,pitch:20,zoom:1,panX:0,panY:0};
 function project(v,mode,scale,origin){const [x,y,z]=v;let u,w;
  if(mode==="front"){u=x;w=-y}
@@ -464,7 +482,18 @@ $("cable-review").onclick=()=>{
  }catch(err){cablePreview=null;draw();$("cable-status").textContent="Cable review refused: "+err.message;}
 };
 $("cable-clear").onclick=()=>{cablePreview=null;draw();};
-function draw(){refreshBomIfChanged();
+let lastPreviewKey="";
+function draw(){
+ const key=JSON.stringify([pose,lastTarget,$("mic").value,$("connector").value,config,capsuleOffset]);
+ if(lastPreviewKey!==key){
+  $("quick-feedback").textContent="";
+  if($("position-status").dataset.recall){
+   $("position-status").textContent="";
+   delete $("position-status").dataset.recall;
+  }
+  lastPreviewKey=key;
+ }
+ refreshBomIfChanged();
  const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
  const e=config.enclosure,s=config.structure,mode=$("view").value;
  const valid=OMBConfig.validate(config);const status=$("status");
@@ -572,7 +601,7 @@ function draw(){refreshBomIfChanged();
   li.textContent="No reference warnings at this pose. Real holders, cable and internal contacts remain unverified.";
   details.append(li);}
  $("near-warning").textContent=warnings.length
-  ? warnings.length+" warning"+(warnings.length===1?"":"s")+" · "+(explained[0]?.title||warnings[0])+" →"
+  ? warnings.length+" warning"+(warnings.length===1?"":"s")+" · Check clearance before using this position →"
   : "";
  status.className=warnings.length?"error":"";
  status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
@@ -590,6 +619,11 @@ function draw(){refreshBomIfChanged();
  }
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
 }
+// Keep the original example unchanged for older saved scene contexts.
+const demo=clone(OMBPresetProfiles.vertical_2x12);
+demo.enclosure.depth=320;
+demo.label="Demo · Two speakers";
+OMBPresetProfiles.demo=demo;
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
 $("view").onchange=draw;
 const cameraKeys=Object.keys(camera);
@@ -969,15 +1003,35 @@ try{favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]"));}catc
 const slots={a:null,b:null};
 function previewSaved(p){
  const review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);
- if(!review.compatible){
-  $("quick-feedback").textContent=review.warnings.join(". ");
-  $("position-status").textContent=review.warnings.join(". ")+". Load a matching setup to preview.";
-  return;
+ const status=$("position-status");
+ let mic=$("mic").value;
+ function explain(message){
+  status.dataset.recall="true";
+  status.textContent=$("quick-feedback").textContent=message;
  }
- changePose(p.pose);
+ if(!review.compatible){
+  let saved=null;
+  try{saved=JSON.parse(p.context);}catch{}
+  const candidate=sceneForCurrent();
+  candidate.microphone=saved?.microphone;
+  const known=Array.from($("mic").options).some(o=>o.value===candidate.microphone);
+  if(!known||!OMBPositionPresetsV09.review(p,JSON.stringify(candidate),config.travel).compatible){
+   explain("This position needs its original equipment and travel limits. Load that setup in Settings.");
+   return;
+  }
+  if(!confirm("Saved with "+candidate.microphone+". Switch from "+mic+" and preview?"))return;
+  mic=candidate.microphone;
+ }
+ // Old libraries have no speaker id. Infer it from the closest center.
+ const speakers=config.speakers;
+ const distance=s=>Math.hypot(s.x-p.pose.x,s.y-p.pose.y);
+ const target=p.speaker??speakers.reduce((best,s,i)=>distance(s)<distance(speakers[best])?i:best,0);
+ if(!speakers[target]){explain("The saved speaker is missing. Load the original setup.");return;}
+ const next=snapshot();
+ next.target=String(target);next.mic=mic;next.pose=clone(p.pose);
+ checkpoint();applyHistoryState(next);
  $("position-select").value=p.id;
- $("position-status").textContent="Previewing "+p.name+". No motion requested.";
- $("quick-feedback").textContent="Previewing "+p.name;
+ explain("Previewing "+p.name+". No motion requested.");
  if($("aim-map").getBoundingClientRect().top<0)$("aim-map").scrollIntoView({block:"start"});
 }
 function renderCards(){
@@ -1050,7 +1104,7 @@ $("quick-save").onclick=()=>{
  try{
   const name=$("mic").value+" · "+new Date().toLocaleTimeString()+" · "+(positionLibrary.presets.length+1);
   const id=newPositionId();
-  storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},context:positionContext()}));
+  storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},...(lastTarget===""?{}:{speaker:Number(lastTarget)}),context:positionContext()}));
   $("position-select").value=id;
   feedback.textContent="Saved locally as "+name;
  }catch(error){feedback.textContent=error.message;}
@@ -1115,7 +1169,7 @@ function newPositionId(){
  const bytes=window.crypto.getRandomValues(new Uint8Array(16));
  return "p-"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 }
-$("position-save").onclick=()=>positionAction(()=>{const name=$("position-name").value.trim();const id=newPositionId();storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},context:positionContext()}));$("position-select").value=id;});
+$("position-save").onclick=()=>positionAction(()=>{const name=$("position-name").value.trim();const id=newPositionId();storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},...(lastTarget===""?{}:{speaker:Number(lastTarget)}),context:positionContext()}));$("position-select").value=id;});
 $("position-target").onclick=()=>positionAction(()=>{const p=selectedPosition(),review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);$("sync-target").value=["x","y","z","a"].map(k=>p.pose[k]).join(", ");$("position-status").textContent="Target loaded; no movement requested. "+(review.warnings.join("; ")||"Scene context and travel match; not safety verified.");});
 function sampledComponentPairs(q,boxes){
  const pairs=[
@@ -1253,7 +1307,7 @@ $("mount-scad").onclick=()=>{try{downloadBom(OMBBomV09.plateScad(mountInput()),"
 $("mount-json").onclick=()=>{try{downloadBom(JSON.stringify(OMBBomV09.assemblyReference(mountInput(),finiteValue($("mount-gap").value)),null,2),"M-01-reference.json","application/json");}catch(e){$("mount-status").textContent=e.message;}};
 renderBomEditor();
 refreshSaved();
-resetProfile("vertical_2x12",false);
+resetProfile("demo",false);
 showBom();
 updateHistoryButtons();
 })();
