@@ -273,3 +273,21 @@ html[lang=sv] #aim-points:has(.limited)::after{content:"* Välj närmaste möjli
  .control-header #record-lock{padding:5px}
 }
 #lock-note{font-size:14px;line-height:1.55;text-wrap:balance}
+
+.session-bar,#pinned{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
+.session-bar button,#pinned button{font-size:13px;min-height:40px;padding:7px;flex:auto}
+#pinned button{color:var(--accent);white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;flex:none}
+#recent-list{display:grid;max-height:300px;overflow:auto;gap:6px;margin:6px 0}
+#recent-list button{text-align:left}
+#recent-list small{display:block;color:var(--accent)}
+.record-locked :is(.session-bar,#pinned,#recent),.studio-mode .console :is(.gear,#mic-picks,#aim-points,#fine-adjustments){display:none}
+.studio-mode .console button{min-height:46px}
+.studio-mode #aim-map{width:min(100%,360px)}
+.studio-mode .preview-surface>details,.studio-mode #frame-note{display:none}
+.studio-mode #aim-readout{font-size:16px}
+@media(min-width:700px) and (max-width:1100px){
+ .console button,.session-bar button,.studio-jumps a{min-height:44px}
+ #layouts button{flex-direction:row}
+ .grid.single{max-width:820px}
+ #position-cards{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+}

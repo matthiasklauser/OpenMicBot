@@ -6,6 +6,8 @@ window.StudioWorkspace=(()=>{
  try{sv=(localStorage.getItem("omb.lang")||(sv?"sv":"en"))==="sv";}catch{}
  const tr=(en,se)=>sv?se:en;
  const words={
+ "Previous position":"Föregående läge","Recent positions":"Historik","Fullscreen":"Helskärm","Clear history":"Rensa historik",
+ "Restore the microphone and equipment from your last 20 edits.":"Återställ mikrofon och utrustning från de 20 senaste ändringarna.",
  "Lock position":"Lås position","Position locked":"Positionen är låst","Unlock microphone?":"Lås upp mikrofonen?",
  "You will be able to move the microphone and edit equipment again.":"Du kan då flytta mikrofonen och ändra utrustningen igen.",
  "Keep locked":"Behåll låst","Unlock":"Lås upp",
