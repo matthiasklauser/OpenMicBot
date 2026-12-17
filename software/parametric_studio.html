@@ -12,46 +12,48 @@
 <body>
 <main>
 <header class="control-header omb-app-header">
-<a href="index.html" aria-label="All OpenMicBot tools"><img src="../assets/brand/logo-primary.svg" alt="OpenMicBot" width="160"></a>
+<a href="index.html#tools" aria-label="All OpenMicBot tools"><img src="../assets/brand/logo-primary.svg" alt="OpenMicBot" width="160"></a>
 <h1 class="screen-reader-only">Parametric Rig Studio</h1>
-<span class="omb-chip" title="Offline concept studio">Simulation · Hardware off</span>
+<span class="omb-chip" title="Offline concept studio">Simulation only</span>
 <nav class="studio-jumps" aria-label="Studio">
-<a href="#position-title">Control</a>
+<a href="#position-title">Microphone</a>
 <a href="#positions">Positions</a>
-<a href="#setup-title">Setup</a>
-<a href="#engineering">Advanced</a>
+<a href="#setup-title">Settings</a>
 </nav>
+<button id="tour-start">Guide</button>
+<button id="language" aria-label="Svenska / English">SV</button>
 </header>
+<section id="welcome" class="panel" hidden>
+<h2>Try moving the microphone</h2>
+<p>Explore a sample cabinet or choose your own equipment. Nothing moves outside this preview.</p>
+<div class="compact"><button class="primary" id="try-demo">Try the example</button><a href="#setup-title">Set up equipment</a><button id="skip-start">Skip</button></div>
+</section>
+<section id="tour" hidden><span id="tour-step" role="status"></span><button id="tour-next">Next</button><button id="tour-stop">End guide</button></section>
 <div class="grid">
 <section class="panel console" aria-labelledby="position-title">
-<div class="control-title"><h2 id="position-title" tabindex="-1">Mic control</h2>
-<label><input id="snap" type="checkbox"> Snap to rings</label></div>
+<div class="control-title"><h2 id="position-title" tabindex="-1" class="screen-reader-only">Microphone</h2>
+</div>
 <div class="gear">
 <div id="cab-map" role="group" aria-label="Select speaker on cabinet"></div>
-<label>Speaker<select id="target" aria-describedby="target-info"></select></label>
-<button type="button" id="target-center">Center mic</button>
+<div id="speaker-caption"></div>
+<label id="speaker-list">Speaker<select id="target" aria-describedby="target-info"></select></label>
 <p class="screen-reader-only" role="status" id="target-info"></p>
 </div>
 <select id="mic" aria-label="Microphone" hidden><option>SM57</option><option>MD421</option><option>e906</option></select>
 <div id="mic-picks" class="compact" role="group" aria-label="Microphone"></div>
+<div id="view-tabs" class="compact">
+<button data-mode="front">Front</button><button data-mode="top">Top</button><button data-mode="scene">3D</button>
+</div>
 <canvas id="aim-map" width="720" height="360" tabindex="0" role="group" aria-label="Microphone aim. Arrow keys move the target. Drag the orange handle to rotate. Double-click the angle view to reset." aria-describedby="aim-readout"></canvas>
 <p id="aim-readout" role="status"></p>
 <div class="compact" id="aim-points">
-<button data-radius="0">Aim at center</button><button data-radius=".28">Cap edge</button><button data-radius=".6">Cone</button><button data-radius=".9">Edge</button>
+<button data-radius="0">Aim at center</button><button data-radius=".28">Inner ring</button><button data-radius=".6">Cone</button><button data-radius=".9">Edge</button>
 </div>
 <div class="distance"><label for="slide-z">Distance</label><span>Near</span><input type="range" id="slide-z" step="any"><span>Far</span></div>
 <div id="angles" role="group" aria-label="Angle shortcuts">
-<button data-angle="-45">−45°</button><button data-angle="-30">−30°</button><button data-angle="-15">−15°</button><button id="straight" data-angle="0">0°</button><button data-angle="15">15°</button><button id="angled" data-angle="30">30°</button><button data-angle="45">45°</button>
+<button id="angled" data-angle="30">Left</button><button id="straight" data-angle="0">Straight</button><button data-angle="-30">Right</button>
 </div>
-<details id="fine-adjustments" class="tool-group">
-<summary>Fine adjustments</summary>
-<div id="pose"></div>
-<div class="nudge">
-<label>Step<select id="precision"><option value="1">Normal · 1 mm / 1°</option><option value="0.1">Fine · 0.1 mm / 0.1°</option><option value="10">Coarse · 10 mm / 5°</option></select></label>
-<div id="arrows" role="group" aria-label="Move microphone">
-<button data-move="x-" aria-label="Move left">←</button><button data-move="x+" aria-label="Move right">→</button><button data-move="y+" aria-label="Move up">↑</button><button data-move="y-" aria-label="Move down">↓</button>
-</div></div>
-</details>
+
 <button id="restore-range" hidden>Use nearest position in range</button>
 <p id="input-error" role="alert"></p>
 <a id="near-warning" href="#review-title"></a>
@@ -60,47 +62,29 @@
 <button id="redo" type="button" disabled title="Redo an offline design edit">Redo</button><button class="primary" id="quick-save">Save position</button></div>
 <div class="compact" id="comparison" hidden><button id="compare-a">Show A</button><button id="compare-b">Show B</button></div>
 <div id="quick-feedback" role="status"></div>
-<div class="compact"><a href="#preview-title">3D preview</a><a href="#profiles-title">Save / load setup</a></div>
-<details class="tool-group" id="positions">
-<summary>Saved positions and A/B</summary>
-<fieldset>
-<legend>Offline positions</legend>
-
-<p class="helper">Choose A and B on two cards, then switch above. The star pins favorites on this device. No motion or audio.</p>
-<div id="position-cards"></div>
-<label for="position-name">Preset name</label><input id="position-name" maxlength="120">
-<button id="position-save" type="button">Save current pose</button>
-<label for="position-select">Saved positions</label><select id="position-select"></select>
-<p id="position-status" role="status"></p>
-<details><summary>Review, virtual queue and library management</summary>
-<button id="position-target" type="button">Load target for review</button>
-<button id="position-review" type="button">Review path from current pose</button>
-<button id="position-review-export" type="button">Export path review</button>
-<pre id="position-review-result" aria-label="Preset path review"></pre>
-<button id="position-queue" type="button">Queue selected preset (virtual)</button>
-<button id="position-remove" type="button">Delete selected</button>
-<button type="button" id="position-undo" autocomplete="off" disabled>Undo preset change</button>
-<button type="button" id="position-redo" autocomplete="off" disabled>Redo preset change</button>
-<p>Undo up to 20 saves, deletions or imports until you reload this page. This only changes your preset library and selections.</p>
-<button type="button" id="position-reload">Reload saved presets</button>
-<button id="position-export" type="button">Export presets</button>
-<label for="position-import">Import and replace library</label><input id="position-import" type="file" accept=".json,application/json"></details>
-</fieldset>
+<details id="fine-adjustments" class="tool-group">
+<summary>Fine adjustments</summary><div class="compact"><button type="button" id="target-center">Center mic</button>
+<label><input id="snap" type="checkbox"> Snap to rings</label></div>
+<div id="pose"></div>
+<div class="nudge">
+<label>Step<select id="precision"><option value="1">Normal · 1 mm / 1°</option><option value="0.1">Fine · 0.1 mm / 0.1°</option><option value="10">Coarse · 10 mm / 5°</option></select></label>
+<div id="arrows" role="group" aria-label="Move microphone">
+<button data-move="x-" aria-label="Move left">←</button><button data-move="x+" aria-label="Move right">→</button><button data-move="y+" aria-label="Move up">↑</button><button data-move="y-" aria-label="Move down">↓</button>
+</div></div>
 </details>
-<details>
-<summary>Suggested axis range</summary>
-<p class="helper">Optional geometric estimates; never firmware or homing limits.</p>
-<div id="travel"></div>
-<div class="row actions">
-<button id="suggest" type="button">Calculate limits</button>
-<button id="apply" type="button" disabled>Apply to this profile</button></div>
-</details>
+<dialog id="save-dialog">
+<h2>Save position</h2><canvas width="720" height="360" id="save-image"></canvas>
+<label>Position name<input maxlength="120" id="save-name"></label>
+<label class="inline"><input type="checkbox" id="save-favorite"> Add to favorites</label>
+<p id="save-error" role="alert"></p>
+<div class="compact"><button id="cancel-save">Cancel</button><button class="primary" id="confirm-save">Save</button></div>
+</dialog>
 </section>
 <section class="preview" aria-labelledby="preview-title">
 <div class="preview-surface">
 <h2 id="preview-title" tabindex="-1">Live preview</h2>
 <div class="compact"><button id="close-up" aria-pressed="true">Mic close-up</button><button id="whole" aria-pressed="false">Whole rig</button><button id="pick-aim" aria-pressed="false">Aim on preview</button></div>
-<div class="preview-toolbar">
+<details id="camera-options"><summary>Camera and connector</summary><div class="preview-toolbar">
 <label for="view">Camera view
 <select id="view"><option value="studio">Recording studio</option><option value="product">Textured product</option><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option><option value="orbit">Adjustable 3D orbit</option></select>
 </label>
@@ -110,6 +94,7 @@
 </div>
 <p class="helper" id="frame-note">Use Whole rig to inspect mechanical envelopes and conflicts.</p>
 <details id="inspector"><summary>3D camera and inspection</summary></details>
+</details>
 <canvas id="twin-canvas" width="900" height="660" hidden style="width:100%;aspect-ratio:900/660" aria-label="Interactive 3D reference preview"></canvas>
 <canvas id="canvas" width="900" height="660" role="img" aria-label="Scale-aware illustrative cabinet, speakers, gantry, microphone and XLR. The status panel below contains text-based clearance warnings."></canvas>
 <details><summary>Wireframe camera controls</summary><div class="field-grid">
@@ -153,7 +138,7 @@
 <p id="cable-status" role="status" aria-live="polite"></p></details>
 <p class="helper">Reference only. The green dot marks the nominal yaw datum; microphone/XLR bodies and structural volumes share one parameter source, but internal collisions and cable dynamics are not verified.</p>
 </div>
-<div class="status-section">
+<details class="status-section"><summary>Check clearances and movement</summary>
 <h2 id="review-title" tabindex="-1">Clearance warnings</h2>
 <div id="status" role="status" aria-live="polite" aria-atomic="true">Checking reference envelopes…</div>
 <details id="warningPanel" open><summary>What the warnings mean</summary>
@@ -164,12 +149,77 @@
 <button id="sweep" type="button" class="primary" disabled>Review 121 poses (including active cable)</button>
 </div>
 <p id="result" class="note" role="status" aria-live="polite">Adjust the selected setup, then save an editable copy.</p>
+</details>
+</section>
+<section class="panel" id="positions" tabindex="-1">
+<h2>Saved positions</h2><button id="compare-toggle" aria-pressed="false">Compare positions</button><p id="empty-library">Save a position from the microphone view to see it here.</p>
+<fieldset>
+
+
+<p id="compare-help" class="helper">Assign two saved positions below to compare their previews. No motion or audio.</p>
+<p id="position-status" role="status"></p><div id="position-cards"></div>
+<details id="library-tools"><summary>Manage and export positions</summary><label for="position-name">Preset name</label><input id="position-name" maxlength="120">
+<button id="position-save" type="button">Save current pose</button>
+<label for="position-select">Saved positions</label><select id="position-select"></select>
+
+<details><summary>Review, virtual queue and library management</summary>
+<button id="position-target" type="button">Load target for review</button>
+<button id="position-review" type="button">Review path from current pose</button>
+<button id="position-review-export" type="button">Export path review</button>
+<pre id="position-review-result" aria-label="Preset path review"></pre>
+<button id="position-queue" type="button">Queue selected preset (virtual)</button>
+<button id="position-remove" type="button">Delete selected</button>
+<button type="button" id="position-undo" autocomplete="off" disabled>Undo preset change</button>
+<button type="button" id="position-redo" autocomplete="off" disabled>Redo preset change</button>
+<p>Undo up to 20 saves, deletions or imports until you reload this page. This only changes your preset library and selections.</p>
+<button type="button" id="position-reload">Reload saved presets</button>
+<button id="position-export" type="button">Export presets</button>
+<label for="position-import">Import and replace library</label><input id="position-import" type="file" accept=".json,application/json"></details>
+</details></fieldset>
+</section>
+<aside aria-label="Rig configuration">
+
+<section class="panel profile-panel" aria-labelledby="setup-title">
+<h2 id="setup-title" tabindex="-1">Equipment</h2>
+<h3>1. Choose a cabinet</h3>
+<div id="layouts"></div>
+<h3>2. Choose a microphone</h3>
+<div class="compact" id="setup-mics"></div>
+<h3>3. Check your setup</h3>
+<p id="setup-summary" role="status"></p><p id="setup-error" role="alert"></p>
+<div class="compact"><button id="use-equipment" class="primary">Use this setup</button><button id="custom">Custom dimensions</button></div>
+<p class="helper">Examples are for simulation only.</p>
+<a href="#profiles-title">Save or load a complete setup</a>
+<details id="dimensions"><summary>Cabinet details and speakers</summary>
+<details><summary>Customize aim shortcuts</summary>
+<p class="helper">Starting points as a percentage of speaker radius, measured from the center to the right. Adjust for the actual cone. Applies to this tab only.</p>
+<div class="field-grid">
+<label>Cap edge (%)<input type="number" id="cap-percent" min="0" max="100" value="28"></label>
+<label>Cone (%)<input type="number" id="cone-percent" min="0" max="100" value="60"></label>
+<label>Edge (%)<input type="number" id="edge-percent" min="0" max="100" value="90"></label>
 </div>
-<div class="panel">
+<p role="status" id="shortcut-status"></p></details>
+<label for="profile">Example layout<select id="profile"></select></label>
+<div class="row">
+<button id="reset" type="button">Restore selected example</button></div>
+<p class="helper">Measure your cabinet before replacing the example values.</p>
+<h3 id="enclosure-title">Inner enclosure dimensions (mm)</h3>
+<div id="enclosure" class="field-grid" role="group" aria-labelledby="enclosure-title"></div>
+<details>
+<summary id="speakers-title">Edit speakers</summary>
+<p class="helper">Edit each speaker center X/Y and diameter. Add up to 16 speakers.</p>
+<div id="speakers" aria-labelledby="speakers-title"></div>
+<button id="add" type="button">+ Add speaker</button>
+</details></details>
+</section>
+
+
+
+<details class="panel"><summary>Save or load equipment</summary>
 <h2 id="profiles-title" tabindex="-1">Save or reuse a design</h2>
-<p class="helper">Named profiles can be stored in this browser when local storage is available. Export JSON for portable backups. Neither option calibrates actual hardware.</p>
+<p class="helper">Save equipment in this browser or export a backup file. This does not calibrate hardware.</p>
 <details open>
-<summary>Named local profiles</summary>
+<summary>On this device</summary>
 <label for="savedName">Design name<input id="savedName" type="text" maxlength="80" placeholder="My 2×12 setup"></label>
 <label for="savedSelect">Saved designs<select id="savedSelect" aria-label="Choose saved design"></select></label>
 <div class="row actions">
@@ -185,39 +235,18 @@
 <button id="save" type="button" class="primary">Export JSON profile</button>
 <label for="import">Import a profile (.json)<input type="file" id="import" accept=".json,application/json"></label>
 </div>
-</div>
-</section>
-<aside aria-label="Rig configuration">
-
-<section class="panel profile-panel" aria-labelledby="setup-title">
-<h2 id="setup-title" tabindex="-1">Cabinet setup</h2>
-<a href="#profiles-title">Save or load a complete setup</a>
-<details><summary>Customize aim shortcuts</summary>
-<p class="helper">Starting points as a percentage of speaker radius, measured from the center to the right. Adjust for the actual cone. Applies to this tab only.</p>
-<div class="field-grid">
-<label>Cap edge (%)<input type="number" id="cap-percent" min="0" max="100" value="28"></label>
-<label>Cone (%)<input type="number" id="cone-percent" min="0" max="100" value="60"></label>
-<label>Edge (%)<input type="number" id="edge-percent" min="0" max="100" value="90"></label>
-</div>
-<p role="status" id="shortcut-status"></p></details>
-<label for="profile">Example layout<select id="profile"></select></label>
-<div class="row">
-<button id="reset" type="button">Restore selected example</button></div>
-<p class="helper">Example sizes are placeholders. Changes are local and editable.</p>
-<h3 id="enclosure-title">Inner enclosure dimensions (mm)</h3>
-<div id="enclosure" class="field-grid" role="group" aria-labelledby="enclosure-title"></div>
-<details>
-<summary id="speakers-title">Edit speakers</summary>
-<p class="helper">Edit each speaker center X/Y and diameter. Add up to 16 speakers.</p>
-<div id="speakers" aria-labelledby="speakers-title"></div>
-<button id="add" type="button">+ Add speaker</button>
 </details>
-</section>
-
-
-
 <details class="panel" id="engineering">
 <summary>Advanced settings and tools</summary>
+<a href="index.html#tools">All offline tools</a> <button id="full-mode">Show full workspace</button><details>
+<summary>Suggested axis range</summary>
+<p class="helper">Optional geometric estimates; never firmware or homing limits.</p>
+<div id="travel"></div>
+<div class="row actions">
+<button id="suggest" type="button">Calculate limits</button>
+<button id="apply" type="button" disabled>Apply to this profile</button></div>
+</details>
+
 <p class="helper">Materials, geometry, CAD, virtual motion, DAW and Y-axis checks.</p>
 <h3 class="eyebrow">Rig design</h3>
 <details class="tool-group">
@@ -537,30 +566,8 @@
 </details>
 </aside>
 </div>
-<footer><p class="helper">Offline design tool · Motion control disabled · Approximate exterior checks only · Original microphone clips, cable bending and load cases require separate validation.</p></footer>
+<footer hidden><p class="helper">Offline design tool · Motion control disabled · Approximate exterior checks only · Original microphone clips, cable bending and load cases require separate validation.</p></footer>
 </main>
-<script>
-function revealStudioTarget() {
- const links=document.querySelectorAll(".studio-jumps a");
- for(const link of links){
-  if(link.hash===(location.hash||"#position-title"))link.setAttribute("aria-current","location");
-  else link.removeAttribute("aria-current");
- }
- const target = document.getElementById(location.hash.slice(1));
- if (!target) return;
- for (let node = target; node; node = node.parentElement) {
-   if (node.tagName === "DETAILS") node.open = true;
- }
- if (target.tagName === "DETAILS") target.querySelector("summary").focus();
- else target.focus();
- target.scrollIntoView();
-}
-window.addEventListener("hashchange", revealStudioTarget);
-window.addEventListener("load", revealStudioTarget);
-document.addEventListener("click", function(event) {
- if (event.target.hash && event.target.hash === location.hash) revealStudioTarget();
-});
-</script>
 <script>
 window.addEventListener("error", function(event) {
  var node = document.getElementById("status");
@@ -608,6 +615,7 @@ if (!Element.prototype.replaceChildren) {
 <script src="y_retention_review_v09.js"></script>
 <script src="y_stop_envelope_v09.js"></script>
 <script src="y_stop_proxy_v09.js"></script>
+<script src="studio_workspace.js"></script>
 <script src="parametric_studio.js"></script>
 <script type="module" src="digital_twin_ui.mjs"></script>
 </body></html>

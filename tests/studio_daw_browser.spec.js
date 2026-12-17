@@ -3,7 +3,7 @@ const {pathToFileURL}=require("node:url");
 const path=require("node:path");
 test("offline DAW session preparation and mock connection lifecycle",async({page})=>{
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
  await page.locator("#virtual-home").click();
  await expect(page.locator("#virtual-status")).toContainText('"state": "idle"');
@@ -31,7 +31,7 @@ test("offline DAW session preparation and mock connection lifecycle",async({page
 
 test("checkpoint round trip and invalid import preserve virtual controller",async({page})=>{
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
  await page.locator("#virtual-home").click();
  const before=await page.locator("#virtual-status").textContent();
@@ -67,7 +67,7 @@ test("checkpoint round trip and invalid import preserve virtual controller",asyn
 });
 
 test("mock sidecar publication is idempotent and isolates checkpoints",async({page})=>{
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
  const publish=page.locator("#mock-publish"),output=page.locator("#mock-publication");
  await publish.click();
@@ -100,7 +100,7 @@ test("keyboard jumps and preset saving without randomUUID",async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(window.crypto,"randomUUID",{value:undefined}));
  await page.emulateMedia({reducedMotion:"reduce"});
  await page.setViewportSize({width:375,height:740});
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  const nav=page.getByRole("navigation",{name:"Jump to studio section"});
  const links=nav.getByRole("link");
  await expect(links).toHaveCount(6);
@@ -131,7 +131,7 @@ test("keyboard jumps and preset saving without randomUUID",async({page})=>{
 });
 
 test("preset history restores selection and supports retrying rejected imports",async({page})=>{
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
  const field=id=>page.locator("#position-"+id);
  const save=async name=>{
@@ -171,7 +171,7 @@ test("preset history restores selection and supports retrying rejected imports",
 });
 
 test("stale preset edits cannot overwrite newer stored positions",async({page})=>{
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
  const field=id=>page.locator("#position-"+id);
  await field("name").fill("Original");
@@ -206,7 +206,7 @@ test("stale preset edits cannot overwrite newer stored positions",async({page})=
 });
 
 test("exact wireframe camera controls validate and synchronize",async({page})=>{
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
  const field=k=>page.locator("#camera-number-"+k);
  const slider=k=>page.locator("#camera-"+k);
@@ -236,7 +236,7 @@ test("exact wireframe camera controls validate and synchronize",async({page})=>{
 });
 
 test("speaker selection and virtual pose travel together through undo and redo",async({page})=>{
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  const target=page.locator("#target"),info=page.locator("#target-info");
  const pose=()=>page.locator("#pose input").evaluateAll(inputs=>inputs.map(i=>i.value));
  await expect(target).toHaveValue("1");

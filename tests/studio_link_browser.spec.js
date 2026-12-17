@@ -3,7 +3,7 @@ const {pathToFileURL}=require("node:url");
 const path=require("node:path");
 test("virtual link fault blocks protocol until explicit reconnect",async({page})=>{
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href);
+ await page.goto(pathToFileURL(path.resolve(__dirname,"../software/parametric_studio.html")).href+"#workspace");
  await page.locator("details").evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
  await page.locator("#virtual-home").click();
  await expect(page.locator("#virtual-status")).toContainText('"state": "idle"');

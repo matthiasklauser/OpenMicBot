@@ -1,7 +1,7 @@
 const {test,expect}=require("@playwright/test");
 test("offline twin camera and motion report",async({page})=>{
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html#workspace");
  await expect(page.locator("#twin-canvas")).toBeVisible({timeout:30000});
  const canvas=page.locator("#twin-canvas");
  await canvas.focus();await canvas.press("ArrowRight");await canvas.press("+");
@@ -17,10 +17,10 @@ test("offline twin camera and motion report",async({page})=>{
  expect(errors).toEqual([]);
 });
 
-test("preset persistence and virtual protocol controls",async({page})=>{const errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");await page.click('a[href="#positions"]');await page.locator("#position-name").fill("Test A");await page.locator("#position-save").click();await expect(page.locator("#position-select option")).toHaveCount(1);await page.locator("#position-name").fill("Test B");await page.locator("#position-save").click();await page.reload();await expect(page.locator("#position-select option")).toHaveCount(2);await page.click('a[href="#engineering"]');await page.getByText("Virtual controller",{exact:true}).click();await page.locator("#virtual-home").click();await expect(page.locator("#virtual-status")).toContainText('"state": "idle"');await page.locator("details").filter({has:page.locator("#virtual-query")}).evaluateAll(nodes=>nodes.forEach(node=>node.open=true));await page.locator("#virtual-query").click();await expect(page.locator("#virtual-response")).toContainText('"ok": true');await page.getByText("A/B sessions and DAW",{exact:true}).click();await page.locator("#daw-a").selectOption({label:"Test A"});await page.locator("#daw-b").selectOption({label:"Test B"});await page.locator("#daw-load").click();await expect(page.locator("#daw-status")).toContainText("A/B/A");await page.locator("#daw-capture").click();await expect(page.locator("#daw-status")).toContainText("No pending capture");expect(errors).toEqual([]);});
+test("preset persistence and virtual protocol controls",async({page})=>{const errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("http://127.0.0.1:8765/software/parametric_studio.html#workspace");await page.locator("#position-name").fill("Test A");await page.locator("#position-save").click();await expect(page.locator("#position-select option")).toHaveCount(1);await page.locator("#position-name").fill("Test B");await page.locator("#position-save").click();await page.reload();await expect(page.locator("#position-select option")).toHaveCount(2);await page.click("#engineering > summary");await page.getByText("Virtual controller",{exact:true}).click();await page.locator("#virtual-home").click();await expect(page.locator("#virtual-status")).toContainText('"state": "idle"');await page.locator("details").filter({has:page.locator("#virtual-query")}).evaluateAll(nodes=>nodes.forEach(node=>node.open=true));await page.locator("#virtual-query").click();await expect(page.locator("#virtual-response")).toContainText('"ok": true');await page.getByText("A/B sessions and DAW",{exact:true}).click();await page.locator("#daw-a").selectOption({label:"Test A"});await page.locator("#daw-b").selectOption({label:"Test B"});await page.locator("#daw-load").click();await expect(page.locator("#daw-status")).toContainText("A/B/A");await page.locator("#daw-capture").click();await expect(page.locator("#daw-status")).toContainText("No pending capture");expect(errors).toEqual([]);});
 
 test("precise camera values survive scene redraws and stay separate from wireframe",async({page})=>{
- await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html#workspace");
  const canvas=page.locator("#twin-canvas"),view=page.locator("#view");
  await expect(canvas).toBeVisible({timeout:30000});
  const panel=page.locator("details").filter({has:page.locator("#twin-camera-yaw")});
@@ -50,7 +50,7 @@ test("precise camera values survive scene redraws and stay separate from wirefra
 
 test("3D camera persists edits, clears reset and rejects invalid stored values",async({page})=>{
  const key="openmicbot.twin-camera.v1";
- await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html#workspace");
  const canvas=page.locator("#twin-canvas"),yaw=page.locator("#twin-camera-yaw");
  await expect(canvas).toBeVisible({timeout:30000});
  await canvas.press("ArrowRight");
@@ -78,7 +78,7 @@ test("3D camera keeps working when camera storage is blocked",async({page})=>{
    };
   }
  });
- await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html#workspace");
  const canvas=page.locator("#twin-canvas");
  await expect(canvas).toBeVisible({timeout:30000});
  await canvas.press("ArrowRight");
@@ -89,7 +89,7 @@ test("3D camera keeps working when camera storage is blocked",async({page})=>{
 });
 
 test("speaker ring changes rendered pixels and camera follows the target",async({page})=>{
- await page.goto("http://127.0.0.1:8765/software/parametric_studio.html");
+ await page.goto("http://127.0.0.1:8765/software/parametric_studio.html#workspace");
  const canvas=page.locator("#twin-canvas"),focus=page.locator("[data-twin-focus]");
  await expect(canvas).toBeVisible({timeout:30000});
  await page.locator("#view").selectOption("product");

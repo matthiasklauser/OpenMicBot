@@ -26,7 +26,7 @@ try{
  const cameraPanel=document.createElement("details");
  cameraPanel.hidden=true;
  const summary=document.createElement("summary");
- summary.textContent="Studio and product camera";
+ summary.textContent=document.documentElement.lang==="sv"?"Kamera i studiovyn":"Studio and product camera";
  const grid=document.createElement("div");
  grid.className="field-grid";
  const feedback=document.createElement("p");
@@ -142,7 +142,7 @@ try{
  view.dimensionTarget=dimensionToggle.checked&&item?.size?item.id:null;view.selectedConflict=conflict?.id||null;dimensionLabel.hidden=false;
  inspector.hidden=false;focus.hidden=false;cutaway.hidden=false;last=[config,boxes,view];render(config,boxes,view);
  };
- const reset=document.createElement("button");reset.type="button";reset.textContent="Reset 3D camera";reset.dataset.twinCameraReset="";canvas.after(reset);reset.hidden=true;
+ const reset=document.createElement("button");reset.type="button";reset.textContent=document.documentElement.lang==="sv"?"Återställ 3D-kameran":"Reset 3D camera";reset.dataset.twinCameraReset="";canvas.after(reset);reset.hidden=true;
  const originalRender=window.OMBTwinRender,originalHide=window.OMBTwinHide;
  window.OMBTwinRender=(...args)=>{originalRender(...args);reset.hidden=canvas.hidden;};
  window.OMBTwinHide=()=>{originalHide();reset.hidden=true;inspector.hidden=true;dimensionLabel.hidden=true;};
