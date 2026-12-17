@@ -72,6 +72,12 @@ function build(config,boxes,view={}){
    o.center=[o.center[0],o.center[1],o.center[2]+gap*groups.get(key)];
   }
  }
+ // The cabinet extends behind the grille. Positive Z faces the microphone.
+ for(const part of objects){
+  if(part.group==="cabinet" || part.group==="speaker"){
+   part.center[2]=-part.center[2] || 0;
+  }
+ }
  return {units:"mm",objects,physically_verified:false,safe_motion_approved:false};
 }
 function visibleObjects(model,cutaway=false){return model.objects.filter(o=>!cutaway||!['cabinet','speaker'].includes(o.group));}

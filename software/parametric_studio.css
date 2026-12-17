@@ -65,11 +65,6 @@ h2[tabindex="-1"],#position-name{scroll-margin-top:16px}
 .tool-group textarea{width:100%;max-width:100%}
 .tool-group button{margin:3px 0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* Keep the aim view and its controls together at every width. */
-.omb-app-header img{max-width:210px;height:auto}
-header .omb-app-header{margin-bottom:6px;padding:0}
-header .intro{margin:4px 0}
-.studio-jumps a:first-child{background:var(--accent);color:var(--bg)}
 .aim-select{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:end}
 .aim-select label{min-width:0;margin:0;grid-row:1}
 #target-info{font-size:12px;margin:0;line-height:1.3}
@@ -83,23 +78,54 @@ header .intro{margin:4px 0}
 .axis-control input{grid-column:2;grid-row:2;appearance:textfield}
 .axis-control button{font-size:19px}
 .axis-control input::-webkit-inner-spin-button{appearance:none}
-@media(max-width:1050px){
- .grid{grid-template-columns:minmax(0,1fr)}
- .grid>aside{display:contents}
- .panel[aria-labelledby="position-title"]{order:-1}
- #aim-map{max-width:440px;margin:10px auto 0}
-}
-@media(max-width:620px){
- header .omb-header-copy,header .intro{display:none}
- header .omb-app-header img{width:148px}
- .studio-jumps a{padding:4px 8px;min-height:36px;font-size:13px}
- .studio-jumps{margin:8px 0}
- .grid .panel{margin-bottom:0}
- #pose{gap:6px}
+
+canvas[hidden],[hidden]{display:none!important}
+body{padding:clamp(8px,1.6vw,22px)}
+header.control-header{display:flex;align-items:center;gap:12px;padding:0 0 10px;margin:0 0 12px;flex-wrap:wrap}
+.control-header img{width:152px;height:auto;display:block}
+.control-header .omb-chip{order:2;margin-left:auto}
+.studio-jumps{margin:0;gap:4px}
+.studio-jumps a,.compact a{text-decoration:none}
+.studio-jumps a{padding:5px 12px;min-height:40px}
+.grid{grid-template-columns:minmax(0,1.45fr) minmax(410px,1fr);gap:14px;grid-template-rows:auto 1fr}
+.console{grid-column:2;grid-row:1;min-width:0;padding:14px}
+.preview{grid-row:1/3;grid-column:1}
+aside{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr)}
+.panel.profile-panel{grid-column:1}
+.compact,.sliders{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}
+.compact button,.compact a{flex:auto;font-size:13px;min-height:38px;padding:8px;text-align:center}
+button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
+.console h2,.preview-surface h2{margin:0 0 6px}
+.aim-help{margin:8px 0 0;font-size:12px}
+#aim-map{touch-action:none;cursor:crosshair;margin:6px auto 0;max-width:510px}
+#aim-readout{text-align:center}
+#near-warning,#input-error:not(:empty){display:block;padding:7px 10px;border-radius:6px;background:#392a20;color:#ffd3a0;font-size:13px}
+#near-warning:empty,#input-error:empty{display:none}
+#input-error:not(:empty),[aria-invalid=true]{border:2px solid #ff8989}
+#quick-feedback,#position-status{font-size:13px;color:var(--accent);overflow-wrap:anywhere}
+.sliders label{flex:1;min-width:0;margin:0}
+.sliders input{accent-color:var(--accent);width:100%;margin:0;height:30px;padding:0}
+#position-cards{max-height:340px;overflow:auto}
+.position-card{display:flex;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid var(--outline)}
+.position-card button{min-height:42px;padding:6px;overflow-wrap:anywhere}
+.position-card button:first-child{flex:1;display:flex;gap:6px;text-align:left;align-items:center;font-size:13px}
+.position-card canvas{width:54px;flex:none}
+#inspector{margin-bottom:8px}
+#inspector:not(:has(select:not([hidden]))){display:none}
+#pose .axis-control input{font-size:16px}
+@media(max-width:940px){
+ .grid{display:flex;flex-direction:column;align-items:stretch}
+ .console{order:-1}
+ .control-header .omb-chip{order:0}
+ .studio-jumps{width:100%}
+ .studio-jumps a{flex:auto;justify-content:center;padding:4px;min-height:38px;font-size:13px}
+ header.control-header{gap:6px;margin-bottom:8px;padding-bottom:6px}
+ .control-header img{width:128px}
+ .control-header .omb-chip{font-size:11px;padding:4px}
+ .panel.console{padding:10px;margin:0}
+ #pose{gap:5px}
  .axis-control{grid-template-columns:32px minmax(0,1fr) 32px}
-}
-canvas[hidden]{display:none}
-@media(max-width:1050px){
- .grid>aside>.panel,.grid>.preview{grid-column:1/-1}
- .grid>aside>.panel[aria-labelledby="position-title"]{grid-row:1}
+ .axis-control span{font-size:12px}
+ #aim-points{display:grid;grid-template-columns:1.55fr 1.1fr .8fr .8fr}
+ #aim-points button{padding:4px 1px;font-size:12px}
 }
