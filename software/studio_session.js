@@ -72,6 +72,7 @@ window.createStudioSession=function({tr,snapshot,restore,locked,recall}){
   group.hidden=!presets.length;
  }
  function studio(enabled){
+  if(!enabled && document.fullscreenElement)$("fullscreen").click();
   document.body.classList.toggle("studio-mode",enabled);
   $("studio-mode").setAttribute("aria-pressed",String(enabled));
   $("studio-mode").textContent=enabled?tr("Exit studio","Lämna studio"):tr("Studio mode","Studioläge");
