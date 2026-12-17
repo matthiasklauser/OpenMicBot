@@ -238,10 +238,11 @@ export function createTwin(THREE,canvas,materials){
    if(o.section){
     const [aspect,n]=o.section,pos=geometry.attributes.position;
     for(let i=0;i<pos.count;i++){
-     const x=pos.getX(i),y=pos.getY(i),r=Math.hypot(x,y);
+     const x=pos.getX(i),y=o.axis===1?pos.getZ(i):pos.getY(i),r=Math.hypot(x,y);
      if(!r)continue;
      const scale=r/Math.pow(Math.abs(x)**n+Math.abs(y)**n,1/n);
-     pos.setXY(i,x*scale*aspect,y*scale);
+     if(o.axis===1)pos.setXYZ(i,x*scale*aspect,pos.getY(i),y*scale);
+     else pos.setXY(i,x*scale*aspect,y*scale);
     }
     geometry.computeVertexNormals();
    }

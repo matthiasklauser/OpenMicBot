@@ -416,12 +416,9 @@ connector. The cable leaves the end of the flexible sleeve. The visual
 profile is shorter than the conservative reference envelopes. Those envelopes,
 rather than the decorative mesh, continue to drive engineering checks.
 
-The MZA 421 illustration uses the [black MD 421-II clamp, part 576103](https://spares.sennheiser.com/catalog/product/000984-md-421-ii)
-as a visual reference. Click the holder and orbit below it to inspect the wide
-shoe, raised guides, ribbed release and recessed pivot. The pivot offset,
-fillets, thread and contact faces remain estimates. Other generations may differ.
-
-The MD 421-II stand socket is shown tilted 50 degrees from vertical toward
-the XLR end. This is an example swivel setting, not a measured stop angle.
-The shoe stays on the microphone rail and the socket, insert and threads
-turn together about the cross-bolt. This does not alter aiming or calibration.
+The MD 421-II adapter follows the [Sweetwater MZA 421 photo gallery](https://www.sweetwater.com/store/detail/MZA421--sennheiser-md-421-mic-stand-adapter).
+Click the holder to inspect the narrow sliding rail, ribbed release, curved
+arm and split stand socket. The pivot sits at the end of the arm toward
+the microphone grille. The 40-degree socket tilt is an illustrative setting.
+The arm length, pivot, thread and contact surfaces are estimated from photos.
+This visual model does not change aiming, collision checks or calibration.

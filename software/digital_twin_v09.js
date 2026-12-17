@@ -95,45 +95,52 @@ function microphoneMount(add,m,name){
  function turned(id,x,y,z,axis,profile,material="nylon"){
   part(id,"lathe",[x,y,z],null,material,{axis,profile});
  }
- const y=side?-48:slide?-35:-36,z=side?38:slide?106:86;
+ const y=side?-48:slide?-49:-36,z=side?38:slide?45:86;
  if(slide){
-  // MZA 421: broad flared sled, side guides, release tongue and a compact
-  // enclosed pivot. Local contour coordinates are (longitudinal, vertical).
-  const contour=(id,x,width,points,material="nylon",bevel=.6)=>
-   part(id,"box",[x,-20,z],[width,12,52],material,{contour:points,bevel});
-  contour("",0,35,[[-26,3],[-25,-3],[-19,-6],[-8,-7],[6,-7],
-    [20,-5],[25,-3],[26,5],[19,5],[12,3],[-18,1]]);
+  // The MZA 421 has a narrow rail and a swept, recessed arm. Its swivel
+  // is at the far end of that arm, not directly under the release key.
+  const railZ=106,railY=-22;
+  const contour=(id,x,width,points,material="nylon",bevel=.35)=>
+   part(id,"box",[x,railY,railZ],[width,12,52],material,{contour:points,bevel});
+  contour("",0,10,[[-25,3],[-25,-1],[-20,-3],[18,-3],[23,-2],[23,3],[21,4],[-22,4]]);
   for(const s of [-1,1]){
-   contour("-wing"+s,16.9*s,3.8,[[-26,-2],[-26,6],[-24,9],[-21,9],
-    [-20,5],[17,7],[20,12],[25,12],[26,10],[26,-2],[16,-5],[-18,-5]]);
-   pad("-guide"+s,14.7*s,-13.6,z,3.8,2.1,43,.9,"graphite",{pitch:-.055});
-   contour("-cheek"+s,8.5*s,5.6,[[-19,-5],[-13,-10],[-10,-17],[-6,-21],
-    [1,-23],[7,-21],[10,-17],[13,-10],[18,-5]]);
+   pad("-guide"+s,4.8*s,-18.7,railZ,2,3.8,45,.55);
+   pad("-lip"+s,5.7*s,-17,railZ,2.4,1.4,44,.4,"graphite");
   }
-  // Ribbed release button on the cable end of the shoe.
-  pad("-release",0,-20.4,z+28,24,7,13,1.8,"graphite",{pitch:-.13});
-  // Serrations on the exposed end, visible when the shoe is fully engaged.
-  for(let i=0;i<4;i++)pad("-key"+i,0,-23.4+i*1.52,z+34.1+i*.2,21,.74,1.15,.32,"rubber");
-  for(let i=0;i<5;i++)pad("-tab"+i,0,-24.3+i*.26,z+23+i*2,21,.85,.85,.36,"rubber");
-  turned("-hinge",0,y,z,0,[[0,-11],[9.3,-11],[10,-10],[10,10],[9.3,11],[0,11]]);
+  // Coordinates in the side plane (rearward, up), relative to the rail.
+  const arm=[[-24,0],[-32,-3],[-42,-7],[-52,-12],[-61,-17],[-67,-21],
+   [-69,-26],[-66,-33],[-59,-35],[-53,-31],[-42,-25],[-31,-20],
+   [-20,-16],[-8,-12],[4,-9],[11,-6],[13,-1],[0,1]];
+  contour("-arm",0,6.6,arm,"graphite",.55);
+  const rim=[[-23,-.5],[-33,-4],[-43,-8],[-53,-13],[-64,-19.7],[-64,-22.3],
+   [-52,-15.3],[-42,-10.4],[-32,-6.2],[-23,-3],[-9,-2.8],[-8,-.5]];
   for(const s of [-1,1]){
-   turned("-rim"+s,s*11.2,y,z,0,[[0,-.6],[7.2,-.6],[7.2,.6],[0,.6]],"recess");
-   turned("-bolt"+s,s*11.8,y,z,0,[[0,-.5],[5.7,-.5],[5.7,.45],[5,.85],[0,.85]],s>0?"gunmetal":"graphite");
+   contour("-rib"+s,3.55*s,1.05,rim,"nylon",.18);
+   contour("-edge"+s,3.55*s,1.05,[[-55,-30],[-43,-23],[-31,-17.8],[-20,-13.7],
+    [-7,-9.6],[-6,-11.2],[-20,-15.5],[-31,-19.5],[-43,-24.8],[-54,-31]],"nylon",.18);
+   turned("-pin"+s,5.9*s,railY+1,railZ+20,0,[[0,-.3],[1.55,-.3],[1.55,.3],[0,.3]],"gunmetal");
   }
-  pad("-slot",12.68,y,z,.22,1.25,9,.09,"recess",{pitch:-.3});
-  // Illustrative swivel pose. Rotate the threaded assembly about the
-  // cross-bolt in mic-local coordinates before applying the common yaw.
-  const pitch=-50*Math.PI/180;
-  function stem(id,profile,material="nylon"){
-   part(id,"lathe",[0,y,z],null,material,{axis:1,pitch,profile});
+  // Raised release paddle and parallel transverse serrations.
+  pad("-release",0,-29,railZ+7,13,9,13,1.2,"graphite");
+  pad("-recess",0,-29,railZ+13.55,10,6,.35,.5,"recess");
+  for(let i=0;i<8;i++)pad("-tab"+i,0,-33.5,railZ+1.5+i*1.55,12.6,1,1,.35);
+  turned("-hinge",0,y,z,0,[[0,-4],[8.6,-4],[9,-3.6],[9,3.6],[8.6,4],[0,4]]);
+  // The two fork ears and the tapered stem swivel together. Positive pitch
+  // brings the socket toward the basket when the microphone is horizontal.
+  const pitch=40*Math.PI/180;
+  const pivot=(id,x,type,size,extra,material="nylon")=>
+   part(id,type,[x,y,z],size,material,{pitch,...extra});
+  for(const s of [-1,1]){
+   const arc=Array.from({length:17},(_,i)=>[9*Math.cos(i*Math.PI/16),9*Math.sin(i*Math.PI/16)]);
+   pivot("-ear"+s,s*7.1,"box",[5.5,26,20],{contour:[...arc,[-9.8,-16],[9.8,-16]],bevel:.38});
+   turned("-washer"+s,s*9.9,y,z,0,[[0,-.3],[5,-.3],[5,.3],[0,.3]],"recess");
+   turned("-bolt"+s,s*10.25,y,z,0,[[0,-.3],[3.1,-.3],[3.1,.2],[2.5,.5],[0,.5]],s>0?"steel":"graphite");
   }
-  stem("-socket",[[7,-39],[10,-39],[10.6,-38],[10.6,-19],[10,-16],
-    [8,-13],[7,-10],[7,0],[0,0],[0,-23],[7,-23],[7,-39]]);
-  stem("-insert",[[4.8,-39.2],[7,-39.2],[7,-23],[4.8,-23],[4.8,-39.2]],"steel");
-  for(let i=0;i<5;i++){
-   const h=-38+i*1.6;
-   stem("-thread"+i,[[4.7,h-.32],[5.1,h],[4.7,h+.32]],"gunmetal");
-  }
+  pad("-slot",-10.78,y,z,.16,1,5,.06,"recess",{pitch:.35});
+  const stem=(id,profile,material="nylon",section)=>pivot(id,0,"lathe",null,{axis:1,profile,section},material);
+  stem("-socket",[[0,-36],[10.6,-36],[11.3,-35],[11.3,-33],[10,-15.4],[9.5,-15],[0,-15]],"nylon",[1,3.7]);
+  stem("-bore",[[0,-36.15],[9,-36.15],[9,-35.9],[0,-35.9]],"recess");
+  stem("-insert",[[5.2,-36.4],[8.1,-36.4],[8.1,-35.95],[5.2,-35.95],[5.2,-36.4]],"gunmetal");
   return;
  }
  {
