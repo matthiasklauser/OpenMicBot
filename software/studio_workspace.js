@@ -6,6 +6,9 @@ window.StudioWorkspace=(()=>{
  try{sv=(localStorage.getItem("omb.lang")||(sv?"sv":"en"))==="sv";}catch{}
  const tr=(en,se)=>sv?se:en;
  const words={
+ "Lock position":"Lås position","Position locked":"Positionen är låst","Unlock microphone?":"Lås upp mikrofonen?",
+ "You will be able to move the microphone and edit equipment again.":"Du kan då flytta mikrofonen och ändra utrustningen igen.",
+ "Keep locked":"Behåll låst","Unlock":"Lås upp",
  "On this device":"På den här enheten","Save equipment in this browser or export a backup file. This does not calibrate hardware.":"Spara utrustningen i webbläsaren eller exportera en säkerhetskopia. Ingen kalibrering görs.",
  "Measure your cabinet before replacing the example values.":"Mät din högtalarlåda innan du ändrar exempelmåtten.",
  "Edit each speaker center X/Y and diameter. Add up to 16 speakers.":"Ange högtalarnas mittpunkter och diameter i mm. Du kan lägga till upp till 16 högtalare.",
@@ -85,8 +88,10 @@ window.StudioWorkspace=(()=>{
  }
  for(const button of $("view-tabs").children)button.onclick=()=>selectMode(button.dataset.mode);
  function route(){
-  const target=$(location.hash.slice(1));
-  full=location.hash==="#workspace";
+  const locked=document.body.classList.contains("record-locked");
+  let target=$(location.hash.slice(1));
+  if(locked&&!target?.closest(".status-section"))target=null;
+  full=!locked&&location.hash==="#workspace";
   const page=target?.closest("#positions")?"positions":target?.closest("aside")?"settings":"control";
   panel.hidden=preview.hidden=!full&&page!=="control";
   settings.hidden=!full&&page!=="settings";
@@ -129,11 +134,11 @@ window.StudioWorkspace=(()=>{
  $("skip-start").onclick=()=>{$("welcome").hidden=true;};
  window.addEventListener("load",()=>{
   route();
-  if(location.hash==="#start"){
+  if(location.hash==="#start"&&!document.body.classList.contains("record-locked")){
    let first=true;
    try{first=!localStorage.getItem("omb.visited");localStorage.setItem("omb.visited","1");}catch{}
    $("welcome").hidden=!first;
   }
  });
- return {tr,go,highlight,get mode(){return mode;}};
+ return {tr,go,highlight,route,selectMode,get mode(){return mode;}};
 })();

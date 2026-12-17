@@ -20,9 +20,21 @@
 <a href="#positions">Positions</a>
 <a href="#setup-title">Settings</a>
 </nav>
+<button id="record-lock" aria-pressed="false" aria-describedby="lock-note">
+<svg width="17" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="10" width="14" height="10" rx="2"/><path d="M6 10V6a4 4 0 0 1 8 0v4"/></svg>
+<span id="lock-label">Lock position</span></button>
 <button id="tour-start">Guide</button>
 <button id="language" aria-label="Svenska / English">SV</button>
 </header>
+<section id="lock-banner" hidden role="status">
+<strong id="lock-title">Position locked</strong>
+<span id="lock-note"></span>
+</section>
+<dialog id="unlock-dialog" aria-labelledby="unlock-title">
+<h2 id="unlock-title">Unlock microphone?</h2>
+<p id="unlock-info">You will be able to move the microphone and edit equipment again.</p>
+<div class="compact"><button id="keep-locked" autofocus>Keep locked</button><button id="confirm-unlock">Unlock</button></div>
+</dialog>
 <section id="welcome" class="panel" hidden>
 <h2>Try moving the microphone</h2>
 <p>Explore a sample cabinet or choose your own equipment. Nothing moves outside this preview.</p>

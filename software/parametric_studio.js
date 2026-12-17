@@ -18,6 +18,7 @@ function snapshot(){return {config:clone(config),pose:clone(pose),capsuleOffset:
 function updateHistoryButtons(){$("undo").disabled=!editHistory.canUndo();$("redo").disabled=!editHistory.canRedo();}
 function checkpoint(previous){editHistory.record(previous||snapshot());updateHistoryButtons();}
 function applyHistoryState(state){
+ if(recordingLocked)return;
  config=clone(state.config);pose=clone(state.pose);capsuleOffset=clone(state.capsuleOffset);
  $("mic").value=state.mic;$("connector").value=state.connector;
  lastMic=state.mic;lastConnector=state.connector;
@@ -55,6 +56,7 @@ function renderCapsuleOffset(){
    capsuleOffset[i]=value;start=null;$("sweep").disabled=true;
   },.1));
 }
+let recordingLocked=false;
 let closeUp=true, aimGeometry=null, drag=null;
 function setFraming(close){
  closeUp=close;
@@ -95,6 +97,7 @@ function validatePose(){
  return valid;
 }
 function changePose(next,record=true){
+ if(recordingLocked)return;
  if(!Object.keys(next).every(k=>Number.isFinite(next[k])))return;
  if(record && Object.keys(next).some(k=>pose[k]!==next[k]))checkpoint();
  Object.assign(pose,next);
@@ -288,7 +291,7 @@ for(const surface of [$("canvas"),$("twin-canvas")]){
  }
  for(const type of ["pointerdown","pointermove","pointerup","pointercancel","lostpointercapture"]){
   surface.addEventListener(type,e=>{
-   if(pickAim.getAttribute("aria-pressed")!=="true")return;
+   if(recordingLocked||pickAim.getAttribute("aria-pressed")!=="true"){startPose=null;return;}
    e.stopImmediatePropagation();
    if(type==="pointerdown"&&e.button===0&&!startPose){
     startPose={id:e.pointerId,state:snapshot()};
@@ -368,7 +371,7 @@ function drawAim([x,y,z]){
  if(workspace.mode==="top")ctx.translate(-180,0);
  ctx.font="bold 12px system-ui";ctx.textAlign="center";
  ctx.fillStyle="#e1edf2";
- ctx.fillText(tr("Drag to aim","Dra för att sikta"),90,17);ctx.fillText(tr("Rotate the handle","Vrid handtaget"),270,17);
+ ctx.fillText(recordingLocked?tr("Front","Framifrån"):tr("Drag to aim","Dra för att sikta"),90,17);ctx.fillText(recordingLocked?tr("Top","Uppifrån"):tr("Rotate the handle","Vrid handtaget"),270,17);
  const mint="#83efce",copper="#ffba80";
  function line(x1,y1,x2,y2,color,width=1){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
@@ -840,6 +843,7 @@ $("save").onclick=()=>{const scene={...sceneForCurrent(),pose:clone(pose)};
 $("import").onchange=async()=>{const file=$("import").files[0];if(!file)return;
  try{
   const payload=JSON.parse(await file.text());
+  if(recordingLocked)return;
   const migrated=OMBSceneProfileV09.normalize(payload,OMBConfig),scene=migrated.scene;
   checkpoint();config=clone(scene.rig);pose=clone(scene.pose);capsuleOffset=clone(scene.manual_capsule_offset_mm);
   $("mic").value=scene.microphone;$("connector").value=scene.connector;
@@ -920,6 +924,7 @@ $("undo").onclick=()=>{const previous=editHistory.undo(snapshot());
 $("redo").onclick=()=>{const next=editHistory.redo(snapshot());
  if(next){applyHistoryState(next);$("result").textContent="Redid one offline design edit.";}}
 document.addEventListener("keydown",event=>{
+ if(recordingLocked)return;
  if(!(event.ctrlKey||event.metaKey)||!["z","y"].includes(event.key.toLowerCase()))return;
  const el=event.target;
  if(el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable))return;
@@ -984,7 +989,7 @@ function renderBomEditor(){
 $("bom-stock-save").onclick=()=>{try{const next=Array.from($("bom-editor").querySelectorAll("fieldset")).map(group=>{const get=k=>group.querySelector('[data-field="'+k+'"]').value.trim(),old=bomStock.find(x=>x.id===group.dataset.stockId);return {...old,count:get("count")===""?null:finiteValue(get("count")),model:get("model")||null,evidence:get("evidence")||null,condition:get("condition"),size_mm:get("size_mm")===""?null:get("size_mm").split(",").map(finiteValue),material:get("material")||null,lengths_mm:get("lengths_mm")===""?null:get("lengths_mm").split(",").map(finiteValue)};});replaceInventory(next);$("bom-stock-status").textContent="Inventory applied. Export JSON to retain a copy.";}catch(e){$("bom-stock-status").textContent=e.message;}};
 $("bom-refresh").onclick=showBom;
 $("bom-kerf").onchange=showBom;
-$("bom-stock").onchange=()=>{const file=$("bom-stock").files[0];$("bom-stock").value="";if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const next=JSON.parse(reader.result);OMBBomV09.validateStock(next);requireCleanInventory();replaceInventory(next.concat(stockIds.filter(id=>!next.some(x=>x.id===id)).map(id=>({id,count:null,condition:"unknown",evidence:null,model:null,lengths_mm:null}))));$("bom-stock-status").textContent="Inventory imported.";}catch(e){$("bom-stock-status").textContent="Inventory rejected: "+e.message;}};reader.readAsText(file);};
+$("bom-stock").onchange=()=>{const file=$("bom-stock").files[0];$("bom-stock").value="";if(!file)return;const reader=new FileReader();reader.onload=()=>{if(recordingLocked)return;try{const next=JSON.parse(reader.result);OMBBomV09.validateStock(next);requireCleanInventory();replaceInventory(next.concat(stockIds.filter(id=>!next.some(x=>x.id===id)).map(id=>({id,count:null,condition:"unknown",evidence:null,model:null,lengths_mm:null}))));$("bom-stock-status").textContent="Inventory imported.";}catch(e){$("bom-stock-status").textContent="Inventory rejected: "+e.message;}};reader.readAsText(file);};
 function downloadBom(data,name,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function exportBom(format){try{const report=currentBom();downloadBom(format==="csv"?OMBBomV09.csv(report.items):JSON.stringify(report,null,2),"openmicbot-reference-bom."+format,format==="csv"?"text/csv":"application/json");}catch(e){$("bom-result").textContent=e.message;}}
 $("bom-stock-export").onclick=()=>downloadBom(JSON.stringify(bomStock,null,2),"openmicbot-inventory.json","application/json");
@@ -1294,7 +1299,7 @@ $("position-review-export").onclick=()=>positionAction(()=>{const r=presetPath(p
 $("position-queue").onclick=()=>positionAction(()=>{const p=selectedPosition(),review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);if(!review.compatible)throw Error(review.warnings.join("; "));const c=virtualCurrent().snapshot();if(c.state!=="idle"||c.queued!==0||!c.pose)throw Error("Home virtual controller and finish its queue before preset review");const r=presetPath(c.pose,p);showPresetPath(r);if(r.geometry.warnings.length)throw Error("Sampled geometry warnings; preset not queued");if(r.cable?.warnings.length)throw Error("Sampled dynamic cable warnings; preset not queued");virtualAction("Preset "+p.name,()=>virtualCommand("enqueue",{target:p.pose}));});
 $("position-remove").onclick=()=>positionAction(()=>{const p=selectedPosition();if(window.confirm("Delete preset "+p.name+"?"))storePositions(OMBPositionPresetsV09.remove(positionLibrary,p.id));});
 $("position-export").onclick=()=>positionAction(()=>downloadBom(JSON.stringify(positionLibrary,null,2),"openmicbot-positions.json","application/json"));
-$("position-import").onchange=()=>{const input=$("position-import"),file=input.files[0];if(!file)return;input.value="";if(file.size>262144){$("position-status").textContent="Preset file too large.";input.value="";return;}const reader=new FileReader();reader.onload=()=>positionAction(()=>{const next=OMBPositionPresetsV09.validate(JSON.parse(reader.result));if(window.confirm("Replace local preset library?"))storePositions(next);});reader.onerror=()=>{$("position-status").textContent="Could not read preset file.";input.value="";};reader.readAsText(file);};
+$("position-import").onchange=()=>{const input=$("position-import"),file=input.files[0];if(!file)return;input.value="";if(file.size>262144){$("position-status").textContent="Preset file too large.";input.value="";return;}const reader=new FileReader();reader.onload=()=>!recordingLocked&&positionAction(()=>{const next=OMBPositionPresetsV09.validate(JSON.parse(reader.result));if(window.confirm("Replace local preset library?"))storePositions(next);});reader.onerror=()=>{$("position-status").textContent="Could not read preset file.";input.value="";};reader.readAsText(file);};
 positionAction(readStoredPositions);
 renderPositions();
 $("position-reload").onclick=()=>positionAction(()=>{
@@ -1408,10 +1413,86 @@ function renderMount(){
 for(const k of [...mountFields,"gap"])$("mount-"+k).oninput=renderMount;
 $("mount-scad").onclick=()=>{try{downloadBom(OMBBomV09.plateScad(mountInput()),"M-01-reference.scad","text/plain");}catch(e){$("mount-status").textContent=e.message;}};
 $("mount-json").onclick=()=>{try{downloadBom(JSON.stringify(OMBBomV09.assemblyReference(mountInput(),finiteValue($("mount-gap").value)),null,2),"M-01-reference.json","application/json");}catch(e){$("mount-status").textContent=e.message;}};
+// The recording lock protects the local preview. It never commands hardware.
+const lockKey="openmicbot.record-lock.v1";
+function setRecordingLock(locked){
+ const mode=workspace.mode;
+ if(locked){
+  stopPlayback();
+  pauseVirtual();
+  if(dawRunner?.status().mode==="running")$("daw-pause").click();
+  drag=null;
+  sliderStart=null;
+  if(pickAim.getAttribute("aria-pressed")==="true")pickAim.onclick();
+  syncPose();
+  $("quick-feedback").textContent="";
+  workspace.highlight(-1);
+ }
+ recordingLocked=locked;
+ document.body.classList.toggle("record-locked",locked);
+ $("record-lock").setAttribute("aria-pressed",String(locked));
+ $("lock-label").textContent=locked?tr("Unlock","Lås upp"):tr("Lock position","Lås position");
+ $("lock-banner").hidden=!locked;
+ $("lock-note").textContent=[speakerName(Number(lastTarget)),$("mic").value,
+  tr("Distance ","Avstånd ")+pose.z+" mm",pose.a+"°"].join(" · ");
+ $("record-lock").title=locked?tr("Unlock to edit","Lås upp för att ändra"):tr("Prevent accidental edits while recording","Förhindra ändringar under inspelning");
+ document.querySelector(".control-header>a").inert=locked;
+ for(const el of document.querySelectorAll("aside,#positions,#aim-map,#fine-adjustments,#comparison,.gear,#mic-picks,.distance,#angles,#aim-points")){
+  el.inert=locked;
+ }
+ try{
+  if(locked){
+   const scene=JSON.parse(OMBSceneProfileV09.exported({...sceneForCurrent(),pose:clone(pose)},OMBConfig));
+   sessionStorage.setItem(lockKey,JSON.stringify({scene,profile:$("profile").value,target:lastTarget}));
+  }else sessionStorage.removeItem(lockKey);
+ }catch{
+  if(locked)$("lock-note").textContent+=tr(" · Lock lasts until reload"," · Låset gäller tills sidan laddas om");
+ }
+ history.replaceState(null,"","#position-title");
+ workspace.route();
+ if(mode!=="both")workspace.selectMode(mode);
+ $("record-lock").focus({preventScroll:true});
+}
+function restoreRecordingLock(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(lockKey));
+  if(!saved)return;
+  const {scene}=OMBSceneProfileV09.normalize(saved.scene,OMBConfig);
+  if(!scene.rig.speakers[Number(saved.target)])return;
+  applyHistoryState({config:scene.rig,pose:scene.pose,capsuleOffset:scene.manual_capsule_offset_mm,
+   mic:scene.microphone,connector:scene.connector,target:saved.target,
+   profile:Object.hasOwnProperty.call(OMBPresetProfiles,saved.profile)?saved.profile:"demo"});
+  setRecordingLock(true);
+ }catch{
+  $("quick-feedback").textContent=tr("Lock could not be restored. Check the position.","Låset kunde inte återställas. Kontrollera positionen.");
+ }
+}
+$("record-lock").onclick=()=>{
+ if(!recordingLocked){setRecordingLock(true);return;}
+ $("unlock-dialog").showModal();
+ $("keep-locked").focus();
+};
+$("keep-locked").onclick=()=>$("unlock-dialog").close();
+$("confirm-unlock").onclick=()=>{
+ $("unlock-dialog").close();
+ setRecordingLock(false);
+};
+// Block controls even when a keyboard shortcut, a deep link or a captured
+// pointer would otherwise bypass the hidden editing panels.
+for(const type of ["click","pointerdown","pointermove","pointerup","input","change","keydown","dblclick"]){
+ document.addEventListener(type,event=>{
+  if(!recordingLocked||!(event.target instanceof Element))return;
+  if(event.target.closest("#record-lock,#unlock-dialog,#view-tabs,#quick-save,#save-dialog,#near-warning,#warningPanel,#review-title,#close-up,#whole,#view,#twin-canvas,#canvas,[data-twin-camera-reset],.status-section>summary"))return;
+  if(type==="keydown"&&["Tab","Escape"].includes(event.key))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+ },true);
+}
 renderBomEditor();
 refreshSaved();
 resetProfile("demo",false);
 restorePreview();
+restoreRecordingLock();
 showBom();
 updateHistoryButtons();
 })();
