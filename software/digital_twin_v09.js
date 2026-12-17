@@ -121,11 +121,19 @@ function microphoneMount(add,m,name){
    turned("-bolt"+s,s*11.8,y,z,0,[[0,-.5],[5.7,-.5],[5.7,.45],[5,.85],[0,.85]],s>0?"gunmetal":"graphite");
   }
   pad("-slot",12.68,y,z,.22,1.25,9,.09,"recess",{pitch:-.3});
-  turned("-socket",0,y,z,1,[[7,-34],[10,-34],[10.6,-33],[10.6,-16],[10,-14],
-    [8,-12],[7,-7],[7,0],[0,0],[0,-19],[7,-19],[7,-34]]);
-  turned("-insert",0,y,z,1,[[4.8,-34.2],[7,-34.2],[7,-20],[4.8,-20],[4.8,-34.2]],"steel");
-  for(let i=0;i<4;i++)turned("-thread"+i,0,y-33+i*1.6,z,1,
-    [[4.7,-.32],[5.1,0],[4.7,.32]],"gunmetal");
+  // Illustrative swivel pose. Rotate the threaded assembly about the
+  // cross-bolt in mic-local coordinates before applying the common yaw.
+  const pitch=-50*Math.PI/180;
+  function stem(id,profile,material="nylon"){
+   part(id,"lathe",[0,y,z],null,material,{axis:1,pitch,profile});
+  }
+  stem("-socket",[[7,-39],[10,-39],[10.6,-38],[10.6,-19],[10,-16],
+    [8,-13],[7,-10],[7,0],[0,0],[0,-23],[7,-23],[7,-39]]);
+  stem("-insert",[[4.8,-39.2],[7,-39.2],[7,-23],[4.8,-23],[4.8,-39.2]],"steel");
+  for(let i=0;i<5;i++){
+   const h=-38+i*1.6;
+   stem("-thread"+i,[[4.7,h-.32],[5.1,h],[4.7,h+.32]],"gunmetal");
+  }
   return;
  }
  {
