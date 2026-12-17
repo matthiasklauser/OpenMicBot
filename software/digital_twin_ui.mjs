@@ -143,7 +143,11 @@ try{
   }
   if(inspectPart){
    view.focus=view.focus.slice();
-   if(focus.value==="mic-holder")view.focus[1]-=18;
+   if(focus.value==="mic-holder"){
+    const hinge=model.objects.find(o=>o.id==="mic-holder-hinge"&&o.mount==="MZA 421");
+    if(hinge)view.focus=view.focus.map((n,i)=>n*.45+hinge.center[i]*.55);
+    view.focus[1]-=hinge?7:18;
+   }
    else{
     const end=model.objects.find(o=>o.outlet);
     if(end)view.focus=view.focus.map((n,i)=>n*.55+end.center[i]*.45);
