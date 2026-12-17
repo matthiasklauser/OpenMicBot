@@ -147,6 +147,14 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
    assert.ok(get("mic-holder-wing1").contour.length>=8);
    assert.ok(get("mic-holder-release").size[0]>20);
    assert.equal(get("mic-holder-fork1"),undefined);
+   const hinge=get("mic-holder-hinge"),socket=get("mic-holder-socket");
+   assert.ok(Math.abs(socket.pitch+50*Math.PI/180)<1e-8);
+   for(const part of scene.objects.filter(o=>/^mic-holder-(socket|insert|thread)/.test(o.id))){
+    assert.deepEqual(part.center,hinge.center);
+    assert.equal(part.pitch,socket.pitch);
+    assert.equal(part.yaw,hinge.yaw);
+   }
+   assert.equal(mount.pitch,undefined);
   }
   const pivot=get("mic-holder-hinge");
   const dz=side?38:micName==="MD421"?106:86;
