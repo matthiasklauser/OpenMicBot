@@ -21,6 +21,59 @@ function pattern(ctx,kind,size=128){
  const c=canvas.getContext("2d"),im=c.createImageData(size,size);im.data.set(pixels(kind,size));c.putImageData(im,0,0);
  return ctx.createPattern(canvas,"repeat");
 }
-const api={pixels,pattern,materials};
+// One shared, seamless 4096 x 2048 mm floor. Draw each board in its own
+// coordinates so a board crossing the texture boundary keeps its grain.
+let oakTile;
+function oakFloor(){
+ if(oakTile)return oakTile;
+ const tile=document.createElement("canvas");
+ tile.width=2048;tile.height=1024;
+ const ctx=tile.getContext("2d");
+ let seed=84613;
+ function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+ const offsets=[0,318,679,146,534,822,383,736,231,624,90,456];
+ for(let row=0;row<12;row++){
+  const y=Math.round(row*tile.height/12),h=Math.round((row+1)*tile.height/12)-y;
+  const cut=860+Math.floor(random()*320);
+  for(const [x,w] of [[offsets[row],cut],[offsets[row]+cut,tile.width-cut]]){
+   const tone=113+Math.floor(34*random()),warm=4*random();
+   const knots=Array.from({length:3},()=>[random()*w,random()*h,12+random()*30]);
+   const start=seed;
+   for(const left of [x,x-tile.width]){
+    if(left+w<=0)continue;
+    seed=start;
+    ctx.save();ctx.translate(left,y);
+    ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+    ctx.fillStyle="rgb("+tone+","+Math.floor(tone*.77+warm)+","+Math.floor(tone*.56+warm)+")";
+    ctx.fillRect(0,0,w,h);
+    const phase=random()*6;
+    for(let i=-8;i<h+8;i+=.6+random()*1.3){
+     ctx.beginPath();
+     for(let u=0;u<=w+10;u+=10){
+      let v=i+2*Math.sin(u*.012+phase+i*.025)+random()*.65;
+      for(const [kx,ky,r] of knots){
+       const dy=i-ky;
+       v+=Math.sign(dy)*7*Math.exp(-(((u-kx)/r)**2)-Math.abs(dy)/10);
+      }
+      ctx.lineTo(u,v);
+     }
+     ctx.strokeStyle=random()<.6?"rgba(45,23,9,.15)":"rgba(255,230,182,.12)";
+     ctx.lineWidth=.4+random();ctx.stroke();
+    }
+    for(const [kx,ky,r] of knots){
+     ctx.fillStyle="rgba(57,29,12,.29)";ctx.beginPath();
+     ctx.ellipse(kx,ky,r*.28,2.1,0,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle="rgba(38,20,10,.72)";
+    ctx.fillRect(0,0,w,1.3);ctx.fillRect(0,0,1.3,h);
+    ctx.fillStyle="rgba(255,235,190,.32)";
+    ctx.fillRect(0,1.3,w,.85);ctx.fillRect(1.3,0,.85,h);
+    ctx.restore();
+   }
+  }
+ }
+ oakTile=tile;return tile;
+}
+const api={pixels,pattern,materials,oakFloor};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OMBStudioMaterialsV09=api;
 })(this);
