@@ -1,6 +1,7 @@
 /* OpenMicBot Parametric Rig Studio: independent offline profile editor. */
 (function(){"use strict";
 const $=id=>document.getElementById(id);
+const workspace=window.StudioWorkspace,{tr}=workspace;
 const clone=OMBConfig.clone;
 const keys=["x","y","z","a"],poseDefault={x:0,y:0,z:60,a:0};
 function sceneForCurrent(){return {schema:"openmicbot.scene.v0.9",units:"mm",
@@ -35,11 +36,11 @@ const byName={width:"Inner width",height:"Inner height",depth:"Grille to back wa
  cassette_width:"Pivot cassette width",cassette_height:"Pivot cassette height",cassette_depth:"Pivot cassette depth",
  x:"X horizontal",y:"Y vertical",z:"Z depth",a:"A yaw"};
 function finiteValue(text){if(text.trim()==="")throw Error("Enter a number in this field.");const n=Number(text);if(!Number.isFinite(n))throw Error("Please enter a finite number.");return n}
-function field(name,value,fn,step=1){const l=document.createElement("label");const caption=document.createElement("span");caption.textContent=(byName[name]||name)+" ";l.append(caption);const n=document.createElement("input");n.type="number";n.step=step;n.value=value;n.setAttribute("inputmode","decimal");n.onchange=()=>{try{const next=finiteValue(n.value);checkpoint();fn(next);suggestion=null;$("apply").disabled=true;draw()}catch(err){$("result").textContent=err.message}};l.append(n);return l}
+function field(name,value,fn,step=1){const l=document.createElement("label");const caption=document.createElement("span");caption.textContent=tr(byName[name]||name,({width:"Bredd",height:"Höjd",depth:"Djup",margin:"Marginal",diameter:"Diameter",x:"X i sidled",y:"Y i höjdled"})[name]||byName[name]||name)+" ";l.append(caption);const n=document.createElement("input");n.type="number";n.step=step;n.value=value;n.setAttribute("inputmode","decimal");n.onchange=()=>{try{const next=finiteValue(n.value);checkpoint();fn(next);suggestion=null;$("apply").disabled=true;draw()}catch(err){$("result").textContent=err.message}};l.append(n);return l}
 function fillSection(id,obj,names){const el=$(id);el.replaceChildren();for(const key of names)el.append(field(key,obj[key],v=>obj[key]=v))}
 function renderSpeakers(){
  const el=$("speakers");el.replaceChildren();
- config.speakers.forEach((s,i)=>{const div=document.createElement("div");div.className="speaker";const heading=document.createElement("span");heading.textContent="Speaker "+(i+1)+" ";const remove=document.createElement("button");remove.textContent="Remove";remove.type="button";remove.setAttribute("aria-label","Remove speaker "+(i+1));remove.disabled=config.speakers.length<=1;remove.onclick=()=>{if(config.speakers.length<=1)return;checkpoint();config.speakers.splice(i,1);start=null;$("sweep").disabled=true;renderControls();draw()};div.append(heading,remove);const grid=document.createElement("div");grid.className="field-grid";
+ config.speakers.forEach((s,i)=>{const div=document.createElement("div");div.className="speaker";const heading=document.createElement("span");heading.textContent=tr("Speaker ","Högtalare ")+(i+1)+" ";const remove=document.createElement("button");remove.textContent=tr("Remove","Ta bort");remove.type="button";remove.setAttribute("aria-label","Remove speaker "+(i+1));remove.disabled=config.speakers.length<=1;remove.onclick=()=>{if(config.speakers.length<=1)return;checkpoint();config.speakers.splice(i,1);start=null;$("sweep").disabled=true;renderControls();draw()};div.append(heading,remove);const grid=document.createElement("div");grid.className="field-grid";
  for(const key of ["x","y","diameter"])grid.append(field(key,s[key],v=>{s[key]=v;renderTargets()},1));div.append(grid);el.append(div)});
 }
 function renderTravel(){
@@ -82,13 +83,13 @@ function validatePose(){
   field.setAttribute("aria-invalid",String(bad));
   if(bad)valid=false;
  }
- $("input-error").textContent=valid?"":"Use numbers and a non-negative distance. Escape restores the value. Preview shows the last valid position.";
+ $("input-error").textContent=valid?"":tr("Enter a number. Distance cannot be negative. Escape restores the value.","Ange ett tal. Avståndet får inte vara negativt. Esc återställer värdet.");
  const outside=keys.some(axis=>{
   const [min,max]=config.travel[axis];
   const value=$("pose-"+axis).valueAsNumber;
   return value<min||value>max;
  });
- if(valid&&outside)$("input-error").textContent="Outside the configured range. Adjust the position before saving.";
+ if(valid&&outside)$("input-error").textContent=tr("Outside the configured range. Adjust the position before saving.","Utanför räckvidden. Flytta mikrofonen innan du sparar.");
  $("restore-range").hidden=!outside||!valid;
  $("quick-save").disabled=$("position-save").disabled=!valid||outside;
  return valid;
@@ -156,13 +157,15 @@ for(const option of $("mic").options){
 function cabinetPicker(){
  const box=$("cab-map"),{width,height}=config.enclosure;
  box.replaceChildren();
- const scale=58/Math.max(width,height,1);
+ const scale=95/Math.max(width,height,1);
+ const small=config.speakers.some(s=>s.diameter*scale<39);
+ document.querySelector(".gear").classList.toggle("use-list",small);
  config.speakers.forEach((s,i)=>{
   const button=document.createElement("button");
   button.textContent=i+1;
-  button.setAttribute("aria-label","Choose speaker "+(i+1));
-  button.style.left=32+s.x*scale+"px";
-  button.style.top=31-s.y*scale+"px";
+  button.setAttribute("aria-label",tr("Choose ","Välj ")+speakerName(i));
+  button.style.left=48+s.x*scale+"px";
+  button.style.top=48-s.y*scale+"px";
   button.style.width=button.style.height=Math.max(12,Math.min(56,s.diameter*scale))+"px";
   button.onclick=()=>{
    if($("target").value===String(i))return;
@@ -188,7 +191,7 @@ for(const button of $("aim-points").children){
  button.onclick=()=>{
   if(!aimGeometry||aimGeometry.hit===null)return;
   const {x,y,reachable}=shortcut(button);
-  if(!reachable&&!confirm("This point is outside the configured range. Preview the nearest reachable point instead?"))return;
+  if(!reachable&&!confirm(tr("This point is outside the configured range. Preview the nearest reachable point instead?","Mikrofonen når inte dit. Visa närmaste möjliga punkt?")))return;
   changePose({x:bounded("x",x),y:bounded("y",y)});
  };
 }
@@ -209,7 +212,7 @@ const map=$("aim-map");
 $("snap").onchange=()=>draw();
 function point(e){
  const r=map.getBoundingClientRect();
- return [(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*180/r.height];
+ return [(workspace.mode==="top"?180:0)+(e.clientX-r.left)*(map.width/2)/r.width,(e.clientY-r.top)*180/r.height];
 }
 function moveMic(e){
  if(!drag||drag.id!==e.pointerId)return;
@@ -312,7 +315,7 @@ function syncControlValues(){
 }
 function renderPose(){
  const el=$("pose");el.replaceChildren();
- const labels={x:"X · mm",y:"Y · mm",z:"Z · mm",a:"Angle · °"};
+ const labels={x:"X · mm",y:"Y · mm",z:"Z · mm",a:tr("Angle · °","Vinkel · °")};
  for(const axis of keys){
   const row=document.createElement("label");
   row.append(labels[axis]);
@@ -355,13 +358,17 @@ function drawAim([x,y,z]){
  aimGeometry=null;
  const depthScale=65/Math.max(1,config.travel.z[1],z);
  for(const button of $("aim-points").children)button.disabled=!speaker||hit===null;
- const ctx=$("aim-map").getContext("2d");
+ const two=workspace.mode==="both";
+ const width=two?720:360;
+ if(map.width!==width)map.width=width;
+ const ctx=map.getContext("2d");
  ctx.save();
  ctx.scale(2,2);
  ctx.clearRect(0,0,360,180);
+ if(workspace.mode==="top")ctx.translate(-180,0);
  ctx.font="bold 12px system-ui";ctx.textAlign="center";
  ctx.fillStyle="#e1edf2";
- ctx.fillText("Drag to aim",90,17);ctx.fillText("Drag mic or rotate",270,17);
+ ctx.fillText(tr("Drag to aim","Dra för att sikta"),90,17);ctx.fillText(tr("Rotate the handle","Vrid handtaget"),270,17);
  const mint="#83efce",copper="#ffba80";
  function line(x1,y1,x2,y2,color,width=1){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
@@ -395,7 +402,7 @@ function drawAim([x,y,z]){
    const u=90+dx*scale,v=96-dy*scale;
    ctx.fillStyle=Math.hypot(dx,dy)>radius?copper:mint;
    ctx.beginPath();ctx.arc(u,v,5,0,2*Math.PI);ctx.fill();
-   message=(Math.hypot(dx,dy)>radius?"Outside speaker":"Aim from center")+" · X "+fmt(dx)+" mm · Y "+fmt(dy)+" mm";
+   message=(Math.hypot(dx,dy)>radius?tr("Outside speaker","Utanför högtalaren"):tr("Aim from center","Från mitten"))+" · X "+fmt(dx)+" mm · Y "+fmt(dy)+" mm";
   }else message="No forward intersection with the grille.";
  }
  line(191,29,349,29,"#93b3c5",3);
@@ -420,19 +427,23 @@ function drawAim([x,y,z]){
   line(-5,7-reach,0,-reach,mint,2);line(5,7-reach,0,-reach,mint,2);
  }
  ctx.restore();
- $("aim-readout").textContent=message;
+ $("aim-readout").textContent=message+" · "+fmt(z)+" mm · "+fmt(pose.a)+"°";
 }
 function syncSpeakerTarget(){
  lastTarget=$("target").value;
  const sp=lastTarget===""?null:config.speakers[Number(lastTarget)];
  $("target-center").disabled=!sp;
+ $("speaker-caption").textContent=sp?speakerName(Number(lastTarget)):tr("Choose speaker","Välj högtalare");
+ const hint=document.createElement("small");
+ hint.textContent=tr("Tap a speaker to select it","Tryck på en högtalare för att välja");
+ if(config.speakers.length>1)$("speaker-caption").append(hint);
  $("target-info").textContent=sp
   ? "Speaker "+(Number(lastTarget)+1)+" center: X "+sp.x+" mm, Y "+sp.y+" mm. Preview only."
   : "Choose a speaker to center the virtual position.";
 }
 function renderTargets(){
  const t=$("target"),v=t.value;t.replaceChildren();
- config.speakers.forEach((s,i)=>{const op=document.createElement("option");op.value=String(i);op.textContent="Speaker "+(i+1)+" ("+s.x+", "+s.y+")";t.append(op)});
+ config.speakers.forEach((s,i)=>{const op=document.createElement("option");op.value=String(i);op.textContent=speakerName(i);t.append(op)});
  if(config.speakers.length)t.value=v!==""&&Number(v)<config.speakers.length?v:"";
  syncSpeakerTarget();
 }
@@ -484,6 +495,7 @@ $("cable-review").onclick=()=>{
 $("cable-clear").onclick=()=>{cablePreview=null;draw();};
 let lastPreviewKey="";
 function draw(){
+ setupSummary();
  const key=JSON.stringify([pose,lastTarget,$("mic").value,$("connector").value,config,capsuleOffset]);
  if(lastPreviewKey!==key){
   $("quick-feedback").textContent="";
@@ -497,12 +509,14 @@ function draw(){
  const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
  const e=config.enclosure,s=config.structure,mode=$("view").value;
  const valid=OMBConfig.validate(config);const status=$("status");
+ $("setup-error").textContent=valid.length?tr("Check the speaker sizes and cabinet dimensions. ","Kontrollera högtalarnas mått och lådans storlek. ")+valid[0]:"";
+ $("use-equipment").disabled=!!valid.length;
  const layout=JSON.stringify([e.width,e.height,config.speakers]);
  if($("cab-map").dataset.layout!==layout){
   $("cab-map").dataset.layout=layout;
   cabinetPicker();
  }
- if(valid.length){window.OMBTwinHide?.();aimGeometry=null;$("near-warning").textContent=valid[0];$("aim-map").getContext("2d").clearRect(0,0,720,270);$("aim-readout").textContent="Check cabinet settings.";status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
+ if(valid.length){$("position-save").disabled=$("quick-save").disabled=true;window.OMBTwinHide?.();aimGeometry=null;$("near-warning").textContent=valid[0];$("aim-map").getContext("2d").clearRect(0,0,720,270);$("aim-readout").textContent="Check cabinet settings.";status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
  const W=e.width/2,H=e.height/2,D=e.depth;
  const maxW=(mode==="side"?D:mode==="top"?e.width:mode==="front"?e.width:e.width+.55*D);
  const maxH=(mode==="top"?D:mode==="front"?e.height:mode==="side"?e.height:e.height+.2*D);
@@ -601,7 +615,7 @@ function draw(){
   li.textContent="No reference warnings at this pose. Real holders, cable and internal contacts remain unverified.";
   details.append(li);}
  $("near-warning").textContent=warnings.length
-  ? warnings.length+" warning"+(warnings.length===1?"":"s")+" · Check clearance before using this position →"
+  ? warnings.length+tr(" · Check clearance before using this position →"," · Kontrollera utrymmet innan du använder positionen →")
   : "";
  status.className=warnings.length?"error":"";
  status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
@@ -624,6 +638,68 @@ const demo=clone(OMBPresetProfiles.vertical_2x12);
 demo.enclosure.depth=320;
 demo.label="Demo · Two speakers";
 OMBPresetProfiles.demo=demo;
+function speakerName(i){
+ const sp=config.speakers[i];
+ if(!sp)return tr("Choose a speaker","Välj högtalare");
+ if(config.speakers.length===1)return tr("Single speaker","En högtalare");
+ if(config.speakers.length===2){
+  const other=config.speakers[1-i];
+  if(Math.abs(sp.y-other.y)>Math.abs(sp.x-other.x))return sp.y>other.y?tr("Upper speaker","Övre högtalaren"):tr("Lower speaker","Nedre högtalaren");
+  return sp.x<other.x?tr("Left speaker","Vänster högtalare"):tr("Right speaker","Höger högtalare");
+ }
+ return tr("Speaker ","Högtalare ")+(i+1);
+}
+function setupSummary(){
+ $("setup-summary").textContent=config.speakers.length+" × "+tr("speaker","högtalare")+" · "+$("mic").value+" · "+config.enclosure.width+" × "+config.enclosure.height+" mm";
+ for(const button of $("layouts").children)button.setAttribute("aria-pressed",String(button.dataset.profile===$("profile").value));
+ for(const button of $("setup-mics").children)button.setAttribute("aria-pressed",String(button.textContent===$("mic").value));
+}
+for(const [key,label,cols,rows] of [["compact_1x12","1 × 12",1,1],["demo","2 × 12 "+tr("vertical","stående"),1,2],["horizontal_2x12","2 × 12 "+tr("horizontal","liggande"),2,1],["quad_4x12","4 × 12",2,2]]){
+ const button=document.createElement("button");
+ button.dataset.profile=key;
+ let icon='<svg viewBox="0 0 60 60" aria-hidden="true">';
+ const w=cols*26,h=rows*26;
+ icon+='<rect x="'+(30-w/2)+'" y="'+(30-h/2)+'" width="'+w+'" height="'+h+'" rx="4" fill="#122431"/>';
+ for(let x=0;x<cols;x++)for(let y=0;y<rows;y++){
+  const cx=43-w/2+x*26,cy=43-h/2+y*26;
+  icon+='<circle cx="'+cx+'" cy="'+cy+'" r="10" stroke="#90d8cc" fill="#344c5a"/><circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#97e7ce"/>';
+ }
+ button.innerHTML=icon+"</svg>";button.append(label);
+ button.onclick=()=>resetProfile(key);
+ $("layouts").append(button);
+}
+for(const original of $("mic-picks").children){
+ const button=original.cloneNode(true);
+ button.onclick=()=>original.click();
+ $("setup-mics").append(button);
+}
+$("custom").onclick=()=>{$("dimensions").open=true;$("dimensions").scrollIntoView();};
+$("use-equipment").onclick=()=>workspace.go("position-title");
+$("compare-toggle").onclick=()=>{
+ const enabled=$("positions").classList.toggle("comparing");
+ $("compare-toggle").setAttribute("aria-pressed",String(enabled));
+};
+const stateKey="openmicbot.last-preview.v1";
+window.addEventListener("pagehide",()=>{
+ try{
+  if(OMBConfig.validate(config).length||!validatePose())return;
+  const scene=JSON.parse(OMBSceneProfileV09.exported({...sceneForCurrent(),pose:clone(pose)},OMBConfig));
+  localStorage.setItem(stateKey,JSON.stringify({scene,target:lastTarget,profile:$("profile").value}));
+ }catch{}
+});
+function restorePreview(){
+ if(!["#start","#resume"].includes(location.hash))return;
+ try{
+  const saved=JSON.parse(localStorage.getItem(stateKey));
+  if(!saved)return;
+  const {scene}=OMBSceneProfileV09.normalize(saved.scene,OMBConfig);
+  if(!scene.rig.speakers[Number(saved.target)])return;
+  applyHistoryState({config:scene.rig,pose:scene.pose,capsuleOffset:scene.manual_capsule_offset_mm,
+   mic:scene.microphone,connector:scene.connector,profile:Object.hasOwnProperty.call(OMBPresetProfiles,saved.profile)?saved.profile:"demo",target:saved.target});
+  $("quick-feedback").textContent=tr("Last preview restored.","Senaste förhandsvisningen återställd.");
+ }catch{}
+}
+
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
 $("view").onchange=draw;
 const cameraKeys=Object.keys(camera);
@@ -1016,10 +1092,10 @@ function previewSaved(p){
   candidate.microphone=saved?.microphone;
   const known=Array.from($("mic").options).some(o=>o.value===candidate.microphone);
   if(!known||!OMBPositionPresetsV09.review(p,JSON.stringify(candidate),config.travel).compatible){
-   explain("This position needs its original equipment and travel limits. Load that setup in Settings.");
+   explain(tr("Load the original equipment in Settings before previewing this position.","Öppna den ursprungliga utrustningen i Inställningar för att visa positionen."));
    return;
   }
-  if(!confirm("Saved with "+candidate.microphone+". Switch from "+mic+" and preview?"))return;
+  if(!confirm(tr("Saved with "+candidate.microphone+". Switch from "+mic+" and preview?","Sparad med "+candidate.microphone+". Byt från "+mic+" och förhandsvisa?")))return;
   mic=candidate.microphone;
  }
  // Old libraries have no speaker id. Infer it from the closest center.
@@ -1031,11 +1107,14 @@ function previewSaved(p){
  next.target=String(target);next.mic=mic;next.pose=clone(p.pose);
  checkpoint();applyHistoryState(next);
  $("position-select").value=p.id;
- explain("Previewing "+p.name+". No motion requested.");
+ explain(tr("Previewing ","Visar ")+p.name);
+ if(!document.querySelector(".expanded"))workspace.go("position-title");
  if($("aim-map").getBoundingClientRect().top<0)$("aim-map").scrollIntoView({block:"start"});
 }
 function renderCards(){
  $("comparison").hidden=!positionLibrary.presets.some(p=>Object.values(slots).includes(p.id));
+ $("empty-library").hidden=!!positionLibrary.presets.length;
+ $("compare-toggle").hidden=positionLibrary.presets.length<2;
  const cards=$("position-cards");
  cards.replaceChildren();
  const presets=[...positionLibrary.presets].reverse().sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id)));
@@ -1043,7 +1122,7 @@ function renderCards(){
   const button=$("compare-"+key);
   const preset=presets.find(p=>p.id===slots[key]);
   button.disabled=!preset;
-  button.textContent="Show "+key.toUpperCase()+(preset?" · "+preset.name:"");
+  button.textContent=tr("Show ","Visa ")+key.toUpperCase()+(preset?" · "+preset.name:"");
   button.onclick=()=>previewSaved(preset);
  }
  for(const p of presets){
@@ -1055,7 +1134,10 @@ function renderCards(){
    el.onclick=action;card.append(el);return el;
   }
   const {x,y,z,a}=p.pose;
-  const show=button(p.name+" · "+z+" mm / "+a+"°","Preview",()=>previewSaved(p));
+  const show=button(p.name,tr("Preview","Visa"),()=>previewSaved(p));
+  const subtitle=document.createElement("small");
+  subtitle.textContent=z+" mm · "+a+"°";
+  if(!p.name.endsWith(z+" mm"))show.append(subtitle);
   show.title="X "+x+" mm, Y "+y+" mm";
   const thumb=document.createElement("canvas");
   thumb.width=108;thumb.height=86;thumb.setAttribute("aria-hidden","true");show.prepend(thumb);
@@ -1091,23 +1173,44 @@ function renderCards(){
     if(slots[other]===p.id)slots[other]=null;
     slots[key]=p.id;
     renderCards();
-    $("compare-"+key).focus();
+    if(slots.a&&slots.b){
+     if(!document.querySelector(".expanded"))workspace.go("position-title");
+     $("compare-"+key).focus();
+    }else $("position-status").textContent=tr("Now choose ","Välj nu ")+other.toUpperCase();
    });
-   assign.setAttribute("aria-pressed",String(slots[key]===p.id));
+   assign.dataset.assign=key;assign.setAttribute("aria-pressed",String(slots[key]===p.id));
   }
   cards.append(card);
  }
 }
 $("quick-save").onclick=()=>{
- if(!validatePose()||$("quick-save").disabled)return;
- const feedback=$("quick-feedback");
+ if(!validatePose()||$("quick-save").disabled||OMBConfig.validate(config).length)return;
+ $("save-name").value=$("mic").value+" · "+speakerName(Number(lastTarget))+" · "+pose.a+"° · "+pose.z+" mm";
+ $("save-favorite").checked=false;
+ $("save-error").textContent="";
+ const image=$("save-image"),ctx=image.getContext("2d");
+ image.width=map.width;image.height=map.height;
+ ctx.drawImage(map,0,0);
+ $("save-dialog").showModal();$("save-name").select();
+};
+$("cancel-save").onclick=()=>$("save-dialog").close();
+$("save-name").onkeydown=e=>{if(e.key==="Enter")$("confirm-save").click();};
+$("confirm-save").onclick=()=>{
+ const name=$("save-name").value.trim();
+ if(!name){$("save-error").textContent=tr("Enter a name.","Ange ett namn.");return;}
  try{
-  const name=$("mic").value+" · "+new Date().toLocaleTimeString()+" · "+(positionLibrary.presets.length+1);
   const id=newPositionId();
   storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},...(lastTarget===""?{}:{speaker:Number(lastTarget)}),context:positionContext()}));
   $("position-select").value=id;
-  feedback.textContent="Saved locally as "+name;
- }catch(error){feedback.textContent=error.message;}
+  if($("save-favorite").checked){
+   favorites.add(id);
+   try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));}catch{}
+   renderCards();
+  }
+  $("save-dialog").close();
+  workspace.highlight(-1);
+  $("quick-feedback").textContent=tr("Saved on this device: ","Sparad på den här enheten: ")+name;
+ }catch(error){$("save-error").textContent=error.message;}
 };
 
 function renderPositions(){renderCards();for(const id of ["daw-a","daw-b"]){const el=$(id),old=el.value;el.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))el.value=old;}const select=$("position-select"),old=select.value;select.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))select.value=old;for(const id of ["position-target","position-queue","position-remove","position-review","position-review-export"])$(id).disabled=!positionLibrary.presets.length;}
@@ -1141,7 +1244,7 @@ window.addEventListener("pageshow",syncPresetHistoryButtons);
 function refreshPositionHistory(message){
  renderPositions();
  syncPresetHistoryButtons();
- $("position-status").textContent=message+positionLibrary.presets.length+" local presets; not physically verified.";
+ $("position-status").textContent=message+tr(positionLibrary.presets.length+" local presets; not physically verified.",positionLibrary.presets.length===1?"En sparad position":positionLibrary.presets.length+" sparade positioner");
 }
 function storePositions(data){
  const previous=positionSnapshot();
@@ -1308,6 +1411,7 @@ $("mount-json").onclick=()=>{try{downloadBom(JSON.stringify(OMBBomV09.assemblyRe
 renderBomEditor();
 refreshSaved();
 resetProfile("demo",false);
+restorePreview();
 showBom();
 updateHistoryButtons();
 })();
