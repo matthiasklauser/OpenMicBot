@@ -134,13 +134,38 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
   const scene=build({enclosure:{width:500,height:640,depth:300},speakers:[]},reference,{angle,capsule,micName,micProfile});
   const get=id=>scene.objects.find(o=>o.id===id);
   assert.deepEqual(get("microphone").size,[width,height,length]);
+  const mount=get("mic-holder");
+  assert.equal(mount.mount,side?"MZQ 100":micName==="MD421"?"MZA 421":"A25D");
+  assert.equal(mount.type,micName==="MD421"?"box":"clip");
+  for(const part of scene.objects.filter(o=>o.mount)){
+   assert.equal(part.group,"decorative");
+   assert.equal(part.yaw,a);
+   assert.ok(part.center.every(Number.isFinite));
+  }
+  const pivot=get("mic-holder-hinge");
+  const dz=side?38:micName==="MD421"?106:86;
+  assert.ok(Math.abs(pivot.center[0]-capsule[0]-dz*Math.sin(a))<1e-8);
+  assert.ok(Math.abs(pivot.center[2]-capsule[2]-dz*Math.cos(a))<1e-8);
+  assert.equal(get("mic-holder-socket").axis,1);
+  for(const connector of ["straight","right-angle"]){
+   const connectorProfile={plug_width:22,plug_height:22,side_address_plug_z_size:24,
+    straight_extension:80,right_angle_extension:28,sideways_extension:75};
+   const rig=build({enclosure:{width:500,height:640,depth:300},speakers:[]},reference,
+    {angle,capsule,micName,micProfile,connectorProfile,connector});
+   const outlets=rig.objects.filter(o=>o.outlet);
+   assert.equal(outlets.length,1);
+   const exit=outlets[0];
+   assert.equal(exit.axis,connector==="right-angle"?0:side?1:2);
+   assert.equal(exit.yaw,a);
+   assert.equal(exit.group,"decorative");
+  }
   const shell=get("microphone-visual");
   assert.equal(shell.group,"decorative");
   assert.equal(shell.yaw,a);
   if(side){
    assert.equal(shell.center[1]+shell.size[1]/2,capsule[1]+length/2);
    assert.equal(get("mic-handle").center[1],capsule[1]-length/2);
-   assert.equal(shell.round,9);
+   assert.equal(shell.round,11);
   }else{
    const nose=get("mic-grille");
    assert.ok(Math.abs(nose.center[0]-capsule[0]+18*Math.sin(a))<1e-8);

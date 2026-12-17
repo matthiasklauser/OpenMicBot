@@ -390,3 +390,19 @@ metrology references. Validate against the actual microphone and original
 holder before using their dimensions for mechanical design.
 
 With aiming on the preview disabled, click the microphone body or grille to focus the camera. Use **Whole rig** to restore the full inspection view.
+
+#### Inspect the microphone mount
+
+In the WebGL preview, turn off **Aim on preview** and click a clip, the pivot
+or the stand socket. The camera centers on the mount. Drag to orbit and inspect
+the jaws or slide. Select **Whole rig** to bring back the reference volumes.
+The XLR selection determines whether the visual lead leaves axially or through
+a lateral elbow. A user-defined cable path still takes precedence.
+
+The visual references are the [Shure A25D](https://help.shure.com/en-US/products/accessories/a25d)
+for the SM57, the [Sennheiser MZA 421](https://spares.sennheiser.com/catalog/product/000984-md-421-ii)
+sliding adapter for the MD 421-II, and the [MZQ 100](https://www.sennheiser.com/en-us/catalog/products/microphones/e-906-500202)
+for the e 906. The e 906 face marked FRONT points toward the speaker.
+The clips, threads, latch, cable exit and pivot offsets are visual estimates.
+They do not change the collision model, validate clearance or define a mounting
+interface. See issues #6 and #22 for physical verification.
