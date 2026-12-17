@@ -49,6 +49,17 @@ with sync_playwright() as runtime:
         }""")
         expect(page.locator("[data-twin-focus]")).to_have_value("mic-holder")
         capture(mic+"-holder")
+        for connector in ["straight", "right-angle"]:
+            page.locator("#connector").evaluate("""(el,value) => {
+                el.value = value;
+                el.dispatchEvent(new Event("change",{bubbles:true}));
+            }""", connector)
+            page.locator("[data-twin-focus]").evaluate("""el => {
+                el.value = "xlr-visual";
+                el.dispatchEvent(new Event("change"));
+            }""")
+            expect(page.locator("[data-twin-focus]")).to_have_value("xlr-visual")
+            capture(mic+"-"+connector)
         page.click("#close-up")
     page.click("[data-look=orbit]")
     expect(page.locator("#canvas")).to_be_visible()

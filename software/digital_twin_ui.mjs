@@ -126,12 +126,13 @@ try{
  view.hideTargetRing=!ringToggle.checked;
  const speaker=targets.find(t=>t.id==="speaker-"+view.speakerTarget);
  const follow=speaker?[{id:"follow-speaker",label:"Follow selected speaker",center:speaker.center}]:[];
- const choices=[...follow,...targets.map(t=>({id:t.id,label:t.id==="mic-holder"?(document.documentElement.lang==="sv"?"Mikrofonhållare":"Microphone clip"):t.id==="microphone-visual"?(document.documentElement.lang==="sv"?"Mikrofon":"Microphone"):/^speaker-\d+$/.test(t.id)?"Speaker "+(Number(t.id.slice(8))+1):t.id,center:t.center})),...conflicts.map(c=>({id:"conflict:"+c.id,label:"Possible conflict: "+c.id,center:c.center}))];
+ const choices=[...follow,...targets.map(t=>({id:t.id,label:t.id==="xlr-visual"?(document.documentElement.lang==="sv"?"XLR-kontakt":"XLR connector"):t.id==="mic-holder"?(document.documentElement.lang==="sv"?"Mikrofonhållare":"Microphone clip"):t.id==="microphone-visual"?(document.documentElement.lang==="sv"?"Mikrofon":"Microphone"):/^speaker-\d+$/.test(t.id)?"Speaker "+(Number(t.id.slice(8))+1):t.id,center:t.center})),...conflicts.map(c=>({id:"conflict:"+c.id,label:"Possible conflict: "+c.id,center:c.center}))];
  const options=[new Option("Whole cabinet",""),...choices.map(c=>new Option(c.label,c.id))];if(focus.replaceChildren)focus.replaceChildren(...options);else{focus.textContent="";for(const option of options)focus.appendChild(option);}
  focus.value=selected;if(focus.selectedIndex<0)focus.value="";
  view.focus=choices.find(c=>c.id===focus.value)?.center||[0,0,0];
  requestedClose=!!view.closeUp;
- const inspectMic=["microphone-visual","mic-holder"].includes(focus.value) && !view.cutaway;
+ const inspectPart=["mic-holder","xlr-visual"].includes(focus.value);
+ const inspectMic=["microphone-visual","mic-holder","xlr-visual"].includes(focus.value) && !view.cutaway;
  view.closeUp=inspectMic || (!!view.closeUp && !focus.value && !view.cutaway);
  if(view.closeUp){
   if(!inspectMic)view.focus=speaker?.center||view.capsule;
@@ -140,8 +141,16 @@ try{
    view.focus=view.focus.slice();
    view.focus[1]-=view.micProfile?.address==="side"?37:14;
   }
+  if(inspectPart){
+   view.focus=view.focus.slice();
+   if(focus.value==="mic-holder")view.focus[1]-=18;
+   else{
+    const end=model.objects.find(o=>o.outlet);
+    if(end)view.focus=view.focus.map((n,i)=>n*.55+end.center[i]*.45);
+   }
+  }
   const span=Math.max(config.enclosure.width,config.enclosure.height,config.enclosure.depth);
-  view.zoom=inspectMic?Math.min(span/82,camera.zoom*span/128):Math.min(8,camera.zoom*Math.max(1.6,span/240));
+  view.zoom=inspectPart?Math.min(span/44,camera.zoom*span/72):inspectMic?Math.min(span/82,camera.zoom*span/128):Math.min(8,camera.zoom*Math.max(1.6,span/240));
  }
  const item=model.objects.find(o=>o.id===(focus.value==="follow-speaker"?speaker?.id:focus.value)),conflict=conflicts.find(c=>"conflict:"+c.id===focus.value);
  const itemLabel=item&&/^speaker-\d+$/.test(item.id)?"Speaker "+(Number(item.id.slice(8))+1):item?.id;
@@ -165,7 +174,7 @@ try{
  }
  canvas.addEventListener("pointerdown",e=>{active=[e.pointerId,e.clientX,e.clientY,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
  canvas.addEventListener("pointermove",e=>{if(!active||active[0]!==e.pointerId||!last)return;if(Math.hypot(e.clientX-active[3],e.clientY-active[4])<5)return;const v=camera;v.yaw=(v.yaw||0)+(e.clientX-active[1])*.4;v.pitch=Math.max(-80,Math.min(80,(v.pitch||0)+(e.clientY-active[2])*.4));active=[e.pointerId,e.clientX,e.clientY,active[3],active[4]];requestCamera();});
- canvas.addEventListener("pointerup",e=>{if(active&&Math.hypot(e.clientX-active[3],e.clientY-active[4])<5){let id=twin.pick(e.clientX,e.clientY);if(id?.startsWith("xlr-"))id="xlr-visual";if(id?.startsWith('mic-'))id=id.startsWith('mic-holder')?'mic-holder':'microphone-visual';if(id?.startsWith('speaker-rim-'))id=id.replace('speaker-rim-','speaker-');if(id?.startsWith('speaker-screw-'))id='speaker-'+id.split('-')[2];if(id&&Array.from(focus.options).some(o=>o.value===id)){focus.value=id;redraw();}}});
+ canvas.addEventListener("pointerup",e=>{if(active&&Math.hypot(e.clientX-active[3],e.clientY-active[4])<5){let id=twin.pick(e.clientX,e.clientY);if(id?.startsWith("xlr-")||id==="xlr_elbow-visual")id="xlr-visual";if(id?.startsWith('mic-'))id=id.startsWith('mic-holder')?'mic-holder':'microphone-visual';if(id?.startsWith('speaker-rim-'))id=id.replace('speaker-rim-','speaker-');if(id?.startsWith('speaker-screw-'))id='speaker-'+id.split('-')[2];if(id&&Array.from(focus.options).some(o=>o.value===id)){focus.value=id;redraw();}}});
  for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,()=>{active=null;});
  canvas.addEventListener("wheel",e=>{if(!last)return;e.preventDefault();camera.zoom=Math.max(.4,Math.min(4,(camera.zoom||1)*Math.exp(-e.deltaY*.001)));requestCamera();},{passive:false});
  document.getElementById("view").dispatchEvent(new Event("change"));

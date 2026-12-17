@@ -34,6 +34,7 @@ export function createTwin(THREE,canvas,materials){
  palette.mesh=finish(0xffffff,.45,.32,{map:cloth,bumpMap:cloth,bumpScale:.45});
  palette.recess=finish(0x08090a,.94);
  palette.nylon=finish(0x28292c,.59,.04);
+ palette.nickel=finish(0xbdbfbe,.38,.54);
  palette.steel=finish(0x9a9c9d,.35,.64);
  palette.brass=finish(0xcba365,.36,.57);
  palette.graphite=finish(0x28292b,.58,.14);
@@ -175,7 +176,7 @@ export function createTwin(THREE,canvas,materials){
      const pts=[end,end.clone().addScaledVector(axis,28),end.clone().addScaledVector(axis,65).add(new THREE.Vector3(0,-38,0)),
       new THREE.Vector3(end.x+14,floor+65,end.z+85),new THREE.Vector3(end.x+36,floor+5,end.z+105),
       new THREE.Vector3(end.x+125,floor,end.z+125),new THREE.Vector3(end.x+enclosure.width*1.5+155,floor,end.z+235)];
-     detail("lead"+JSON.stringify(pts),()=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),84,3.3,10,false),"rubber",[0,0,0]);
+     detail("lead"+JSON.stringify(pts),()=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,3.3,16,false),"rubber",[0,0,0]);
     }
    }
    if(!view.hideTargetRing && !view.studio && o.id==="speaker-"+view.speakerTarget){
@@ -191,9 +192,16 @@ export function createTwin(THREE,canvas,materials){
     group.add(ring);
    }
    if(model.objects.some(v=>v.id===o.id+"-visual"))continue;
-   const geometryKey=JSON.stringify([o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
+   const geometryKey=JSON.stringify([o.contour,o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
    const geometry=cached(geometryKey,()=>{let geometry;
-   if(o.type==="clip"){
+   if(o.contour){
+    const outline=new THREE.Shape(o.contour.map(([z,y])=>new THREE.Vector2(z,y)));
+    outline.closePath();
+    geometry=new THREE.ExtrudeGeometry(outline,{depth:o.size[0]-2*o.bevel,
+     bevelThickness:o.bevel,bevelSize:o.bevel,bevelSegments:4});
+    geometry.translate(0,0,o.bevel-o.size[0]/2);
+    geometry.rotateY(-Math.PI/2);
+   }else if(o.type==="clip"){
     const [r,length,wall]=o.size;
     const profile=new THREE.Shape(),gap=.83;
     const a=Math.PI/2+gap,b=Math.PI*2.5-gap;
@@ -255,7 +263,12 @@ export function createTwin(THREE,canvas,materials){
     }
    }
    return geometry;});
-   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.userData.cached=true;mesh.position.set(...o.center);if(o.group==="speaker"||o.type==="baffle")mesh.scale.z=-1;if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;if(o.roll)mesh.rotateZ(o.roll);if(o.pitch)mesh.rotateX(o.pitch);mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.userData.cached=true;mesh.position.set(...o.center);if(o.group==="speaker"||o.type==="baffle")mesh.scale.z=-1;if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;if(o.direction){
+    const local=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),
+     new THREE.Vector3(...o.direction).normalize());
+    mesh.quaternion.multiply(local);
+   }
+   if(o.roll)mesh.rotateZ(o.roll);if(o.pitch)mesh.rotateX(o.pitch);mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   const measured=model.objects.find(o=>o.id===view.dimensionTarget&&o.size);
   if(measured){const [w,h,d]=measured.size,offset=Math.max(8,Math.min(w,h,d)*.15),points=[];for(const [a,b] of [[[ -w/2,-h/2-offset,-d/2],[w/2,-h/2-offset,-d/2]],[[w/2+offset,-h/2,-d/2],[w/2+offset,h/2,-d/2]],[[w/2+offset,-h/2-offset,-d/2],[w/2+offset,-h/2-offset,d/2]]]){points.push(new THREE.Vector3(...a),new THREE.Vector3(...b));}const lines=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),dimensionMaterial);lines.position.set(...measured.center);lines.rotation.y=measured.yaw||0;lines.renderOrder=12;group.add(lines);}

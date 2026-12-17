@@ -142,6 +142,12 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
    assert.equal(part.yaw,a);
    assert.ok(part.center.every(Number.isFinite));
   }
+  if(micName==="MD421"){
+   assert.ok(mount.contour.length>=8);
+   assert.ok(get("mic-holder-wing1").contour.length>=8);
+   assert.ok(get("mic-holder-release").size[0]>20);
+   assert.equal(get("mic-holder-fork1"),undefined);
+  }
   const pivot=get("mic-holder-hinge");
   const dz=side?38:micName==="MD421"?106:86;
   assert.ok(Math.abs(pivot.center[0]-capsule[0]-dz*Math.sin(a))<1e-8);
@@ -158,6 +164,20 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
    assert.equal(exit.axis,connector==="right-angle"?0:side?1:2);
    assert.equal(exit.yaw,a);
    assert.equal(exit.group,"decorative");
+   const parts=rig.objects.filter(o=>o.id.startsWith("xlr"));
+   assert.ok(parts.every(o=>o.group==="decorative"&&o.center.every(Number.isFinite)));
+   assert.equal(parts.filter(o=>o.direction).length,12);
+   assert.ok(parts.some(o=>o.id==="xlr-latch"));
+   assert.equal(parts.some(o=>o.id==="xlr-cover"),connector==="right-angle");
+   const point=exit.center.slice();
+   point[exit.axis]+=exit.outlet*(exit.axis===1?-1:Math.cos(a));
+   if(exit.axis!==1)point[exit.axis===0?2:0]+=exit.outlet*(exit.axis===0?-1:1)*Math.sin(a);
+   const dx=point[0]-capsule[0],dz=point[2]-capsule[2];
+   const localX=dx*Math.cos(a)-dz*Math.sin(a);
+   const localZ=dx*Math.sin(a)+dz*Math.cos(a);
+   const axial=side?capsule[1]-point[1]-length/2:localZ-length+18;
+   assert.ok(Math.abs(localX-(connector==="straight"?0:54.3))<1e-6);
+   assert.ok(Math.abs(axial-(connector==="straight"?60.3:side?20:15))<1e-6);
   }
   const shell=get("microphone-visual");
   assert.equal(shell.group,"decorative");

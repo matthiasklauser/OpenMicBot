@@ -95,18 +95,40 @@ function microphoneMount(add,m,name){
  function turned(id,x,y,z,axis,profile,material="nylon"){
   part(id,"lathe",[x,y,z],null,material,{axis,profile});
  }
- const y=side?-48:slide?-43:-36,z=side?38:slide?106:86;
+ const y=side?-48:slide?-35:-36,z=side?38:slide?106:86;
  if(slide){
-  // The MZA shoe slides along the underside. No strap around the basket.
-  pad("",0,-25,z,21,9,55,2.4);
+  // MZA 421: broad flared sled, side guides, release tongue and a compact
+  // enclosed pivot. Local contour coordinates are (longitudinal, vertical).
+  const contour=(id,x,width,points,material="nylon",bevel=.6)=>
+   part(id,"box",[x,-20,z],[width,12,52],material,{contour:points,bevel});
+  contour("",0,35,[[-26,3],[-25,-3],[-19,-6],[-8,-7],[6,-7],
+    [20,-5],[25,-3],[26,5],[19,5],[12,3],[-18,1]]);
   for(const s of [-1,1]){
-   pad("-runner"+s,s*8,-21,z,4,7,53,1.3);
-   pad("-lip"+s,s*6,-18.5,z,5,2,49,.8,"graphite");
+   contour("-wing"+s,16.9*s,3.8,[[-26,-2],[-26,6],[-24,9],[-21,9],
+    [-20,5],[17,7],[20,12],[25,12],[26,10],[26,-2],[16,-5],[-18,-5]]);
+   pad("-guide"+s,14.7*s,-13.6,z,3.8,2.1,43,.9,"graphite",{pitch:-.055});
+   contour("-cheek"+s,8.5*s,5.6,[[-19,-5],[-13,-10],[-10,-17],[-6,-21],
+    [1,-23],[7,-21],[10,-17],[13,-10],[18,-5]]);
   }
-  pad("-release",0,-26,z+31,13,6,14,2,"graphite");
-  for(let i=0;i<4;i++)pad("-tab"+i,0,-29,z+28+2.6*i,11,1,1,.4,"rubber");
-  pad("-web",0,-34,z,13,19,25,4);
- }else{
+  // Ribbed release button on the cable end of the shoe.
+  pad("-release",0,-20.4,z+28,24,7,13,1.8,"graphite",{pitch:-.13});
+  // Serrations on the exposed end, visible when the shoe is fully engaged.
+  for(let i=0;i<4;i++)pad("-key"+i,0,-23.4+i*1.52,z+34.1+i*.2,21,.74,1.15,.32,"rubber");
+  for(let i=0;i<5;i++)pad("-tab"+i,0,-24.3+i*.26,z+23+i*2,21,.85,.85,.36,"rubber");
+  turned("-hinge",0,y,z,0,[[0,-11],[9.3,-11],[10,-10],[10,10],[9.3,11],[0,11]]);
+  for(const s of [-1,1]){
+   turned("-rim"+s,s*11.2,y,z,0,[[0,-.6],[7.2,-.6],[7.2,.6],[0,.6]],"recess");
+   turned("-bolt"+s,s*11.8,y,z,0,[[0,-.5],[5.7,-.5],[5.7,.45],[5,.85],[0,.85]],s>0?"gunmetal":"graphite");
+  }
+  pad("-slot",12.68,y,z,.22,1.25,9,.09,"recess",{pitch:-.3});
+  turned("-socket",0,y,z,1,[[7,-34],[10,-34],[10.6,-33],[10.6,-16],[10,-14],
+    [8,-12],[7,-7],[7,0],[0,0],[0,-19],[7,-19],[7,-34]]);
+  turned("-insert",0,y,z,1,[[4.8,-34.2],[7,-34.2],[7,-20],[4.8,-20],[4.8,-34.2]],"steel");
+  for(let i=0;i<4;i++)turned("-thread"+i,0,y-33+i*1.6,z,1,
+    [[4.7,-.32],[5.1,0],[4.7,.32]],"gunmetal");
+  return;
+ }
+ {
   // Extruded open spring jaws. The e 906 socket sits behind the vertical
   // handle, leaving the downward plug and lead free of the stand spigot.
   const radius=side?11:13.35,length=side?27:42;
@@ -121,48 +143,87 @@ function microphoneMount(add,m,name){
   }
  }
  // Fork, through bolt, slotted head and recessed threaded stand socket.
- const R=slide?10:side?11:12;
+ const R=side?11:12;
  turned("-hinge",0,y,z,0,[[0,-11],[R-1,-11],[R,-10],[R,10],[R-1,11],[0,11]]);
  for(const s of [-1,1]){
   turned("-washer"+s,s*11,y,z,0,[[0,-.55],[8,-.55],[8,.55],[0,.55]],"rubber");
-  turned("-bolt"+s,s*11.7,y,z,0,[[0,-.6],[5.3,-.6],[5.3,.6],[0,.6]],slide?"gunmetal":side?"graphite":"steel");
+  turned("-bolt"+s,s*11.7,y,z,0,[[0,-.6],[5.3,-.6],[5.3,.6],[0,.6]],side?"graphite":"steel");
   pad("-slot"+s,s*12.32,y,z,.24,1.2,8,.1,"rubber",{pitch:.65});
   pad("-fork"+s,s*8.6,y-8,z,4.6,18,17,2);
  }
- const bottom=slide?-33:side?-36:-41;
+ const bottom=side?-36:-41;
  turned("-socket",0,y,z,1,[[8,bottom],[11,bottom],[12,bottom+1],[side?10:12,-19],[11,-16],
   [10,-13],[10,-9],[0,-9],[0,-20],[8,-20],[8,bottom]]);
  turned("-insert",0,y,z,1,[[5,bottom],[8,bottom],[8,-26],[5,-26],[5,bottom]],"brass");
- for(let i=0;i<(slide?1:side?2:3);i++)turned("-grip"+i,0,y+bottom+3+i*2.6,z,1,
+ for(let i=0;i<(side?2:3);i++)turned("-grip"+i,0,y+bottom+3+i*2.6,z,1,
   [[11.9,-.55],[12.35,-.3],[12.35,.3],[11.9,.55]],"graphite");
 }
+// Generic, mated 3-pole female XLR. The insertion barrel is inside the mic.
+// These visual lengths do not replace the conservative engineering envelopes.
 function connectorShell(add,m,p,angled){
  const side=m.address==="side",base=side?-m.length/2:m.length-m.capsule_front_offset;
- const extension=angled?p.right_angle_extension:p.straight_extension;
  const at=d=>side?[0,base-d,0]:[0,0,base+d];
  const axis=side?1:2,dir=side?-1:1;
  const r=Math.min(p.plug_width,side?p.side_address_plug_z_size:p.plug_height)/2;
- const length=angled?extension:extension*.55;
- const ring=(id,d,radius,h,material)=>add(id,"lathe",at(d),null,material,
-  {axis,profile:[[0,-h/2],[radius,-h/2],[radius,h/2],[0,h/2]]});
- const profile=[[0,0],[r-.7,0],[r,.8],[r,length-2],[r-1,length],[0,length]];
- add("xlr-visual","lathe",at(length/2),null,"steel",
-  {axis,profile:profile.map(([x,d])=>[x,dir*(d-length/2)])});
- ring("xlr-collar",2,r+.25,2,"graphite");
- ring("xlr-seam",length-4,r+.1,1,"gunmetal");
- const latch=at(9);latch[side?2:1]=r;
- add("xlr-latch","box",latch,side?[7,12,2]:[7,2,12],"gunmetal",{round:1,bevel:.4});
- for(let i=0;i<3;i++){
-  const grip=at(10+i*1.6);grip[side?2:1]=r+1;
-  add("xlr-tab-"+i,"box",grip,[6,.6,.6],"steel");
+ const joint=side?20:15;
+ const elbow=at(joint);
+ const point=d=>angled?[d,elbow[1],elbow[2]]:at(d);
+ function revolve(id,profile,material,exit=false,outlet=false){
+  const mid=(profile[0][1]+profile[profile.length-1][1])/2;
+  const sign=exit&&angled?1:dir;
+  const section=profile.map(([radius,d])=>[radius,sign*(d-mid)]);
+  if(sign<0)section.reverse();
+  add(id,"lathe",exit?point(mid):at(mid),null,material,
+   {axis:exit&&angled?0:axis,profile:section,outlet:outlet?profile[profile.length-1][1]-mid:undefined});
  }
- const start=angled?0:length,len=angled?p.sideways_extension:extension-length;
- const center=angled?at(side?20:15):at(start+len/2);
- if(angled)center[0]=len/2;
- const boot=[[0,0],[10,0],[10,.13],[9.4,.15],[9.4,.22],[10,.24],[10,.44],
-  [9,.5],[8,.58],[7,.63],[7,.72],[6,.76],[6,.84],[5,.88],[5,.98],[4,1],[0,1]];
- add(angled?"xlr_elbow-visual":"xlr-boot","lathe",center,null,"nylon",{
-  axis:angled?0:axis,outlet:len/2,profile:boot.map(([x,d])=>[x,(d-.5)*len*(angled?1:dir)])});
+ function band(id,d,w,radius,material,exit=false){
+  revolve(id,[[0,d],[radius-.3,d],[radius,d+.25],[radius,d+w-.25],[radius-.3,d+w],[0,d+w]],material,exit);
+ }
+ const length=angled?joint+11:31;
+ revolve("xlr-visual",[[0,0],[9.2,0],[9.2,1.3],[r-.5,1.3],[r,2.1],[r,5],
+  [r-.35,5.5],[r-.35,length-2],[r-1,length],[0,length]],"nickel");
+ band("xlr-seam",.2,1.2,9.6,"rubber");
+ // Recessed spring catch with a raised thumb pad and three transverse ribs.
+ function latch(id,d,width,len,height,lift,material){
+  const c=at(d);c[side?2:1]=r+lift;
+  add("xlr-"+id,"box",c,side?[width,len,height]:[width,height,len],material,
+   {round:Math.min(height*.44,.9),bevel:Math.min(.25,height*.18)});
+ }
+ latch("recess",10,8.6,15,1,-.38,"recess");
+ latch("latch",9.6,6.8,14,1.2,.38,"steel");
+ latch("thumb",13,7.3,7,1.5,1.4,"nickel");
+ for(let i=0;i<3;i++)latch("rib"+i,11+i*1.7,6.3,.82,.6,2.3,"gunmetal");
+ if(angled){
+  // The cast elbow wraps around the corner before the gland begins.
+  band("xlr-cap",length-1.6,1.9,10.4,"gunmetal");
+  band("xlr-cover",length-.2,1.3,9.7,"nickel");
+  revolve("xlr_elbow-visual",[[0,0],[10,0],[10,6],[9.6,9],[9.6,19],[10,20],[10,25],[0,25]],"nickel",true);
+  for(const s of [-1,1]){
+   const c=at(length+1.1);c[0]+=s*6;
+   add("xlr-screw"+s,"lathe",c,null,"gunmetal",{axis,profile:[[0,-.3],[1.6,-.3],[1.6,.3],[0,.3]]});
+   c[side?1:2]+=.34*dir;
+   add("xlr-slot"+s,"box",c,side?[2.3,.16,.48]:[2.3,.48,.16],"recess");
+  }
+ }else{
+  band("xlr-rim",27,3,11.1,"steel");
+  band("xlr-joint",26,.85,10.8,"gunmetal");
+ }
+ const start=angled?24:30;
+ band("xlr-collar",start,2.3,10.4,"graphite",true);
+ band("xlr-index",start+2.3,2,10.25,"gunmetal",true);
+ revolve("xlr-boot",[[0,0],[9.9,0],[10.2,.5],[10.2,4],[9.3,9],[7.6,14],
+   [6,17],[5.8,18],[5.8,23],[5.3,25],[4.5,26],[0,26]].map(([x,d])=>[x,d+start+4.3]),"nylon",true,true);
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,offset=point(start+10);
+  const c=Math.cos(a),s=Math.sin(a);
+  // Longitudinal flutes on the tapered tightening sleeve.
+  const forward=angled?[1,0,0]:side?[0,-1,0]:[0,0,1];
+  const radial=angled?[0,c,s]:side?[s,0,c]:[s,c,0];
+  const ends=[[-4.8,10.15],[4.8,8.8]].map(([d,r])=>offset.map((v,j)=>v+forward[j]*d+radial[j]*r));
+  add("xlr-flute"+i,"lathe",ends[0].map((v,j)=>(v+ends[1][j])/2),null,"graphite",
+   {direction:ends[1].map((v,j)=>v-ends[0][j]),axis:1,profile:[[0,-4.9],[.55,-4.5],[.55,4.5],[0,4.9]]});
+ }
+ for(let i=0;i<3;i++)band("xlr-flex"+i,start+22.5+i*1.9,1,6.05,"rubber",true);
 }
 function build(config,boxes,view={}){
  const e=config.enclosure, w=e.width,h=e.height,d=e.depth;
@@ -237,7 +298,7 @@ function conflicts(boxes,warnings=[]){
  return [...ids].map(id=>({id,center:boxes[id].min.map((v,i)=>(v+boxes[id].max[i])/2),size:boxes[id].min.map((v,i)=>boxes[id].max[i]-v)}));
 }
 function focusTargets(model,cutaway=false){
- return visibleObjects(model,cutaway).filter(o=>(!o.id.startsWith("mic-")||o.id==="mic-holder")&&!/^xlr-(latch|collar|seam|boot|tab-)/.test(o.id)&&!o.id.startsWith("speaker-screw-")&&!o.id.startsWith("speaker-rim-")&&!model.objects.some(v=>v.id===o.id+"-visual")).map(o=>({id:o.id,center:o.center.slice()}));
+ return visibleObjects(model,cutaway).filter(o=>(!o.id.startsWith("mic-")||o.id==="mic-holder")&&o.id!=="xlr_elbow-visual"&&(!o.id.startsWith("xlr-")||o.id==="xlr-visual")&&!o.id.startsWith("speaker-screw-")&&!o.id.startsWith("speaker-rim-")&&!model.objects.some(v=>v.id===o.id+"-visual")).map(o=>({id:o.id,center:o.center.slice()}));
 }
 function conflictDescription(hit){
  const depth=hit.overlap_mm;

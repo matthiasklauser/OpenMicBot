@@ -406,3 +406,17 @@ for the e 906. The e 906 face marked FRONT points toward the speaker.
 The clips, threads, latch, cable exit and pivot offsets are visual estimates.
 They do not change the collision model, validate clearance or define a mounting
 interface. See issues #6 and #22 for physical verification.
+
+#### Inspect the XLR exit and MD 421-II shoe
+
+Choose **Camera and connector** to switch between a straight and a right-angle
+female XLR. With aiming off, click the plug or strain relief to focus it.
+These generic, unbranded models show the visible portion of a mated cable
+connector. The cable leaves the end of the flexible sleeve. The visual
+profile is shorter than the conservative reference envelopes. Those envelopes,
+rather than the decorative mesh, continue to drive engineering checks.
+
+The MZA 421 illustration uses the [black MD 421-II clamp, part 576103](https://spares.sennheiser.com/catalog/product/000984-md-421-ii)
+as a visual reference. Click the holder and orbit below it to inspect the wide
+shoe, raised guides, ribbed release and recessed pivot. The pivot offset,
+fillets, thread and contact faces remain estimates. Other generations may differ.
