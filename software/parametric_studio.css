@@ -65,20 +65,6 @@ h2[tabindex="-1"],#position-name{scroll-margin-top:16px}
 .tool-group textarea{width:100%;max-width:100%}
 .tool-group button{margin:3px 0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.aim-select{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:end}
-.aim-select label{min-width:0;margin:0;grid-row:1}
-#target-info{font-size:12px;margin:0;line-height:1.3}
-#aim-map{margin-top:10px;background:var(--bg)}
-#aim-readout{font-size:13px;font-weight:600;margin:6px 0;color:var(--accent)}
-#pose{gap:6px 10px}
-.axis-control{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:3px;align-items:end}
-.axis-control label{display:contents}
-.axis-control span{grid-column:1/-1;font-size:13px}
-.axis-control button,.axis-control input{padding:4px;height:42px;text-align:center}
-.axis-control input{grid-column:2;grid-row:2;appearance:textfield}
-.axis-control button{font-size:19px}
-.axis-control input::-webkit-inner-spin-button{appearance:none}
-
 canvas[hidden],[hidden]{display:none!important}
 body{padding:clamp(8px,1.6vw,22px)}
 header.control-header{display:flex;align-items:center;gap:12px;padding:0 0 10px;margin:0 0 12px;flex-wrap:wrap}
@@ -92,7 +78,7 @@ header.control-header{display:flex;align-items:center;gap:12px;padding:0 0 10px;
 .preview{grid-row:1/3;grid-column:1}
 aside{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr)}
 .panel.profile-panel{grid-column:1}
-.compact,.sliders{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}
+.compact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}
 .compact button,.compact a{flex:auto;font-size:13px;min-height:38px;padding:8px;text-align:center}
 button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
 .console h2,.preview-surface h2{margin:0 0 6px}
@@ -103,8 +89,6 @@ button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
 #near-warning:empty,#input-error:empty{display:none}
 #input-error:not(:empty),[aria-invalid=true]{border:2px solid #ff8989}
 #quick-feedback,#position-status{font-size:13px;color:var(--accent);overflow-wrap:anywhere}
-.sliders label{flex:1;min-width:0;margin:0}
-.sliders input{accent-color:var(--accent);width:100%;margin:0;height:30px;padding:0}
 #position-cards{max-height:340px;overflow:auto}
 .position-card{display:flex;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid var(--outline)}
 .position-card button{min-height:42px;padding:6px;overflow-wrap:anywhere}
@@ -112,7 +96,7 @@ button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
 .position-card canvas{width:54px;flex:none}
 #inspector{margin-bottom:8px}
 #inspector:not(:has(select:not([hidden]))){display:none}
-#pose .axis-control input{font-size:16px}
+
 @media(max-width:940px){
  .grid{display:flex;flex-direction:column;align-items:stretch}
  .console{order:-1}
@@ -124,8 +108,33 @@ button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
  .control-header .omb-chip{font-size:11px;padding:4px}
  .panel.console{padding:10px;margin:0}
  #pose{gap:5px}
- .axis-control{grid-template-columns:32px minmax(0,1fr) 32px}
- .axis-control span{font-size:12px}
+
+
  #aim-points{display:grid;grid-template-columns:1.55fr 1.1fr .8fr .8fr}
  #aim-points button{padding:4px 1px;font-size:12px}
 }
+
+.control-title,.gear,.distance,.nudge,#arrows,#angles{display:flex;align-items:center;gap:6px}
+.control-title,.nudge{justify-content:space-between}
+.control-title label{flex-direction:row;align-items:center;margin:0}
+.control-title input{width:18px;height:18px;accent-color:var(--accent)}
+.gear label,.nudge label{margin:0;min-width:0;flex:1}
+.gear select,.nudge select{padding:8px 4px}
+.gear>button{font-size:13px;align-self:end}
+#cab-map{position:relative;width:64px;height:62px;background:var(--bg);border-radius:8px}
+#cab-map button{position:absolute;min-height:0;min-width:0;border-radius:50%;padding:0;transform:translate(-50%,-50%);font-size:11px;line-height:1}
+#mic-picks button{display:flex;justify-content:center;align-items:center;gap:5px;padding:4px}
+#mic-picks svg{width:28px;height:18px;fill:currentColor}
+#aim-readout{text-align:center;color:var(--accent);font-size:13px;margin:6px 0}
+.distance{font-size:12px;color:var(--muted)}
+.distance label{color:var(--text)}
+.distance input{min-width:0;flex:1;height:36px;padding:0;accent-color:var(--accent)}
+#angles button,#arrows button{padding:4px 0;flex:1;min-height:38px;font-size:13px}
+#arrows button{width:38px;font-size:18px}
+.nudge{margin-bottom:8px;align-items:end;flex-wrap:wrap}
+.nudge select{height:38px;font-size:12px}
+#pose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#pose label{font-size:12px;min-width:0}
+#pose input{padding:7px 2px;text-align:center;appearance:textfield;font-size:16px;font-variant-numeric:tabular-nums}
+#pose input::-webkit-inner-spin-button{appearance:none}
+@media(max-width:385px){.nudge label{flex-basis:100%}#arrows{width:100%}#angles{gap:3px}#pose label{font-size:11px}}
