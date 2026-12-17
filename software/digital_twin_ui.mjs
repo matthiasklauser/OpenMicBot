@@ -1,8 +1,10 @@
 import {createTwin} from "./digital_twin_renderer.mjs";
 const canvas=document.getElementById("twin-canvas"),fallback=document.getElementById("canvas");
+const inspectorPanel=document.getElementById("inspector")||canvas.parentElement;
 try{
  const THREE=await import("./vendor/three.module.min.js");
  const twin=createTwin(THREE,canvas,window.OMBStudioMaterialsV09);
+ window.OMBGrillePoint=twin.grillePoint;
  window.OMBTwinHide=()=>{cameraPanel.hidden=reset.hidden=inspector.hidden=dimensionLabel.hidden=true;canvas.hidden=true;fallback.hidden=false;document.querySelector("[data-twin-envelopes]")?.setAttribute("hidden","");document.querySelector("[data-twin-focus]")?.setAttribute("hidden","");document.querySelector("[data-twin-cutaway]")?.setAttribute("hidden","");};
  window.OMBTwinRender=(config,boxes,view)=>{
   try{
@@ -11,12 +13,14 @@ try{
   }catch(error){window.OMBTwinHide();console.warn("WebGL preview unavailable",error);}
  };
  canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();window.OMBTwinHide();delete window.OMBTwinRender;});
- let last=null,active=null;
- const focus=document.createElement("select");focus.setAttribute("aria-label","Camera focus");focus.hidden=true;focus.dataset.twinFocus="";canvas.before(focus);const cutaway=document.createElement("label");cutaway.hidden=true;cutaway.dataset.twinCutaway="";const toggle=document.createElement("input");toggle.type="checkbox";cutaway.append(toggle,document.createTextNode(" Cutaway – expose internal mechanism"));canvas.before(cutaway);toggle.addEventListener("change",()=>redraw());const envelopes=document.createElement("label");envelopes.hidden=true;envelopes.dataset.twinEnvelopes="";const envelopeToggle=document.createElement("input");envelopeToggle.type="checkbox";envelopes.append(envelopeToggle,document.createTextNode(" Show sampled motion envelopes"));canvas.before(envelopes);envelopeToggle.onchange=()=>redraw();
+ let last=null,active=null,requestedClose=false;
+ const focus=document.createElement("select");focus.setAttribute("aria-label","Camera focus");focus.hidden=true;focus.dataset.twinFocus="";inspectorPanel.append(focus);const cutaway=document.createElement("label");cutaway.hidden=true;cutaway.dataset.twinCutaway="";const toggle=document.createElement("input");toggle.type="checkbox";cutaway.append(toggle,document.createTextNode(" Cutaway – expose internal mechanism"));inspectorPanel.append(cutaway);toggle.addEventListener("change",()=>redraw());const envelopes=document.createElement("label");envelopes.hidden=true;envelopes.dataset.twinEnvelopes="";const envelopeToggle=document.createElement("input");envelopeToggle.type="checkbox";envelopes.append(envelopeToggle,document.createTextNode(" Show sampled motion envelopes"));inspectorPanel.append(envelopes);envelopeToggle.onchange=()=>redraw();
+ document.getElementById("close-up")?.addEventListener("click",()=>{focus.value="";redraw();});
+ document.getElementById("whole")?.addEventListener("click",()=>reset.click());
  focus.addEventListener("change",()=>{if(last)redraw();});
- const inspector=document.createElement("p");inspector.hidden=true;inspector.setAttribute("role","status");canvas.before(inspector);
- const dimensionLabel=document.createElement("label"),dimensionToggle=document.createElement("input");dimensionToggle.type="checkbox";dimensionLabel.hidden=true;dimensionLabel.append(dimensionToggle,document.createTextNode(" Show selected component dimension guides"));canvas.before(dimensionLabel);dimensionToggle.onchange=()=>redraw();
- const redraw=()=>{if(last&&window.OMBTwinRender&&!canvas.hidden)window.OMBTwinRender(...last);};
+ const inspector=document.createElement("p");inspector.hidden=true;inspector.setAttribute("role","status");inspectorPanel.append(inspector);
+ const dimensionLabel=document.createElement("label"),dimensionToggle=document.createElement("input");dimensionToggle.type="checkbox";dimensionLabel.hidden=true;dimensionLabel.append(dimensionToggle,document.createTextNode(" Show selected component dimension guides"));inspectorPanel.append(dimensionLabel);dimensionToggle.onchange=()=>redraw();
+ const redraw=()=>{if(last&&window.OMBTwinRender&&!canvas.hidden)window.OMBTwinRender(last[0],last[1],{...last[2],closeUp:requestedClose});};
  const defaults={yaw:35,pitch:20,zoom:1,panX:0,panY:0};
  const camera={...defaults},fields=new Map();
  const cameraPanel=document.createElement("details");
@@ -33,7 +37,7 @@ try{
  ringToggle.onchange=()=>redraw();
  ringLabel.append(ringToggle,document.createTextNode(" Show selected speaker ring"));
  cameraPanel.append(summary,grid,feedback,ringLabel);
- canvas.before(cameraPanel);
+ canvas.after(cameraPanel);
  function syncCamera(){
   for(const [key,input] of fields){
    if(document.activeElement!==input)input.value=String(camera[key]);
@@ -126,13 +130,19 @@ try{
  const options=[new Option("Whole cabinet",""),...choices.map(c=>new Option(c.label,c.id))];if(focus.replaceChildren)focus.replaceChildren(...options);else{focus.textContent="";for(const option of options)focus.appendChild(option);}
  focus.value=selected;if(focus.selectedIndex<0)focus.value="";
  view.focus=choices.find(c=>c.id===focus.value)?.center||[0,0,0];
+ requestedClose=!!view.closeUp;
+ view.closeUp=!!view.closeUp && !focus.value && !view.cutaway;
+ if(view.closeUp){
+  view.focus=speaker?.center||view.capsule;
+  view.zoom=Math.min(8,camera.zoom*Math.max(1.6,Math.max(config.enclosure.width,config.enclosure.height,config.enclosure.depth)/240));
+ }
  const item=model.objects.find(o=>o.id===(focus.value==="follow-speaker"?speaker?.id:focus.value)),conflict=conflicts.find(c=>"conflict:"+c.id===focus.value);
  const itemLabel=item&&/^speaker-\d+$/.test(item.id)?"Speaker "+(Number(item.id.slice(8))+1):item?.id;
  inspector.textContent=item?itemLabel+" | "+item.type+" | center "+item.center.map(n=>n.toFixed(1)).join(", ")+" mm"+(item.size?" | dimensions "+item.size.map(n=>n.toFixed(1)).join(" × ")+" mm":"")+(item.holes?" | "+item.holes.length+" holes":""):conflict?api.conflictDescription(conflict):"Select a component to inspect its reference dimensions.";
  view.dimensionTarget=dimensionToggle.checked&&item?.size?item.id:null;view.selectedConflict=conflict?.id||null;dimensionLabel.hidden=false;
  inspector.hidden=false;focus.hidden=false;cutaway.hidden=false;last=[config,boxes,view];render(config,boxes,view);
  };
- const reset=document.createElement("button");reset.type="button";reset.textContent="Reset 3D camera";reset.dataset.twinCameraReset="";canvas.before(reset);reset.hidden=true;
+ const reset=document.createElement("button");reset.type="button";reset.textContent="Reset 3D camera";reset.dataset.twinCameraReset="";canvas.after(reset);reset.hidden=true;
  const originalRender=window.OMBTwinRender,originalHide=window.OMBTwinHide;
  window.OMBTwinRender=(...args)=>{originalRender(...args);reset.hidden=canvas.hidden;};
  window.OMBTwinHide=()=>{originalHide();reset.hidden=true;inspector.hidden=true;dimensionLabel.hidden=true;};

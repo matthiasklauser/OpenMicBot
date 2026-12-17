@@ -11,54 +11,117 @@
 </head>
 <body>
 <main>
-<header>
-<div class="omb-app-header"><img src="../assets/brand/logo-primary.svg" alt="OpenMicBot" width="360" height="83"><span class="omb-header-copy"><span class="omb-chip">Offline concept studio</span></span></div><p class="eyebrow">Mechanical design workspace</p>
-<h1>Parametric Rig Studio</h1>
-<p class="note intro">Explore cabinets of any size without hardware or measured dimensions. Every profile is a reference design, not verified machine travel.</p>
-<ol class="workflow" aria-label="Suggested workflow">
-<li>1. Choose a cabinet</li><li>2. Edit speaker positions</li><li>3. Inspect clearances</li><li>4. Save your profile</li>
-</ol>
-<nav class="studio-jumps" aria-label="Jump to studio section">
-<a href="#setup-title">Cabinet</a>
-<a href="#position-title">Position</a>
-<a href="#preview-title">Preview</a>
-<a href="#profiles-title">Profiles</a>
-<a href="#bom-title">Inventory</a>
-<a href="#position-name">Presets</a>
+<header class="control-header omb-app-header">
+<a href="index.html" aria-label="All OpenMicBot tools"><img src="../assets/brand/logo-primary.svg" alt="OpenMicBot" width="160"></a>
+<h1 class="screen-reader-only">Parametric Rig Studio</h1>
+<span class="omb-chip" title="Offline concept studio">Simulation · Hardware off</span>
+<nav class="studio-jumps" aria-label="Studio">
+<a href="#position-title">Control</a>
+<a href="#positions">Positions</a>
+<a href="#setup-title">Setup</a>
+<a href="#engineering">Advanced</a>
 </nav>
 </header>
 <div class="grid">
-<section class="preview" aria-labelledby="preview-title">
-<div class="preview-surface">
-<h2 id="preview-title" tabindex="-1">Live mechanical preview</h2>
-<div class="preview-toolbar">
-<label for="view">Camera view
-<select id="view"><option value="studio">Recording studio</option><option value="product">Textured product</option><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option><option value="orbit">Adjustable 3D orbit</option></select>
-</label>
-<label for="target">Speaker target<select id="target" aria-describedby="target-info"></select></label>
-<button type="button" id="target-center">Recenter virtual position</button>
+<section class="panel console" aria-labelledby="position-title">
+<h2 id="position-title" tabindex="-1">Mic control</h2>
+<div class="aim-select"><label for="target">Speaker<select id="target" aria-describedby="target-info"></select></label>
+<button type="button" id="target-center">Center mic</button>
 <p class="helper" role="status" id="target-info"></p>
 <label for="mic">Microphone
 <select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select>
+</label>
+</div>
+<p class="helper aim-help">Tap or drag to aim on the left. Drag up or down for distance on the right.</p>
+<canvas id="aim-map" width="720" height="270" role="img" aria-label="Front view of the selected speaker and top view of microphone direction" aria-describedby="aim-readout"></canvas>
+<p id="aim-readout" role="status"></p>
+<div class="compact" id="aim-points">
+<button data-radius="0">Aim at center</button><button data-radius=".28">Cap edge</button><button data-radius=".6">Cone</button><button data-radius=".9">Edge</button>
+</div>
+<p id="input-error" role="alert"></p>
+<div id="pose" class="field-grid"></div>
+<a id="near-warning" href="#review-title"></a>
+<div class="sliders">
+<label>Distance (mm)<input type="range" id="slide-z" step="any"></label>
+<label>Angle (°)<input type="range" id="slide-a" step="any"></label>
+</div>
+<div class="compact"><button id="straight">On-axis · 0°</button><button id="angled">Off-axis · 30°</button></div>
+<div class="compact history">
+<button id="undo" type="button" disabled title="Undo an offline design edit">Undo</button>
+<button id="redo" type="button" disabled title="Redo an offline design edit">Redo</button><button class="primary" id="quick-save">Save position</button></div>
+<div class="compact" id="comparison" hidden><button id="compare-a">Show A</button><button id="compare-b">Show B</button></div>
+<div id="quick-feedback" role="status"></div>
+<div class="compact"><a href="#preview-title">3D preview</a><a href="#profiles-title">Save / load setup</a></div>
+<details class="tool-group" id="positions">
+<summary>Saved positions and A/B</summary>
+<fieldset>
+<legend>Offline positions</legend>
+
+<p class="helper">Choose A and B on two cards, then switch above. The star pins favorites on this device. No motion or audio.</p>
+<div id="position-cards"></div>
+<label for="position-name">Preset name</label><input id="position-name" maxlength="120">
+<button id="position-save" type="button">Save current pose</button>
+<label for="position-select">Saved positions</label><select id="position-select"></select>
+<p id="position-status" role="status"></p>
+<details><summary>Review, virtual queue and library management</summary>
+<button id="position-target" type="button">Load target for review</button>
+<button id="position-review" type="button">Review path from current pose</button>
+<button id="position-review-export" type="button">Export path review</button>
+<pre id="position-review-result" aria-label="Preset path review"></pre>
+<button id="position-queue" type="button">Queue selected preset (virtual)</button>
+<button id="position-remove" type="button">Delete selected</button>
+<button type="button" id="position-undo" autocomplete="off" disabled>Undo preset change</button>
+<button type="button" id="position-redo" autocomplete="off" disabled>Redo preset change</button>
+<p>Undo up to 20 saves, deletions or imports until you reload this page. This only changes your preset library and selections.</p>
+<button type="button" id="position-reload">Reload saved presets</button>
+<button id="position-export" type="button">Export presets</button>
+<label for="position-import">Import and replace library</label><input id="position-import" type="file" accept=".json,application/json"></details>
+</fieldset>
+</details>
+<details>
+<summary>Suggested axis range</summary>
+<p class="helper">Optional geometric estimates; never firmware or homing limits.</p>
+<div id="travel"></div>
+<div class="row actions">
+<button id="suggest" type="button">Calculate limits</button>
+<button id="apply" type="button" disabled>Apply to this profile</button></div>
+</details>
+</section>
+<section class="preview" aria-labelledby="preview-title">
+<div class="preview-surface">
+<h2 id="preview-title" tabindex="-1">Live preview</h2>
+<div class="compact"><button id="close-up" aria-pressed="true">Mic close-up</button><button id="whole" aria-pressed="false">Whole rig</button><button id="pick-aim" aria-pressed="false">Aim on preview</button></div>
+<div class="preview-toolbar">
+<label for="view">Camera view
+<select id="view"><option value="studio">Recording studio</option><option value="product">Textured product</option><option value="front">Front</option><option value="top">Top</option><option value="side">Side</option><option value="iso">Isometric</option><option value="orbit">Adjustable 3D orbit</option></select>
 </label>
 <label for="connector">XLR connector
 <select id="connector"><option value="right-angle">Right-angle</option><option value="straight">Straight</option></select>
 </label>
 </div>
+<p class="helper" id="frame-note">Use Whole rig to inspect mechanical envelopes and conflicts.</p>
+<details id="inspector"><summary>3D camera and inspection</summary></details>
+<canvas id="twin-canvas" width="900" height="660" hidden style="width:100%;aspect-ratio:900/660" aria-label="Interactive 3D reference preview"></canvas>
+<canvas id="canvas" width="900" height="660" role="img" aria-label="Scale-aware illustrative cabinet, speakers, gantry, microphone and XLR. The status panel below contains text-based clearance warnings."></canvas>
 <details><summary>Wireframe camera controls</summary><div class="field-grid">
-<div><label for="camera-yaw">Yaw (degrees)</label>
+<div>
+<label for="camera-yaw">Yaw (degrees)</label>
 <input id="camera-yaw" type="range" min="-180" max="180" value="35">
 <input id="camera-number-yaw" aria-label="Exact Yaw (degrees)" aria-describedby="camera-feedback" type="number" required min="-180" max="180" value="35"></div>
-<div><label for="camera-pitch">Pitch (degrees)</label>
+<div>
+<label for="camera-pitch">Pitch (degrees)</label>
 <input id="camera-pitch" type="range" min="-89" max="89" value="20">
 <input id="camera-number-pitch" aria-label="Exact Pitch (degrees)" aria-describedby="camera-feedback" type="number" required min="-89" max="89" value="20"></div>
-<div><label for="camera-zoom">Zoom</label>
+<div>
+<label for="camera-zoom">Zoom</label>
 <input id="camera-zoom" type="range" min="0.25" max="3" step="0.05" value="1">
 <input id="camera-number-zoom" aria-label="Exact Zoom" aria-describedby="camera-feedback" type="number" required min="0.25" max="3" step="0.05" value="1"></div>
-<div><label for="camera-panX">Horizontal pan</label>
+<div>
+<label for="camera-panX">Horizontal pan</label>
 <input id="camera-panX" type="range" min="-450" max="450" value="0">
 <input id="camera-number-panX" aria-label="Exact Horizontal pan" aria-describedby="camera-feedback" type="number" required min="-450" max="450" value="0"></div>
-<div><label for="camera-panY">Vertical pan</label>
+<div>
+<label for="camera-panY">Vertical pan</label>
 <input id="camera-panY" type="range" min="-330" max="330" value="0">
 <input id="camera-number-panY" aria-label="Exact Vertical pan" aria-describedby="camera-feedback" type="number" required min="-330" max="330" value="0"></div>
 <button id="camera-reset" type="button">Reset camera</button></div>
@@ -67,8 +130,11 @@
 <details><summary>Static cable clearance experiment</summary>
 <p class="helper">Enter a manually chosen cable centerline in world coordinates (mm), one X,Y,Z point per line. This is not an automatic route or a verified bend simulation.</p>
 <label>Cable centerline<textarea id="cable-points" rows="4" placeholder="0,0,100&#10;0,50,150"></textarea></label>
-<div class="field-grid"><label>Diameter (mm)<input id="cable-diameter" type="number" min="0.1" step="0.1"></label><label>Minimum bend radius (mm)<input id="cable-radius" type="number" min="0.1" step="0.1"></label></div>
-<button id="cable-review" type="button">Review cable</button><button id="cable-clear" type="button">Clear cable preview</button>
+<div class="field-grid">
+<label>Diameter (mm)<input id="cable-diameter" type="number" min="0.1" step="0.1"></label>
+<label>Minimum bend radius (mm)<input id="cable-radius" type="number" min="0.1" step="0.1"></label></div>
+<button id="cable-review" type="button">Review cable</button>
+<button id="cable-clear" type="button">Clear cable preview</button>
 <label>Fixed world anchor X,Y,Z (mm)<input id="route-fixed" value="0,0,100"></label>
 <label>Moving yaw-local anchor X,Y,Z (mm)<input id="route-moving" value="0,0,50"></label>
 <label>Available cable length (mm)<input id="route-length" type="number" min="1" value="1000"></label>
@@ -76,12 +142,10 @@
 <label>Candidate route<select id="route-select" disabled></select></label>
 <p id="route-status" role="status" aria-live="polite"></p>
 <p id="cable-status" role="status" aria-live="polite"></p></details>
-<canvas id="twin-canvas" width="900" height="660" hidden style="width:100%;aspect-ratio:900/660" aria-label="Interactive 3D reference preview"></canvas>
-<canvas id="canvas" width="900" height="660" role="img" aria-label="Scale-aware illustrative cabinet, speakers, gantry, microphone and XLR. The status panel below contains text-based clearance warnings."></canvas>
 <p class="helper">Reference only. The green dot marks the nominal yaw datum; microphone/XLR bodies and structural volumes share one parameter source, but internal collisions and cable dynamics are not verified.</p>
 </div>
 <div class="status-section">
-<h2 id="review-title">Unified proxy envelope review</h2>
+<h2 id="review-title" tabindex="-1">Clearance warnings</h2>
 <div id="status" role="status" aria-live="polite" aria-atomic="true">Checking reference envelopes…</div>
 <details id="warningPanel" open><summary>What the warnings mean</summary>
 <p class="helper">Distances describe unmeasured reference boxes, not real parts. A missing warning is not safety approval.</p>
@@ -115,32 +179,40 @@
 </div>
 </section>
 <aside aria-label="Rig configuration">
+
 <section class="panel profile-panel" aria-labelledby="setup-title">
-<h2 id="setup-title" tabindex="-1">1. Cabinet setup</h2>
+<h2 id="setup-title" tabindex="-1">Cabinet setup</h2>
+<a href="#profiles-title">Save or load a complete setup</a>
+<details><summary>Customize aim shortcuts</summary>
+<p class="helper">Starting points as a percentage of speaker radius, measured from the center to the right. Adjust for the actual cone. Applies to this tab only.</p>
+<div class="field-grid">
+<label>Cap edge (%)<input type="number" id="cap-percent" min="0" max="100" value="28"></label>
+<label>Cone (%)<input type="number" id="cone-percent" min="0" max="100" value="60"></label>
+<label>Edge (%)<input type="number" id="edge-percent" min="0" max="100" value="90"></label>
+</div>
+<p role="status" id="shortcut-status"></p></details>
 <label for="profile">Example layout<select id="profile"></select></label>
-<div class="row"><button id="reset" type="button">Restore selected example</button></div>
+<div class="row">
+<button id="reset" type="button">Restore selected example</button></div>
 <p class="helper">Example sizes are placeholders. Changes are local and editable.</p>
 <h3 id="enclosure-title">Inner enclosure dimensions (mm)</h3>
 <div id="enclosure" class="field-grid" role="group" aria-labelledby="enclosure-title"></div>
-<details open>
-<summary id="speakers-title">2. Speaker arrangement</summary>
+<details>
+<summary id="speakers-title">Edit speakers</summary>
 <p class="helper">Edit each speaker center X/Y and diameter. Add up to 16 speakers.</p>
 <div id="speakers" aria-labelledby="speakers-title"></div>
 <button id="add" type="button">+ Add speaker</button>
 </details>
 </section>
-<section class="panel" aria-labelledby="position-title">
-<h2 id="position-title" tabindex="-1">3. Explore a position</h2>
-<div class="row actions"><button id="undo" type="button" disabled title="Undo an offline design edit">Undo edit</button>
-<button id="redo" type="button" disabled title="Redo an offline design edit">Redo edit</button></div>
-<div id="pose" class="field-grid"></div>
-<details>
-<summary>Suggested axis range</summary>
-<p class="helper">Optional geometric estimates; never firmware or homing limits.</p>
-<div id="travel"></div>
-<div class="row actions"><button id="suggest" type="button">Calculate limits</button><button id="apply" type="button" disabled>Apply to this profile</button></div>
-</details>
-</section>
+
+
+
+<details class="panel" id="engineering">
+<summary>Advanced settings and tools</summary>
+<p class="helper">Materials, geometry, CAD, virtual motion, DAW and Y-axis checks.</p>
+<h3 class="eyebrow">Rig design</h3>
+<details class="tool-group">
+<summary>Materials and inventory</summary>
 <section class="panel" aria-labelledby="bom-title">
 <h2 id="bom-title" tabindex="-1">Reference material list</h2>
 <p class="helper">Concept quantities and spans only, not cut lengths or a purchase list.</p>
@@ -162,10 +234,26 @@
 <button id="bom-json" type="button">Export BOM JSON</button>
 <button id="bom-csv" type="button">Export BOM CSV</button>
 </section>
+</details>
+<details class="tool-group">
+<summary>Frame and capsule geometry</summary>
+<section class="panel" aria-labelledby="advanced-title">
+<h2 id="advanced-title" tabindex="-1">Advanced geometry</h2>
+<p class="helper">Only for changing the illustrative gantry, carriage and pivot envelopes.</p>
+<details>
+<summary>Edit structural parameters (mm)</summary>
+<div id="structure" class="field-grid"></div>
+<h3>Manual capsule alignment (mm)</h3><p class="helper">Concept-only X/Y/Z capsule offset from yaw axis. Nonzero X/Z triggers an off-axis warning. Real microphone alignment remains unmeasured.</p><div id="manualOffset" class="field-grid"></div>
+</details>
+</section>
+</details>
+<details class="tool-group">
+<summary>Mounting plates and CAD</summary>
 <section class="panel" aria-labelledby="mount-title">
 <h2 id="mount-title">Mechanical interface M-01</h2>
 <p class="helper">Enter measured dimensions in mm. Independent concept plate; not positioned on the rig or approved for fabrication.</p>
-<div class="field-grid"><label>Plate width (mm)<input id="mount-width" type="number" min="0" step="any"></label>
+<div class="field-grid">
+<label>Plate width (mm)<input id="mount-width" type="number" min="0" step="any"></label>
 <label>Plate height (mm)<input id="mount-height" type="number" min="0" step="any"></label>
 <label>Thickness (mm)<input id="mount-thickness" type="number" min="0" step="any"></label>
 <label>Horizontal hole spacing (mm)<input id="mount-hole_spacing_x" type="number" min="0" step="any"></label>
@@ -177,8 +265,12 @@
 <p id="mount-status" role="status">Enter dimensions to preview.</p>
 <button id="mount-scad" type="button" disabled>Export M-01 OpenSCAD</button>
 <div class="field-grid">
-<label>Plate ID<input id="assembly-id" value="M-01"></label><label>Attachment frame<select id="assembly-frame"><option value="world">Static world</option><option value="x">X translation</option><option value="xy">XY translation</option><option value="xyz">XYZ translation</option><option value="yaw">XYZ and yaw</option></select></label>
-<label>X (mm)<input id="assembly-x" type="number" step="any" value="0"></label><label>Y (mm)<input id="assembly-y" type="number" step="any" value="0"></label><label>Z (mm)<input id="assembly-z" type="number" step="any" value="0"></label><label>YAW (degrees)<input id="assembly-yaw" type="number" step="any" value="0"></label>
+<label>Plate ID<input id="assembly-id" value="M-01"></label>
+<label>Attachment frame<select id="assembly-frame"><option value="world">Static world</option><option value="x">X translation</option><option value="xy">XY translation</option><option value="xyz">XYZ translation</option><option value="yaw">XYZ and yaw</option></select></label>
+<label>X (mm)<input id="assembly-x" type="number" step="any" value="0"></label>
+<label>Y (mm)<input id="assembly-y" type="number" step="any" value="0"></label>
+<label>Z (mm)<input id="assembly-z" type="number" step="any" value="0"></label>
+<label>YAW (degrees)<input id="assembly-yaw" type="number" step="any" value="0"></label>
 <label>Assembly explosion gap (mm)<input id="assembly-gap" type="number" min="0" step="any" value="0"></label>
 </div>
 <button id="assembly-add" type="button">Add or replace placed plate</button>
@@ -188,31 +280,278 @@
 <label>Import assembly JSON<input id="assembly-import" type="file" accept=".json,application/json"></label>
 <button id="assembly-export" type="button">Export assembly JSON</button>
 <button id="assembly-scad" type="button">Export assembly OpenSCAD</button>
-<button id="assembly-rig-scad" type="button">Export rig envelopes and plates SCAD</button><button id="assembly-instructions" type="button">Export assembly review instructions</button><label>Reference mechanism explosion (mm)<input id="rig-explosion" type="number" min="0" step="any" value="0"></label><label>Restore construction review JSON<input id="construction-import" type="file" accept=".json,application/json"></label><button id="construction-report" type="button">Export combined construction review JSON</button><button id="assembly-clearance" type="button">Review closest plate clearances</button><pre id="assembly-clearance-result" aria-live="polite"></pre><fieldset><legend>Mounting review steps (reference only)</legend><button id="assembly-step-prev" type="button">Previous plate</button><button id="assembly-step-next" type="button">Next plate</button><p id="assembly-step-status" role="status"></p><button id="assembly-datums" type="button">Review hole datums</button><pre id="assembly-datum-result" aria-live="polite"></pre></fieldset><fieldset><legend>Optional reference fasteners (four per plate)</legend><label><input id="fastener-enabled" type="checkbox"> Include bolts</label><label>Diameter (mm)<input id="fastener-diameter" type="number" min="0" step="any" value="4"></label><label>Length (mm)<input id="fastener-length" type="number" min="0" step="any" value="20"></label><label><input id="fastener-nut" type="checkbox"> Include nuts</label><label><input id="fastener-washer" type="checkbox"> Include washers</label><button id="assembly-up" type="button">Move selected plate earlier</button><button id="assembly-down" type="button">Move selected plate later</button></fieldset><fieldset><legend>Reusable drive component envelopes</legend><label>ID<input id="drive-id" value="D-01"></label><label>Kind<select id="drive-kind"><option>motor</option><option>motor_mount</option><option>linear_rail</option><option>linear_bearing</option><option>lead_screw</option><option>pulley</option><option>belt</option></select></label><label>Size X/Y/Z (mm)<input id="drive-size" placeholder="40, 40, 40"></label><label>Center X/Y/Z (mm)<input id="drive-center" value="0, 0, 0"></label><label>Yaw (degrees)<input id="drive-yaw" type="number" value="0"></label><label>Frame<select id="drive-frame"><option>world</option><option>x</option><option>xy</option><option>xyz</option><option>yaw</option></select></label><button id="drive-save" type="button">Add or replace component</button><select id="drive-select" aria-label="Drive component"></select><button id="drive-load" type="button">Load component</button><button id="drive-remove" type="button">Remove component</button><fieldset><legend>Theoretical drive calculator</legend><label>Transmission<select id="kin-kind"><option value="belt">Belt</option><option value="screw">Lead screw</option></select></label><label>Full steps/revolution<input id="kin-steps" type="number" value="200"></label><label>Microsteps/full step<input id="kin-microsteps" type="number" value="16"></label><label>Motor revolutions/output revolution<input id="kin-ratio" type="number" step="any" value="1"></label><label>Pulley teeth<input id="kin-teeth" type="number" value="20"></label><label>Belt pitch (mm)<input id="kin-pitch" type="number" step="any" value="2"></label><label>Screw lead (mm/revolution)<input id="kin-lead" type="number" step="any" value="8"></label><label>Travel (mm)<input id="kin-travel" type="number" step="any" value="100"></label><label>Speed (mm/s)<input id="kin-speed" type="number" step="any" value="10"></label><button id="kin-calculate" type="button">Calculate reference motion</button><label>Reference acceleration (mm/s²)<input id="kin-acceleration" type="number" step="any" value="50"></label><button id="kin-plan" type="button">Preview motion profile</button><button id="kin-export" type="button">Export offline motion plan</button><canvas id="kin-plot" width="640" height="220" role="img" aria-label="Theoretical speed versus time"></canvas><fieldset><legend>Offline synchronized axes (X/Y/Z mm, A degrees)</legend><label>Target X/Y/Z/A<input id="sync-target" value="0, 0, 0, 0"></label><label>Axis speed limits (units/s)<input id="sync-speed" value="10, 10, 10, 10"></label><label>Axis acceleration limits (units/s²)<input id="sync-accel" value="50, 50, 50, 50"></label><label>Steps per axis unit<input id="sync-steps" value="80, 80, 400, 10"></label><button id="sync-review" type="button">Review from current pose</button><button id="sync-export" type="button">Export synchronized reference plan</button><fieldset><legend>Virtual controller — simulation only</legend><button id="virtual-home" type="button">Virtual home</button><button id="virtual-queue" type="button">Queue target above</button><button id="virtual-tick" type="button">Execute one virtual command</button><button id="virtual-play" type="button">Play virtual queue in real time</button><button id="virtual-pause" type="button">Pause virtual playback</button><button id="virtual-stop" type="button">Simulated stop</button><button id="virtual-reset" type="button">Reset virtual fault</button><pre id="virtual-status" role="status">Unhomed; no hardware connection.</pre><details><summary>Virtual protocol inspector</summary><button id="virtual-query" type="button">Query virtual status</button><pre id="virtual-request" aria-label="Last JSON request"></pre><pre id="virtual-response" aria-label="Last JSON response"></pre></details><fieldset><legend>Virtual position presets</legend><label for="position-name">Preset name</label><input id="position-name" maxlength="120"><button id="position-save" type="button">Save current pose</button><label for="position-select">Saved positions</label><select id="position-select"></select><button id="position-target" type="button">Load target for review</button><button id="position-review" type="button">Review path from current pose</button><button id="position-review-export" type="button">Export path review</button><pre id="position-review-result" aria-label="Preset path review"></pre><button id="position-queue" type="button">Queue selected preset (virtual)</button><button id="position-remove" type="button">Delete selected</button>
-<button type="button" id="position-undo" autocomplete="off" disabled>Undo preset change</button>
-<button type="button" id="position-redo" autocomplete="off" disabled>Redo preset change</button>
-<p>Undo up to 20 saves, deletions or imports until you reload this page. This only changes your preset library and selections.</p>
-<button type="button" id="position-reload">Reload saved presets</button>
-<button id="position-export" type="button">Export presets</button><label for="position-import">Import and replace library</label><input id="position-import" type="file" accept=".json,application/json"><p id="position-status" role="status"></p></fieldset><fieldset><legend>Virtual A/B/A session (no audio)</legend><label for="daw-a">Position A</label><select id="daw-a"></select><label for="daw-b">Position B</label><select id="daw-b"></select><button id="daw-load" type="button">Prepare A/B/A</button><button id="daw-next" type="button">Review and queue next</button><button id="daw-capture" type="button">Confirm simulated capture</button><button id="daw-export" type="button">Export session report</button><button id="daw-checkpoint" type="button">Save resumable checkpoint</button><label for="daw-import">Resume checkpoint (no movement)</label><input id="daw-import" type="file" accept=".json,application/json"><button id="daw-clear" type="button">Discard session</button><fieldset><legend>Automatic virtual session</legend><label for="daw-settle">Settling time (ms)</label><input id="daw-settle" type="number" min="0" max="60000" value="500"><button id="daw-run" type="button">Start / resume simulation</button><button id="daw-pause" type="button">Pause session</button><button id="daw-abort" type="button">Abort session</button><label for="daw-progress">Completed captures</label><progress id="daw-progress" max="1" value="0"></progress><p id="daw-run-status" role="status"></p></fieldset><fieldset><legend>Offline DAW metadata (no audio)</legend><label for="exchange-project">Project name</label><input id="exchange-project" maxlength="120" value="Mic comparison"><button id="exchange-create" type="button">Create sidecar from checkpoint</button><label for="exchange-take">Capture marker</label><select id="exchange-take"></select><label for="exchange-track">Track name</label><input id="exchange-track" maxlength="120"><label for="exchange-label">Take name</label><input id="exchange-label" maxlength="120"><button id="exchange-rename" type="button">Save labels</button><button id="exchange-export" type="button">Export DAW sidecar</button><label for="exchange-import">Import sidecar (metadata only)</label><input id="exchange-import" type="file" accept=".json,application/json"><p id="exchange-status" role="status"></p></fieldset><fieldset><legend>Mock DAW connection (simulation only)</legend><button id="mock-connect" type="button">Connect mock</button><button id="mock-disconnect" type="button">Disconnect mock</button><button id="mock-sync" type="button">Sync capture markers</button><button id="mock-reset" type="button">Clear mock markers</button><p>Sidecar markers are separate from live session markers.</p>
+<button id="assembly-rig-scad" type="button">Export rig envelopes and plates SCAD</button>
+<button id="assembly-instructions" type="button">Export assembly review instructions</button>
+<label>Reference mechanism explosion (mm)<input id="rig-explosion" type="number" min="0" step="any" value="0"></label>
+<label>Restore construction review JSON<input id="construction-import" type="file" accept=".json,application/json"></label>
+<button id="construction-report" type="button">Export combined construction review JSON</button>
+<button id="assembly-clearance" type="button">Review closest plate clearances</button>
+<pre id="assembly-clearance-result" aria-live="polite"></pre>
+<fieldset>
+<legend>Mounting review steps (reference only)</legend>
+<button id="assembly-step-prev" type="button">Previous plate</button>
+<button id="assembly-step-next" type="button">Next plate</button><p id="assembly-step-status" role="status"></p>
+<button id="assembly-datums" type="button">Review hole datums</button>
+<pre id="assembly-datum-result" aria-live="polite"></pre>
+</fieldset>
+<fieldset>
+<legend>Optional reference fasteners (four per plate)</legend>
+<label><input id="fastener-enabled" type="checkbox"> Include bolts</label>
+<label>Diameter (mm)<input id="fastener-diameter" type="number" min="0" step="any" value="4"></label>
+<label>Length (mm)<input id="fastener-length" type="number" min="0" step="any" value="20"></label>
+<label><input id="fastener-nut" type="checkbox"> Include nuts</label>
+<label><input id="fastener-washer" type="checkbox"> Include washers</label>
+<button id="assembly-up" type="button">Move selected plate earlier</button>
+<button id="assembly-down" type="button">Move selected plate later</button>
+</fieldset><p id="assembly-status" role="status"></p>
+<button id="mount-json" type="button" disabled>Export interface JSON</button>
+</section>
+</details>
+<details class="tool-group">
+<summary>Drive components</summary>
+<fieldset>
+<legend>Reusable drive component envelopes</legend>
+<label>ID<input id="drive-id" value="D-01"></label>
+<label>Kind<select id="drive-kind"><option>motor</option><option>motor_mount</option><option>linear_rail</option><option>linear_bearing</option><option>lead_screw</option><option>pulley</option><option>belt</option></select></label>
+<label>Size X/Y/Z (mm)<input id="drive-size" placeholder="40, 40, 40"></label>
+<label>Center X/Y/Z (mm)<input id="drive-center" value="0, 0, 0"></label>
+<label>Yaw (degrees)<input id="drive-yaw" type="number" value="0"></label>
+<label>Frame<select id="drive-frame"><option>world</option><option>x</option><option>xy</option><option>xyz</option><option>yaw</option></select></label>
+<button id="drive-save" type="button">Add or replace component</button><select id="drive-select" aria-label="Drive component"></select>
+<button id="drive-load" type="button">Load component</button>
+<button id="drive-remove" type="button">Remove component</button><p id="drive-status" role="status"></p>
+</fieldset>
+</details>
+<details class="tool-group">
+<summary>Drive calculator</summary>
+<fieldset>
+<legend>Theoretical drive calculator</legend>
+<label>Transmission<select id="kin-kind"><option value="belt">Belt</option><option value="screw">Lead screw</option></select></label>
+<label>Full steps/revolution<input id="kin-steps" type="number" value="200"></label>
+<label>Microsteps/full step<input id="kin-microsteps" type="number" value="16"></label>
+<label>Motor revolutions/output revolution<input id="kin-ratio" type="number" step="any" value="1"></label>
+<label>Pulley teeth<input id="kin-teeth" type="number" value="20"></label>
+<label>Belt pitch (mm)<input id="kin-pitch" type="number" step="any" value="2"></label>
+<label>Screw lead (mm/revolution)<input id="kin-lead" type="number" step="any" value="8"></label>
+<label>Travel (mm)<input id="kin-travel" type="number" step="any" value="100"></label>
+<label>Speed (mm/s)<input id="kin-speed" type="number" step="any" value="10"></label>
+<button id="kin-calculate" type="button">Calculate reference motion</button>
+<label>Reference acceleration (mm/s²)<input id="kin-acceleration" type="number" step="any" value="50"></label>
+<button id="kin-plan" type="button">Preview motion profile</button>
+<button id="kin-export" type="button">Export offline motion plan</button><canvas id="kin-plot" width="640" height="220" role="img" aria-label="Theoretical speed versus time"></canvas>
+<pre id="kin-result" role="status"></pre>
+</fieldset>
+</details>
+<h3 class="eyebrow">Motion and recording simulation</h3>
+<details class="tool-group">
+<summary>Synchronized motion</summary>
+<fieldset>
+<legend>Offline synchronized axes (X/Y/Z mm, A degrees)</legend>
+<label>Target X/Y/Z/A<input id="sync-target" value="0, 0, 0, 0"></label>
+<label>Axis speed limits (units/s)<input id="sync-speed" value="10, 10, 10, 10"></label>
+<label>Axis acceleration limits (units/s²)<input id="sync-accel" value="50, 50, 50, 50"></label>
+<label>Steps per axis unit<input id="sync-steps" value="80, 80, 400, 10"></label>
+<button id="sync-review" type="button">Review from current pose</button>
+<button id="sync-export" type="button">Export synchronized reference plan</button>
+<pre id="sync-result" role="status"></pre>
+</fieldset>
+</details>
+<details class="tool-group">
+<summary>Virtual controller</summary>
+<fieldset>
+<legend>Virtual controller — simulation only</legend>
+<button id="virtual-home" type="button">Virtual home</button>
+<button id="virtual-queue" type="button">Queue target above</button>
+<button id="virtual-tick" type="button">Execute one virtual command</button>
+<button id="virtual-play" type="button">Play virtual queue in real time</button>
+<button id="virtual-pause" type="button">Pause virtual playback</button>
+<button id="virtual-stop" type="button">Simulated stop</button>
+<button id="virtual-reset" type="button">Reset virtual fault</button>
+<pre id="virtual-status" role="status">Unhomed; no hardware connection.</pre><details><summary>Virtual protocol inspector</summary>
+<button id="virtual-query" type="button">Query virtual status</button>
+<pre id="virtual-request" aria-label="Last JSON request"></pre>
+<pre id="virtual-response" aria-label="Last JSON response"></pre></details>
+<pre id="virtual-log" aria-label="Virtual controller event log"></pre>
+</fieldset>
+</details>
+<details class="tool-group">
+<summary>Link faults</summary>
+<fieldset>
+<legend>Virtual link fault injection</legend>
+<button id="link-timeout" type="button">Simulate watchdog expiry</button>
+<button id="link-disconnect" type="button">Simulate link loss</button>
+<button id="link-reset" type="button">Reset link and reconnect</button><p id="link-status" role="status">Simulation only</p>
+</fieldset>
+</details>
+<details class="tool-group">
+<summary>A/B sessions and DAW</summary>
+<fieldset>
+<legend>Virtual A/B/A session (no audio)</legend>
+<label for="daw-a">Position A</label><select id="daw-a"></select>
+<label for="daw-b">Position B</label><select id="daw-b"></select>
+<button id="daw-load" type="button">Prepare A/B/A</button>
+<button id="daw-next" type="button">Review and queue next</button>
+<button id="daw-capture" type="button">Confirm simulated capture</button>
+<button id="daw-export" type="button">Export session report</button>
+<button id="daw-checkpoint" type="button">Save resumable checkpoint</button>
+<label for="daw-import">Resume checkpoint (no movement)</label><input id="daw-import" type="file" accept=".json,application/json">
+<button id="daw-clear" type="button">Discard session</button>
+<fieldset>
+<legend>Automatic virtual session</legend>
+<label for="daw-settle">Settling time (ms)</label><input id="daw-settle" type="number" min="0" max="60000" value="500">
+<button id="daw-run" type="button">Start / resume simulation</button>
+<button id="daw-pause" type="button">Pause session</button>
+<button id="daw-abort" type="button">Abort session</button>
+<label for="daw-progress">Completed captures</label><progress id="daw-progress" max="1" value="0"></progress><p id="daw-run-status" role="status"></p>
+</fieldset>
+<fieldset>
+<legend>Offline DAW metadata (no audio)</legend>
+<label for="exchange-project">Project name</label><input id="exchange-project" maxlength="120" value="Mic comparison">
+<button id="exchange-create" type="button">Create sidecar from checkpoint</button>
+<label for="exchange-take">Capture marker</label><select id="exchange-take"></select>
+<label for="exchange-track">Track name</label><input id="exchange-track" maxlength="120">
+<label for="exchange-label">Take name</label><input id="exchange-label" maxlength="120">
+<button id="exchange-rename" type="button">Save labels</button>
+<button id="exchange-export" type="button">Export DAW sidecar</button>
+<label for="exchange-import">Import sidecar (metadata only)</label><input id="exchange-import" type="file" accept=".json,application/json"><p id="exchange-status" role="status"></p>
+</fieldset>
+<fieldset>
+<legend>Mock DAW connection (simulation only)</legend>
+<button id="mock-connect" type="button">Connect mock</button>
+<button id="mock-disconnect" type="button">Disconnect mock</button>
+<button id="mock-sync" type="button">Sync capture markers</button>
+<button id="mock-reset" type="button">Clear mock markers</button><p>Sidecar markers are separate from live session markers.</p>
 <button id="mock-publish" type="button">Publish sidecar markers</button>
 <button id="mock-clear-publication" type="button">Clear sidecar markers</button>
 <pre id="mock-publication" role="status">No sidecar markers.</pre>
-<p id="mock-status" role="status">Disconnected — no real DAW connection.</p></fieldset><pre id="daw-status" role="status"></pre></fieldset><fieldset><legend>Virtual link fault injection</legend><button id="link-timeout" type="button">Simulate watchdog expiry</button><button id="link-disconnect" type="button">Simulate link loss</button><button id="link-reset" type="button">Reset link and reconnect</button><p id="link-status" role="status">Simulation only</p></fieldset><fieldset><legend>Y-axis passive retention screening (unverified)</legend><label for="retention-mass">Measured moving mass (kg)</label><input id="retention-mass" type="number" min="0" step="any"><label for="retention-drop">Possible drop distance (mm)</label><input id="retention-drop" type="number" min="0" step="any"><button id="retention-review" type="button">Calculate static load and energy</button><button id="retention-export" type="button">Export screening JSON</button><pre id="retention-status" role="status">Unknown measurements; no retention approval.</pre></fieldset><fieldset><legend>Y mechanical stop geometry (unverified)</legend><p>All dimensions in mm, common vertical datum increasing upwards. Stop positions refer to carriage reference at contact.</p><label for="stop-guide_min_mm">Guide lower limit (mm)</label><input id="stop-guide_min_mm" type="number" step="any"><label for="stop-guide_max_mm">Guide upper limit (mm)</label><input id="stop-guide_max_mm" type="number" step="any"><label for="stop-carriage_below_mm">Carriage extent below reference (mm)</label><input id="stop-carriage_below_mm" type="number" step="any"><label for="stop-carriage_above_mm">Carriage extent above reference (mm)</label><input id="stop-carriage_above_mm" type="number" step="any"><label for="stop-travel_min_mm">Operating lower limit (mm)</label><input id="stop-travel_min_mm" type="number" step="any"><label for="stop-travel_max_mm">Operating upper limit (mm)</label><input id="stop-travel_max_mm" type="number" step="any"><label for="stop-lower_stop_mm">Lower stop contact (mm)</label><input id="stop-lower_stop_mm" type="number" step="any"><label for="stop-upper_stop_mm">Upper stop contact (mm)</label><input id="stop-upper_stop_mm" type="number" step="any"><label for="stop-reserve_mm">Requested reserve (mm)</label><input id="stop-reserve_mm" type="number" step="any"><button id="stop-review" type="button">Review clearances</button><button id="stop-export" type="button">Export geometry JSON</button><svg id="stop-schematic" viewBox="0 0 360 300" width="100%" role="img" aria-label="Measured Y stop geometry schematic" style="max-width:360px"></svg><pre id="stop-status" role="status">Unknown measurements; no motion approval.</pre></fieldset><fieldset><legend>3D stop packaging review</legend><p>Uses the measured vertical stop geometry above. Alternative carriage poses, not simultaneous parts.</p><label for="proxy-center_x_mm">Carriage center X (mm)</label><input id="proxy-center_x_mm" type="number" step="any"><label for="proxy-center_z_mm">Carriage center Z (mm)</label><input id="proxy-center_z_mm" type="number" step="any"><label for="proxy-carriage_width_mm">Carriage width (mm)</label><input id="proxy-carriage_width_mm" type="number" step="any"><label for="proxy-carriage_depth_mm">Carriage depth (mm)</label><input id="proxy-carriage_depth_mm" type="number" step="any"><label for="proxy-stop_width_mm">Stop width (mm)</label><input id="proxy-stop_width_mm" type="number" step="any"><label for="proxy-stop_depth_mm">Stop depth (mm)</label><input id="proxy-stop_depth_mm" type="number" step="any"><label for="proxy-stop_thickness_mm">Stop thickness (mm)</label><input id="proxy-stop_thickness_mm" type="number" step="any"><button id="proxy-review" type="button">Review 3D bounds</button><button id="proxy-export" type="button">Export 3D bounds JSON</button><fieldset><legend>Stop assembly concept</legend><p>Mark a start pose, then move the offline preview to the end pose. Review measured stop bounds first.</p><button id="proxy-sweep" type="button">Review sampled stop path</button><button id="proxy-bom" type="button">Export stop stock requirements</button><label>Hole spacing X (mm)<input id="proxy-hole-x" type="number" step="any"></label><label>Hole spacing Z (mm)<input id="proxy-hole-z" type="number" step="any"></label><label>Hole diameter (mm)<input id="proxy-hole-d" type="number" step="any"></label><label>Edge clearance (mm)<input id="proxy-hole-edge" type="number" step="any"></label><button id="proxy-mount" type="button">Review mounting pattern</button><button id="proxy-mount-export" type="button">Export mounting concept JSON</button><label for="proxy-material">Illustrative stop material (not verified)</label><select id="proxy-material"><option value="metal">Metal</option><option value="polymer">Polymer</option><option value="wood">Wood</option></select><button id="proxy-assembly-scad" type="button">Export positioned stop assembly SCAD</button><button id="proxy-cad-manifest" type="button">Export CAD parameter manifest</button><button id="proxy-mount-scad" type="button">Export mounting concept SCAD</button><fieldset><legend>Measured salvage blanks</legend><p>Enter measured rectangular stock as JSON records with id, size_mm [X,Y,Z], count, condition and evidence. Only verified stock with evidence is screened. Planning does not reserve stock.</p><fieldset><legend>Add measured blank</legend><label>Stock ID<input id="blank-id"></label><label>X (mm)<input id="blank-x" type="number" min="0" step="any"></label><label>Y (mm)<input id="blank-y" type="number" min="0" step="any"></label><label>Z (mm)<input id="blank-z" type="number" min="0" step="any"></label><label>Count<input id="blank-count" type="number" min="0" step="1" value="1"></label><label>Condition<select id="blank-condition"><option>unknown</option><option>verified</option><option>rejected</option></select></label><label>Material (unverified label)<input id="blank-material"></label><label>Measurement evidence<input id="blank-evidence"></label><button id="blank-add" type="button">Add or update blank</button><label>Existing blank<select id="blank-select"></select></label><button id="blank-load" type="button">Load selected blank</button><button id="blank-remove" type="button">Remove selected blank</button><button id="blank-save" type="button">Save blanks locally</button><button id="blank-restore" type="button">Restore saved blanks</button><button id="blank-export" type="button">Export blank register JSON</button><button id="blank-from-inventory" type="button">Load measured blanks from main inventory</button><button id="blank-to-inventory" type="button">Apply blanks to main inventory</button><p class="helper">Loading replaces the working blank list. Applying updates matching blank IDs and preserves other inventory records.</p><p id="blank-status" role="status"></p></fieldset><label for="proxy-stock">Stock records (JSON, advanced)</label><textarea id="proxy-stock" rows="5">[]</textarea><label for="proxy-allowance">Machining allowance per face (mm)</label><input id="proxy-allowance" type="number" min="0" step="any" value="0"><button id="proxy-stock-review" type="button">Plan stock candidates</button><button id="proxy-stock-export" type="button">Export stock plan JSON</button><pre id="proxy-stock-status" role="status">No stock plan.</pre></fieldset><pre id="proxy-assembly-status" role="status">No assembly review.</pre></fieldset><p id="proxy-overlap" role="status">No fixed stop overlap review.</p><pre id="proxy-status" role="status">No measured proxy reviewed.</pre></fieldset><pre id="virtual-log" aria-label="Virtual controller event log"></pre></fieldset><pre id="sync-result" role="status"></pre></fieldset><pre id="kin-result" role="status"></pre></fieldset><p id="drive-status" role="status"></p></fieldset><p id="assembly-status" role="status"></p>
-<button id="mount-json" type="button" disabled>Export interface JSON</button>
-</section>
-<section class="panel" aria-labelledby="advanced-title">
-<h2 id="advanced-title">4. Advanced geometry</h2>
-<p class="helper">Only for changing the illustrative gantry, carriage and pivot envelopes.</p>
-<details>
-<summary>Edit structural parameters (mm)</summary>
-<div id="structure" class="field-grid"></div>
-<h3>Manual capsule alignment (mm)</h3><p class="helper">Concept-only X/Y/Z capsule offset from yaw axis. Nonzero X/Z triggers an off-axis warning. Real microphone alignment remains unmeasured.</p><div id="manualOffset" class="field-grid"></div>
+<p id="mock-status" role="status">Disconnected — no real DAW connection.</p>
+</fieldset>
+<pre id="daw-status" role="status"></pre>
+</fieldset>
 </details>
-</section>
+<h3 class="eyebrow">Vertical axis and stock</h3>
+<details class="tool-group">
+<summary>Y-axis retention</summary>
+<fieldset>
+<legend>Y-axis passive retention screening (unverified)</legend>
+<label for="retention-mass">Measured moving mass (kg)</label><input id="retention-mass" type="number" min="0" step="any">
+<label for="retention-drop">Possible drop distance (mm)</label><input id="retention-drop" type="number" min="0" step="any">
+<button id="retention-review" type="button">Calculate static load and energy</button>
+<button id="retention-export" type="button">Export screening JSON</button>
+<pre id="retention-status" role="status">Unknown measurements; no retention approval.</pre>
+</fieldset>
+</details>
+<details class="tool-group">
+<summary>Y-axis stops</summary>
+<fieldset>
+<legend>Y mechanical stop geometry (unverified)</legend><p>All dimensions in mm, common vertical datum increasing upwards. Stop positions refer to carriage reference at contact.</p>
+<label for="stop-guide_min_mm">Guide lower limit (mm)</label><input id="stop-guide_min_mm" type="number" step="any">
+<label for="stop-guide_max_mm">Guide upper limit (mm)</label><input id="stop-guide_max_mm" type="number" step="any">
+<label for="stop-carriage_below_mm">Carriage extent below reference (mm)</label><input id="stop-carriage_below_mm" type="number" step="any">
+<label for="stop-carriage_above_mm">Carriage extent above reference (mm)</label><input id="stop-carriage_above_mm" type="number" step="any">
+<label for="stop-travel_min_mm">Operating lower limit (mm)</label><input id="stop-travel_min_mm" type="number" step="any">
+<label for="stop-travel_max_mm">Operating upper limit (mm)</label><input id="stop-travel_max_mm" type="number" step="any">
+<label for="stop-lower_stop_mm">Lower stop contact (mm)</label><input id="stop-lower_stop_mm" type="number" step="any">
+<label for="stop-upper_stop_mm">Upper stop contact (mm)</label><input id="stop-upper_stop_mm" type="number" step="any">
+<label for="stop-reserve_mm">Requested reserve (mm)</label><input id="stop-reserve_mm" type="number" step="any">
+<button id="stop-review" type="button">Review clearances</button>
+<button id="stop-export" type="button">Export geometry JSON</button><svg id="stop-schematic" viewBox="0 0 360 300" width="100%" role="img" aria-label="Measured Y stop geometry schematic" style="max-width:360px"></svg>
+<pre id="stop-status" role="status">Unknown measurements; no motion approval.</pre>
+</fieldset>
+</details>
+<details class="tool-group">
+<summary>3D stop geometry</summary>
+<fieldset>
+<legend>3D stop packaging review</legend><p>Uses the measured vertical stop geometry above. Alternative carriage poses, not simultaneous parts.</p>
+<label for="proxy-center_x_mm">Carriage center X (mm)</label><input id="proxy-center_x_mm" type="number" step="any">
+<label for="proxy-center_z_mm">Carriage center Z (mm)</label><input id="proxy-center_z_mm" type="number" step="any">
+<label for="proxy-carriage_width_mm">Carriage width (mm)</label><input id="proxy-carriage_width_mm" type="number" step="any">
+<label for="proxy-carriage_depth_mm">Carriage depth (mm)</label><input id="proxy-carriage_depth_mm" type="number" step="any">
+<label for="proxy-stop_width_mm">Stop width (mm)</label><input id="proxy-stop_width_mm" type="number" step="any">
+<label for="proxy-stop_depth_mm">Stop depth (mm)</label><input id="proxy-stop_depth_mm" type="number" step="any">
+<label for="proxy-stop_thickness_mm">Stop thickness (mm)</label><input id="proxy-stop_thickness_mm" type="number" step="any">
+<button id="proxy-review" type="button">Review 3D bounds</button>
+<button id="proxy-export" type="button">Export 3D bounds JSON</button><p id="proxy-overlap" role="status">No fixed stop overlap review.</p>
+<pre id="proxy-status" role="status">No measured proxy reviewed.</pre>
+</fieldset>
+</details>
+<details class="tool-group">
+<summary>Stop assembly and CAD</summary>
+<fieldset>
+<legend>Stop assembly concept</legend><p>Mark a start pose, then move the offline preview to the end pose. Review measured stop bounds first.</p>
+<button id="proxy-sweep" type="button">Review sampled stop path</button>
+<button id="proxy-bom" type="button">Export stop stock requirements</button>
+<label>Hole spacing X (mm)<input id="proxy-hole-x" type="number" step="any"></label>
+<label>Hole spacing Z (mm)<input id="proxy-hole-z" type="number" step="any"></label>
+<label>Hole diameter (mm)<input id="proxy-hole-d" type="number" step="any"></label>
+<label>Edge clearance (mm)<input id="proxy-hole-edge" type="number" step="any"></label>
+<button id="proxy-mount" type="button">Review mounting pattern</button>
+<button id="proxy-mount-export" type="button">Export mounting concept JSON</button>
+<label for="proxy-material">Illustrative stop material (not verified)</label><select id="proxy-material"><option value="metal">Metal</option><option value="polymer">Polymer</option><option value="wood">Wood</option></select>
+<button id="proxy-assembly-scad" type="button">Export positioned stop assembly SCAD</button>
+<button id="proxy-cad-manifest" type="button">Export CAD parameter manifest</button>
+<button id="proxy-mount-scad" type="button">Export mounting concept SCAD</button>
+<pre id="proxy-assembly-status" role="status">No assembly review.</pre>
+</fieldset>
+</details>
+<details class="tool-group">
+<summary>Salvaged stock</summary>
+<fieldset>
+<legend>Measured salvage blanks</legend><p>Enter measured rectangular stock as JSON records with id, size_mm [X,Y,Z], count, condition and evidence. Only verified stock with evidence is screened. Planning does not reserve stock.</p>
+<fieldset>
+<legend>Add measured blank</legend>
+<label>Stock ID<input id="blank-id"></label>
+<label>X (mm)<input id="blank-x" type="number" min="0" step="any"></label>
+<label>Y (mm)<input id="blank-y" type="number" min="0" step="any"></label>
+<label>Z (mm)<input id="blank-z" type="number" min="0" step="any"></label>
+<label>Count<input id="blank-count" type="number" min="0" step="1" value="1"></label>
+<label>Condition<select id="blank-condition"><option>unknown</option><option>verified</option><option>rejected</option></select></label>
+<label>Material (unverified label)<input id="blank-material"></label>
+<label>Measurement evidence<input id="blank-evidence"></label>
+<button id="blank-add" type="button">Add or update blank</button>
+<label>Existing blank<select id="blank-select"></select></label>
+<button id="blank-load" type="button">Load selected blank</button>
+<button id="blank-remove" type="button">Remove selected blank</button>
+<button id="blank-save" type="button">Save blanks locally</button>
+<button id="blank-restore" type="button">Restore saved blanks</button>
+<button id="blank-export" type="button">Export blank register JSON</button>
+<button id="blank-from-inventory" type="button">Load measured blanks from main inventory</button>
+<button id="blank-to-inventory" type="button">Apply blanks to main inventory</button><p class="helper">Loading replaces the working blank list. Applying updates matching blank IDs and preserves other inventory records.</p><p id="blank-status" role="status"></p>
+</fieldset>
+<label for="proxy-stock">Stock records (JSON, advanced)</label><textarea id="proxy-stock" rows="5">[]</textarea>
+<label for="proxy-allowance">Machining allowance per face (mm)</label><input id="proxy-allowance" type="number" min="0" step="any" value="0">
+<button id="proxy-stock-review" type="button">Plan stock candidates</button>
+<button id="proxy-stock-export" type="button">Export stock plan JSON</button>
+<pre id="proxy-stock-status" role="status">No stock plan.</pre>
+</fieldset>
+</details>
+</details>
 </aside>
 </div>
 <footer><p class="helper">Offline design tool · Motion control disabled · Approximate exterior checks only · Original microphone clips, cable bending and load cases require separate validation.</p></footer>
 </main>
+<script>
+function revealStudioTarget() {
+ const links=document.querySelectorAll(".studio-jumps a");
+ for(const link of links){
+  if(link.hash===(location.hash||"#position-title"))link.setAttribute("aria-current","location");
+  else link.removeAttribute("aria-current");
+ }
+ const target = document.getElementById(location.hash.slice(1));
+ if (!target) return;
+ for (let node = target; node; node = node.parentElement) {
+   if (node.tagName === "DETAILS") node.open = true;
+ }
+ if (target.tagName === "DETAILS") target.querySelector("summary").focus();
+ else target.focus();
+ target.scrollIntoView();
+}
+window.addEventListener("hashchange", revealStudioTarget);
+window.addEventListener("load", revealStudioTarget);
+document.addEventListener("click", function(event) {
+ if (event.target.hash && event.target.hash === location.hash) revealStudioTarget();
+});
+</script>
 <script>
 window.addEventListener("error", function(event) {
  var node = document.getElementById("status");

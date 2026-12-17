@@ -54,9 +54,253 @@ function renderCapsuleOffset(){
    capsuleOffset[i]=value;start=null;$("sweep").disabled=true;
   },.1));
 }
+let closeUp=true, aimGeometry=null, drag=null;
+function setFraming(close){
+ closeUp=close;
+ $("frame-note").hidden=!close;
+ $("close-up").setAttribute("aria-pressed",String(close));
+ $("whole").setAttribute("aria-pressed",String(!close));
+ if(!["studio","product"].includes($("view").value))$("view").value="studio";
+ draw();
+}
+$("close-up").onclick=()=>setFraming(true);
+$("whole").onclick=()=>setFraming(false);
+
+function syncPose(){
+ for(const axis of keys){
+  const input=$("pose-"+axis);
+  input.value=pose[axis];
+  input.removeAttribute("aria-invalid");
+ }
+ validatePose();
+}
+function validatePose(){
+ let valid=true;
+ for(const axis of keys){
+  const field=$("pose-"+axis);
+  const bad=!Number.isFinite(field.valueAsNumber);
+  field.setAttribute("aria-invalid",String(bad));
+  if(bad)valid=false;
+ }
+ $("input-error").textContent=valid?"":"Enter a number or press Escape. Preview shows the last valid position.";
+ $("quick-save").disabled=$("position-save").disabled=!valid;
+ return valid;
+}
+function changePose(next,record=true){
+ if(!Object.keys(next).every(k=>Number.isFinite(next[k])))return;
+ if(record && Object.keys(next).some(k=>pose[k]!==next[k]))checkpoint();
+ Object.assign(pose,next);
+ syncPose();
+ draw();
+}
+for(const axis of ["z","a"]){
+ const slider=$("slide-"+axis);
+ let original=null;
+ slider.oninput=()=>{
+  if(!original)original=snapshot();
+  changePose({[axis]:Math.round(Number(slider.value)*10)/10},false);
+ };
+ slider.onchange=()=>{if(original)checkpoint(original);original=null;};
+}
+$("straight").onclick=()=>changePose({a:0});
+$("angled").onclick=()=>changePose({a:30});
+function aimAt(dx,dy,record=true){
+ const g=aimGeometry;
+ if(!g||g.hit===null)return;
+ changePose({x:Math.round((pose.x+dx-g.dx)*1000)/1000,
+             y:Math.round((pose.y+dy-g.dy)*1000)/1000},record);
+}
+for(const button of $("aim-points").children){
+ button.onclick=()=>aimGeometry&&aimAt(aimGeometry.radius*Number(button.dataset.radius),0);
+}
+for(const [i,id] of ["cap-percent","cone-percent","edge-percent"].entries()){
+ const input=$(id),button=$("aim-points").children[i+1];
+ input.onchange=()=>{
+  if(!input.value||!input.validity.valid){
+   input.value=Math.round(Number(button.dataset.radius)*100);
+   $("shortcut-status").textContent="Enter a whole number from 0 to 100. Previous value restored.";
+   return;
+  }
+  button.dataset.radius=String(input.valueAsNumber/100);
+  $("shortcut-status").textContent=button.textContent+" updated for this tab.";
+  draw();
+ };
+}
+const map=$("aim-map");
+function point(e){
+ const r=map.getBoundingClientRect();
+ return [(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*135/r.height];
+}
+function moveMic(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const [x,y]=point(e);
+ if(drag.front){
+  aimAt((Math.min(175,Math.max(5,x))-90)/drag.scale,
+        (78-Math.min(132,Math.max(23,y)))/drag.scale,false);
+ }else{
+  const [min,max]=config.travel.z;
+  changePose({z:Math.max(min,Math.min(max,Math.round(drag.before.pose.z+(y-drag.y)/drag.depthScale)))},false);
+ }
+}
+map.onpointerdown=e=>{
+ if(drag||!aimGeometry||e.button!==0)return;
+ const [x,y]=point(e),front=x<180;
+ if(front&&aimGeometry.hit===null)return;
+ drag={...aimGeometry,id:e.pointerId,front,y,before:snapshot()};
+ map.setPointerCapture(e.pointerId);
+ moveMic(e);
+};
+map.onpointermove=moveMic;
+map.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return;
+ moveMic(e);
+ if(keys.some(k=>drag.before.pose[k]!==pose[k]))checkpoint(drag.before);
+ drag=null;draw();
+};
+map.onpointercancel=map.onlostpointercapture=e=>{
+ if(drag?.id===e.pointerId){changePose(drag.before.pose,false);drag=null;}
+};
+// Both renderers intersect pointer coordinates with the same grille plane.
+let projectGrille=null;
+const pickAim=$("pick-aim");
+pickAim.onclick=()=>{
+ const enabled=pickAim.getAttribute("aria-pressed")!=="true";
+ pickAim.setAttribute("aria-pressed",String(enabled));
+ for(const canvas of [$("canvas"),$("twin-canvas")]){
+  canvas.style.cursor=enabled?"crosshair":"";
+  if(canvas.id==="canvas")canvas.style.touchAction=enabled?"none":"auto";
+ }
+};
+for(const surface of [$("canvas"),$("twin-canvas")]){
+ let startPose=null;
+ function place(e){
+  const point=surface.id==="canvas"?projectGrille(e):window.OMBGrillePoint?.(e.clientX,e.clientY);
+  const sp=config.speakers[Number(lastTarget)];
+  if(!sp||!point||!aimGeometry)return;
+  aimAt(point[0]-sp.x,point[1]-sp.y,false);
+ }
+ for(const type of ["pointerdown","pointermove","pointerup","pointercancel","lostpointercapture"]){
+  surface.addEventListener(type,e=>{
+   if(pickAim.getAttribute("aria-pressed")!=="true")return;
+   e.stopImmediatePropagation();
+   if(type==="pointerdown"&&e.button===0&&!startPose){
+    startPose={id:e.pointerId,state:snapshot()};
+    surface.setPointerCapture(e.pointerId);
+   }
+   if(e.pointerId!==startPose?.id)return;
+   if(type==="pointerdown"||type==="pointermove"){place(e);return;}
+   if(type==="pointerup"){
+    place(e);
+    if(keys.some(k=>startPose.state.pose[k]!==pose[k]))checkpoint(startPose.state);
+   }else changePose(startPose.state.pose,false);
+   startPose=null;
+  },true);
+ }
+}
+function syncSliders(){
+ for(const axis of ["z","a"]){
+  const el=$("slide-"+axis);
+  const [lo,hi]=config.travel[axis];
+  el.min=Math.min(lo,pose[axis]);el.max=Math.max(hi,pose[axis]);el.value=pose[axis];
+ }
+}
+
 function renderPose(){
  const el=$("pose");el.replaceChildren();
- for(const a of keys)el.append(field(a,pose[a],v=>{pose[a]=v},a==="a"?1:1));
+ const labels={x:"Left / right · mm",y:"Up / down · mm",z:"Distance · mm",a:"Angle · °"};
+ for(const axis of keys){
+  const row=document.createElement("label");
+  row.append(document.createElement("span"),document.createElement("input"));
+  row.firstChild.textContent=labels[axis];
+  const input=row.querySelector("input");
+  input.type="number";input.value=pose[axis];
+  input.id="pose-"+axis;
+  input.setAttribute("aria-describedby","input-error");
+  input.step="any";
+  input.oninput=validatePose;
+  input.onchange=()=>{
+   if(!Number.isFinite(input.valueAsNumber)){validatePose();return;}
+   if(input.valueAsNumber!==pose[axis])checkpoint();
+   pose[axis]=input.valueAsNumber;
+   validatePose();draw();
+  };
+  input.onkeydown=e=>{
+   if(e.key==="Escape"){input.value=pose[axis];validatePose();}
+   if(e.key==="Enter")input.onchange();
+  };
+  const group=document.createElement("div");
+  group.className="axis-control";
+  row.htmlFor=input.id;
+  group.append(row);
+  for(const delta of [-1,1]){
+   const button=document.createElement("button");
+   button.type="button";
+   button.textContent=delta<0?"-":"+";
+   button.setAttribute("aria-label",(delta<0?"Decrease ":"Increase ")+labels[axis]);
+   button.onclick=()=>{
+    input.value=Number((pose[axis]+delta).toFixed(8));
+    input.dispatchEvent(new Event("change"));
+   };
+   group.append(button);
+  }
+  el.append(group);
+ }
+ validatePose();
+}
+
+// The nominal pickup axis is local -Z rotated about +Y. Project onto z=0.
+function drawAim([x,y,z]){
+ const a=pose.a*Math.PI/180, sin=Math.sin(a),cos=Math.cos(a);
+ const speaker=lastTarget===""?null:config.speakers[Number(lastTarget)];
+ const hit=cos>1e-8 && z>=0 ? x-z*sin/cos : null;
+ syncSliders();
+ aimGeometry=null;
+ const depthScale=66/Math.max(1,config.travel.z[1],z);
+ for(const button of $("aim-points").children)button.disabled=!speaker||hit===null;
+ const ctx=$("aim-map").getContext("2d");
+ ctx.save();
+ ctx.scale(2,2);
+ ctx.clearRect(0,0,360,135);
+ ctx.font="bold 12px system-ui";ctx.textAlign="center";
+ ctx.fillStyle="#e1edf2";
+ ctx.fillText("Speaker front",90,17);ctx.fillText("Mic from above",270,17);
+ const mint="#83efce",copper="#ffba80";
+ function line(x1,y1,x2,y2,color,width=1){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+  ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ }
+ const fmt=v=>String(Math.round(v*10)/10);
+ let message="Select a speaker to see the aim point.";
+ if(speaker){
+  const dx=hit===null?0:hit-speaker.x,dy=y-speaker.y;
+  const radius=speaker.diameter/2;
+  const scale=drag?.front?drag.scale:46/Math.max(radius,Math.abs(dx),Math.abs(dy),1);
+  aimGeometry={dx,dy,radius,scale,depthScale,hit};
+  ctx.strokeStyle="#93b3c5";
+  for(const r of [radius,radius*Number($("aim-points").children[1].dataset.radius)]){
+   ctx.beginPath();ctx.arc(90,78,r*scale,0,2*Math.PI);ctx.stroke();
+  }
+  line(83,78,97,78,"#93b3c5");line(90,71,90,85,"#93b3c5");
+  if(hit!==null){
+   const u=90+dx*scale,v=78-dy*scale;
+   ctx.fillStyle=Math.hypot(dx,dy)>radius?copper:mint;
+   ctx.beginPath();ctx.arc(u,v,5,0,2*Math.PI);ctx.fill();
+   message=(Math.hypot(dx,dy)>radius?"Outside speaker":"Aim from center")+" · X "+fmt(dx)+" mm · Y "+fmt(dy)+" mm";
+  }else message="No forward intersection with the grille.";
+ }
+ line(191,29,349,29,"#93b3c5",3);
+ const cy=29+Math.max(0,z)*depthScale;
+ const reach=hit===null?32:Math.min(76,(cy-29)/cos);
+ ctx.fillStyle="#e1edf2";ctx.fillText(fmt(z)+" mm",325,121);
+ ctx.translate(270,cy);ctx.rotate(-a);
+ line(0,30,0,4,"#afc1d0",11);
+ line(0,7,0,0,copper,16);
+ line(0,0,0,-reach,mint,2);
+ if(reach>8){
+  line(-5,7-reach,0,-reach,mint,2);line(5,7-reach,0,-reach,mint,2);
+ }
+ ctx.restore();
+ $("aim-readout").textContent=message;
 }
 function syncSpeakerTarget(){
  lastTarget=$("target").value;
@@ -122,7 +366,7 @@ function draw(){refreshBomIfChanged();
  const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
  const e=config.enclosure,s=config.structure,mode=$("view").value;
  const valid=OMBConfig.validate(config);const status=$("status");
- if(valid.length){status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
+ if(valid.length){window.OMBTwinHide?.();aimGeometry=null;$("near-warning").textContent=valid[0];$("aim-map").getContext("2d").clearRect(0,0,720,270);$("aim-readout").textContent="Check cabinet settings.";status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
  const W=e.width/2,H=e.height/2,D=e.depth;
  const maxW=(mode==="side"?D:mode==="top"?e.width:mode==="front"?e.width:e.width+.55*D);
  const maxH=(mode==="top"?D:mode==="front"?e.height:mode==="side"?e.height:e.height+.2*D);
@@ -130,7 +374,25 @@ function draw(){refreshBomIfChanged();
  const origin=[450,mode==="top"?75:330];
  if(mode==="orbit"){const a=camera.yaw*Math.PI/180,b=camera.pitch*Math.PI/180;origin[0]-=D/2*Math.sin(a)*scale*camera.zoom;origin[1]-=D/2*Math.cos(a)*Math.sin(b)*scale*camera.zoom;}
  const visual=mode==="studio"||mode==="product";
- const p=pt=>project(pt,visual?"orbit":mode,scale,origin);
+ $("frame-note").hidden=!visual||!closeUp;
+ $("close-up").setAttribute("aria-pressed",String(visual&&closeUp));
+ $("whole").setAttribute("aria-pressed",String(visual&&!closeUp));
+ const focusSpeaker=config.speakers[Number(lastTarget)];
+ const p=pt=>{
+  if(visual && closeUp){
+   const relative=pt.map((v,i)=>v-[focusSpeaker?.x??pose.x,focusSpeaker?.y??pose.y,0][i]);
+   return project(relative,"orbit",Math.max(scale,1.42),[450,330]);
+  }
+  return project(pt,visual?"orbit":mode,scale,origin);
+ };
+ projectGrille=event=>{
+  const rect=canvas.getBoundingClientRect(),[x,y]=p([0,0,0]),[u,v]=p([1,0,0]),[,w]=p([0,1,0]);
+  if(Math.abs(u-x)<0.001||Math.abs(w-y)<0.001)return null;
+  const dx=((event.clientX-rect.left)*canvas.width/rect.width-x)/(u-x);
+  return [dx,((event.clientY-rect.top)*canvas.height/rect.height-y-dx*(v-y))/(w-y)];
+ };
+ pickAim.disabled=["top","side"].includes(mode);
+ if(pickAim.disabled&&pickAim.getAttribute("aria-pressed")==="true")pickAim.onclick();
  function line(a,b,color="#94a9b5",width=1){ctx.beginPath();ctx.moveTo(...p(a));ctx.lineTo(...p(b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
  function polygon(points,color="#94a9b5",fill){ctx.beginPath();points.forEach((v,i)=>{const [x,y]=p(v);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()}
  for(const z of [0,D])polygon([[-W,-H,z],[W,-H,z],[W,H,z],[-W,H,z]],"#607b8b");
@@ -139,6 +401,9 @@ function draw(){refreshBomIfChanged();
  if(mode!=="side"&&mode!=="top")config.speakers.forEach((sp,i)=>{polygon(ring.map(a=>[sp.x+sp.diameter/2*Math.cos(a),sp.y+sp.diameter/2*Math.sin(a),1]),"#668e9b",String(i)===lastTarget?"#4d879333":"#485a6330")});
  const scene=sceneForCurrent();
  const report=OMBGeometryV09.sceneCheck(scene,OMBGeometryContractV09,pose);
+ drawAim(report.capsule_world_mm);
+ const cy=report.capsule_world_mm[1];
+ const aimEnd=aimGeometry?.hit!=null?[aimGeometry.hit,cy,0]:null;
  const boxes=report.aabbs_mm;
  let stopHits=[];
  $("proxy-overlap").textContent="No fixed stop overlap review.";
@@ -199,12 +464,23 @@ function draw(){refreshBomIfChanged();
  if(!explained.length){const li=document.createElement("li");
   li.textContent="No reference warnings at this pose. Real holders, cable and internal contacts remain unverified.";
   details.append(li);}
+ $("near-warning").textContent=warnings.length
+  ? warnings.length+" warning"+(warnings.length===1?"":"s")+" · "+(explained[0]?.title||warnings[0])+" →"
+  : "";
  status.className=warnings.length?"error":"";
  status.textContent=warnings.length?"Reference warnings ("+warnings.length+"):\n"+warnings.join("\n"):
    "No reference envelope warnings at this pose. Original holders, cable and internal moving collisions remain untested. Never approve machine motion from this preview.";
- if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,speakerTarget:lastTarget===""?null:Number(lastTarget),studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,plates:placedPlates(),stopProxies:stopProxyPreview,stopMountGuides:stopMountGuides(),stopMaterial:$("proxy-material").value,stopConflicts:stopHits.map(w=>{const b=stopProxyPreview.find(b=>b.id===w.stop);return {id:w.stop+' / '+w.component,overlap_mm:w.overlap_mm,center:b.min.map((n,i)=>n+(b.max[i]-n)/2),size:b.min.map((n,i)=>b.max[i]-n)};}),driveComponents:OMBBomV09.driveComponents(driveRecords,pose),rigExplosion:Math.max(0,finiteValue($("rig-explosion").value)||0),warnings:report.warnings,motion:currentMotion(),componentPairs:[...OMBDigitalTwinV09.componentPairs(boxes),...OMBBomV09.plateConflicts(assemblyRecords,pose,boxes),...OMBBomV09.driveReview(driveRecords,assemblyRecords,pose,boxes).pairs]});}
+ if(visual && window.OMBTwinRender){let cable=null;try{if(cablePreview)cable={points:cablePreview.waypoints?OMBCableAnchorV09.resolve(cablePreview.waypoints,pose):cablePreview.points,diameter:cablePreview.diameter};}catch(error){console.warn("Cable preview unavailable",error);}window.OMBTwinRender(config,boxes,{...camera,closeUp,aimEnd,speakerTarget:lastTarget===""?null:Number(lastTarget),studio:mode==="studio",micProfile:OMBGeometryContractV09.mic_profiles[scene.microphone],connectorProfile:OMBGeometryContractV09.connectors,connector:scene.connector,capsule:report.capsule_world_mm,angle:pose.a,cable,plates:placedPlates(),stopProxies:stopProxyPreview,stopMountGuides:stopMountGuides(),stopMaterial:$("proxy-material").value,stopConflicts:stopHits.map(w=>{const b=stopProxyPreview.find(b=>b.id===w.stop);return {id:w.stop+' / '+w.component,overlap_mm:w.overlap_mm,center:b.min.map((n,i)=>n+(b.max[i]-n)/2),size:b.min.map((n,i)=>b.max[i]-n)};}),driveComponents:OMBBomV09.driveComponents(driveRecords,pose),rigExplosion:Math.max(0,finiteValue($("rig-explosion").value)||0),warnings:report.warnings,motion:currentMotion(),componentPairs:[...OMBDigitalTwinV09.componentPairs(boxes),...OMBBomV09.plateConflicts(assemblyRecords,pose,boxes),...OMBBomV09.driveReview(driveRecords,assemblyRecords,pose,boxes).pairs]});}
  if(!visual && window.OMBTwinHide)window.OMBTwinHide();
  if(visual){ctx.clearRect(0,0,canvas.width,canvas.height);OMBStudioSceneV09.render(ctx,config,pose,p,mode==="studio",boxes);}
+ if(aimEnd){
+  ctx.save();
+  ctx.setLineDash([6,4]);
+  line(report.capsule_world_mm,aimEnd,"#83efce",3);
+  const [u,v]=p(aimEnd);
+  ctx.beginPath();ctx.arc(u,v,6,0,2*Math.PI);ctx.fillStyle="#83efce";ctx.fill();
+  ctx.restore();
+ }
  ctx.fillStyle="#aabfc9";ctx.fillText("Profile dimensions "+e.width+" × "+e.height+" × "+e.depth+" mm · "+config.speakers.length+" speakers",18,640);
 }
 const picker=$("profile");for(const [key,p] of Object.entries(OMBPresetProfiles)){const o=document.createElement("option");o.value=key;o.textContent=p.label;picker.append(o)}picker.value="vertical_2x12";picker.onchange=()=>resetProfile(picker.value);$("reset").onclick=()=>resetProfile(picker.value);
@@ -578,7 +854,101 @@ $("virtual-reset").onclick=()=>{pauseVirtual();virtualAction("Reset",()=>virtual
 const positionKey="openmicbot.position-presets.v0.9";
 let positionLibrary={schema:OMBPositionPresetsV09.schema,presets:[]};
 function positionAction(fn){try{fn();}catch(e){$("position-status").textContent=e.message;}}
-function renderPositions(){for(const id of ["daw-a","daw-b"]){const el=$(id),old=el.value;el.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))el.value=old;}const select=$("position-select"),old=select.value;select.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))select.value=old;for(const id of ["position-target","position-queue","position-remove","position-review","position-review-export"])$(id).disabled=!positionLibrary.presets.length;}
+// Favorites are local display preferences, separate from portable preset data.
+const favoriteKey=positionKey+".favorites";
+let favorites=new Set();
+try{favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]"));}catch{}
+const slots={a:null,b:null};
+function previewSaved(p){
+ const review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);
+ if(!review.compatible){
+  $("quick-feedback").textContent=review.warnings.join(". ");
+  $("position-status").textContent=review.warnings.join(". ")+". Load a matching setup to preview.";
+  return;
+ }
+ changePose(p.pose);
+ $("position-select").value=p.id;
+ $("position-status").textContent="Previewing "+p.name+". No motion requested.";
+ $("quick-feedback").textContent="Previewing "+p.name;
+ if($("aim-map").getBoundingClientRect().top<0)$("aim-map").scrollIntoView({block:"start"});
+}
+function renderCards(){
+ $("comparison").hidden=!positionLibrary.presets.some(p=>Object.values(slots).includes(p.id));
+ const cards=$("position-cards");
+ cards.replaceChildren();
+ const presets=[...positionLibrary.presets].reverse().sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id)));
+ for(const key of ["a","b"]){
+  const button=$("compare-"+key);
+  const preset=presets.find(p=>p.id===slots[key]);
+  button.disabled=!preset;
+  button.textContent="Show "+key.toUpperCase()+(preset?" · "+preset.name:"");
+  button.onclick=()=>previewSaved(preset);
+ }
+ for(const p of presets){
+  const card=document.createElement("div");
+  card.className="position-card";
+  function button(text,label,action){
+   const el=document.createElement("button");
+   el.type="button";el.textContent=text;el.setAttribute("aria-label",label+" "+p.name);
+   el.onclick=action;card.append(el);return el;
+  }
+  const {x,y,z,a}=p.pose;
+  const show=button(p.name+" · "+z+" mm / "+a+"°","Preview",()=>previewSaved(p));
+  show.title="X "+x+" mm, Y "+y+" mm";
+  const thumb=document.createElement("canvas");
+  thumb.width=108;thumb.height=86;thumb.setAttribute("aria-hidden","true");show.prepend(thumb);
+  const ctx=thumb.getContext("2d");
+  let enclosure=config.enclosure,speakers=config.speakers;
+  try{
+   const saved=JSON.parse(p.context)?.rig;
+   if(saved?.enclosure?.width>0 && saved.enclosure.height>0 && Array.isArray(saved.speakers)){
+    enclosure=saved.enclosure;speakers=saved.speakers.slice(0,16);
+   }
+  }catch{}
+  const scale=Math.min(96/enclosure.width,76/enclosure.height);
+  ctx.translate(54,43);ctx.strokeStyle="#afc1d0";ctx.lineWidth=2;
+  for(const sp of speakers){
+   if(!(sp?.diameter>0))continue;
+   ctx.beginPath();ctx.arc(sp.x*scale,-sp.y*scale,sp.diameter*scale/2,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.translate(x*scale,-y*scale);ctx.rotate(-a*Math.PI/180);
+  ctx.fillStyle="#ffba80";ctx.fillRect(-3,0,6,16);
+  ctx.fillStyle="#83efce";ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
+  const fav=button(favorites.has(p.id)?"★":"☆","Favorite",()=>{
+   if(favorites.has(p.id))favorites.delete(p.id);else favorites.add(p.id);
+   try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));}
+   catch{$("position-status").textContent="Favorites available for this session only.";}
+   renderCards();
+   cards.querySelector('[data-favorite="'+p.id+'"]').focus();
+  });
+  fav.dataset.favorite=p.id;fav.setAttribute("aria-pressed",String(favorites.has(p.id)));
+  for(const key of ["a","b"]){
+   const letter=key.toUpperCase();
+   const assign=button(letter,"Assign "+letter+" to",()=>{
+    const other=key==="a"?"b":"a";
+    if(slots[other]===p.id)slots[other]=null;
+    slots[key]=p.id;
+    renderCards();
+    $("compare-"+key).focus();
+   });
+   assign.setAttribute("aria-pressed",String(slots[key]===p.id));
+  }
+  cards.append(card);
+ }
+}
+$("quick-save").onclick=()=>{
+ if(!validatePose())return;
+ const feedback=$("quick-feedback");
+ try{
+  const name=$("mic").value+" · "+new Date().toLocaleTimeString()+" · "+(positionLibrary.presets.length+1);
+  const id=newPositionId();
+  storePositions(OMBPositionPresetsV09.upsert(positionLibrary,{id,name,pose:{...pose},context:positionContext()}));
+  $("position-select").value=id;
+  feedback.textContent="Saved locally as "+name;
+ }catch(error){feedback.textContent=error.message;}
+};
+
+function renderPositions(){renderCards();for(const id of ["daw-a","daw-b"]){const el=$(id),old=el.value;el.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))el.value=old;}const select=$("position-select"),old=select.value;select.replaceChildren(...positionLibrary.presets.map(p=>new Option(p.name,p.id)));if(positionLibrary.presets.some(p=>p.id===old))select.value=old;for(const id of ["position-target","position-queue","position-remove","position-review","position-review-export"])$(id).disabled=!positionLibrary.presets.length;}
 const positionPast=[],positionFuture=[];
 function positionSnapshot(){
  return {library:positionLibrary,selection:["position-select","daw-a","daw-b"].map(id=>$(id).value)};
