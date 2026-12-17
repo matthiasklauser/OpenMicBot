@@ -1,5 +1,71 @@
 (function(root){
 "use strict";
+// Visual shells only. Dimensions in mm, end-address profiles measured from the nose.
+// The capsule transform, collision boxes and connector datum remain independent.
+function microphoneShell(add,m,name){
+ const L=m.length;
+ if(m.address==="side"){
+  // e 906: two woven faces in a rounded frame, with a central switch strip.
+  const plate=(id,x,y,z,w,h,d,r,material,bevel=.35)=>
+   add(id,"box",[x,y,z],[w,h,d],material,{round:r,bevel});
+  plate("microphone-visual",0,25,0,m.width,84,m.height-4,9,"graphite",3);
+  for(const sign of [-1,1]){
+   const face=sign*(m.height/2-2);
+   plate("mic-rim-"+sign,0,25,face,52,81,1.3,8,"gunmetal");
+   plate("mic-weave-"+sign,0,25,face+sign*.94,49,78,1.4,7,"darkMesh");
+   plate("mic-strip-"+sign,0,25,face+sign*1.72,10,78,.52,1.2,"graphite",.12);
+  }
+  plate("mic-front",0,50,-17,8,3,.2,.3,"frontPrint",.04);
+  plate("mic-model",0,4,-17,8.5,4,.2,.3,"ePrint",.04);
+  plate("mic-switch",0,44,17,5,14,.4,1,"rubber",.1);
+  plate("mic-selector",0,44,17.4,4,4,.9,.5,"silver");
+  plate("mic-brand",0,12,17,7,37,.25,.5,"brandPrint",.05);
+  add("mic-handle","lathe",[0,-L/2,0],null,"graphite",{axis:1,profile:[
+   [0,0],[10,0],[11,1],[11,4],[10.7,5],[11,34],[12,39],[17,46],[18,51],[0,51]]});
+  return;
+ }
+ const front=-m.capsule_front_offset,md=name==="MD421";
+ function shell(id,profile,material,section){
+  const mid=id==="microphone-visual"?L/2:0;
+  add(id,"lathe",[0,0,front+mid],null,material,{axis:2,section,
+   profile:profile.map(([radius,z])=>[radius,z-mid])});
+ }
+ function band(id,start,end,radius,material,section){
+  shell(id,[[0,start],[radius,start],[radius,end],[0,end]],material,section);
+ }
+ if(md){
+  // MD 421-II: softened rectangular basket, molded taper and bass selector.
+  const section=[m.width/m.height,3.8];
+  shell("mic-grille",[[0,0],[11,.3],[17,1.6],[20,4],[22,8],[23,14],[23,59],[22.6,63],[0,63]],"darkMesh",section);
+  band("mic-trim",62,64,23,"gunmetal",section);
+  shell("microphone-visual",[[0,64],[22.9,64],[22.9,70],[22,82],[19.4,112],[16,151],[13.2,182],[12.5,194],[0,194]],"graphite",section);
+  for(const sign of [-1,1]){
+   add("mic-spine-"+sign,"box",[sign*24.1,0,front+38],[.8,2.4,48],"gunmetal");
+  }
+  add("mic-rail","box",[0,-19.2,front+118],[13,5,68],"rubber");
+  add("mic-catch","box",[0,-22.4,front+135],[9,3,14],"gunmetal");
+  add("mic-mark","box",[0,23,front+73],[24,.45,6],"mdPrint",{labelAxis:1});
+  band("mic-base",193,198,13,"gunmetal");
+  band("mic-selector",198,212,13.3,"selector");
+  band("mic-tail",212,L,12,"graphite");
+ }else{
+  // SM57: shallow end screen, vented cap, identification collar and tapered body.
+  shell("mic-grille",[[0,0],[11,0],[13,.6],[14,2],[14,8],[0,8]],"darkMesh");
+  shell("mic-cap",[[12.6,.4],[14.5,.4],[15.4,1.5],[15.4,7],[14,8],[12.6,8]],"graphite");
+  band("mic-neck",7,20,14.4,"darkMesh");
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12;
+   add("mic-vent-"+i,"box",[14.85*Math.sin(a),14.85*Math.cos(a),front+13],[1.55,1.55,12],"graphite",{roll:-a});
+  }
+  band("mic-trim",18,20,15.7,"graphite");
+  band("mic-id",20,29,16,"smPrint");
+  band("mic-lip",29,31,15.6,"rubber");
+  band("mic-mesh",31,41,14.45,"mesh");
+  shell("microphone-visual",[[0,41],[15.1,41],[15.6,42],[15.6,47],[11.8,146],[11.8,155.8],[11.1,L],[0,L]],"gunmetal");
+  band("mic-seam",41,42,15.4,"rubber");
+  add("mic-screw","lathe",[11.9,0,front+145],null,"rubber",{axis:0,profile:[[0,-.2],[1.9,-.2],[1.9,.2],[0,.2]]});
+ }
+}
 function build(config,boxes,view={}){
  const e=config.enclosure, w=e.width,h=e.height,d=e.depth;
  const objects=[];
@@ -33,40 +99,12 @@ function build(config,boxes,view={}){
  const center=(x,y,z)=>[view.capsule[0]+x*Math.cos(a)+z*Math.sin(a),view.capsule[1]+y,view.capsule[2]-x*Math.sin(a)+z*Math.cos(a)];
  for(const id of ["microphone","xlr"]){const i=objects.findIndex(o=>o.id===id+"-visual");if(i>=0)objects.splice(i,1);}
  const add=(id,type,offset,size,material,extra={})=>objects.push({id,type,center:center(...offset),size,material,group:"decorative",yaw:a,...extra});
- const r=Math.min(m.width,m.height)/2,L=m.length;
- if(side){
- add("microphone-visual","box",[0,L*.12,0],[m.width,L*.76,m.height],"mesh");
- for(const sign of [-1,1]){
-  add("mic-bezel-"+sign,"box",[sign*(m.width/2-2),L*.12,0],[4,L*.76,m.height+1],"rubber");
-  add("mic-band-"+sign,"box",[0,L*(.12+sign*.36),0],[m.width,5,m.height+1],"rubber");
- }
- for(const sign of [-1,1])add("mic-edge-"+sign,"box",[0,L*(.12+sign*.37),0],[m.width-2,3,m.height+1.5],"metal");
- add("mic-badge","box",[0,-L*.15,m.height/2],[m.width*.42,4,1],"silver");
- add("mic-handle","box",[0,-L*.38,0],[m.width*.48,L*.24,m.height*.7],"metal");
- }else{
- const z=L/2-m.capsule_front_offset;
- const long=view.micName==="MD421",front=-m.capsule_front_offset,head=L*(long?.41:.23);
- const barrel=(id,start,end,r1,r2,material)=>{
-  add(id,"lathe",[0,0,front],null,material,{axis:2,profile:[[0,start],[r1,start],[r2,end],[0,end]]});
- };
- add("microphone-visual","lathe",[0,0,z],null,"rubber",{axis:2,profile:[
-  [0,-L/2],[r*.75,-L/2],[r,head-L/2],[r*.84,head+3-L/2],[r*(long?.56:.69),L/2-5],[r*.58,L/2],[0,L/2]]});
- add("mic-grille","lathe",[0,0,front],null,"mesh",{axis:2,profile:[
-  [0,0],[r*.70,0],[r*.94,2],[r,6],[r,head],[0,head]]});
- barrel("mic-trim",head-1.6,head+1,r*1.02,r*1.02,"silver");
- barrel("mic-neck",head+2,head+10,r*.89,r*.86,"rubber");
- barrel("mic-tail",L-8,L-3,r*.72,r*.71,"metal");
- if(long){
-  for(const x of [-1,1])add("mic-spine-"+x,"box",[x*r*.98,0,front+head/2],[2,4,head],"silver");
- }else{
-  barrel("mic-cap",2,4,r*.99,r,"rubber");
-  for(let i=0;i<5;i++)barrel("mic-vent-"+i,head-16+3*i,head-15+3*i,r*1.01,r*1.01,"rubber");
- }
- }
+ const L=m.length;
+ microphoneShell(add,m,view.micName);
  // Decorative split-clamp reference; not a manufactured holder.
- const clampRadius=side?Math.min(m.width*.48,m.height*.7)/2:r*.60;
+ const clampRadius=side?11:view.micName==="MD421"?17.5:13.6;
  const clampOffset=side?[0,-L*.38,0]:[0,0,L*.65-m.capsule_front_offset];
- add("mic-holder","lathe",clampOffset,null,"metal",{axis:side?1:2,profile:[[clampRadius,-6],[clampRadius+3,-6],[clampRadius+3,6],[clampRadius,6],[clampRadius,-6]]});
+ add("mic-holder","lathe",clampOffset,null,"metal",{axis:side?1:2,section:view.micName==="MD421"?[m.width/m.height,3.8]:null,profile:[[clampRadius,-6],[clampRadius+3,-6],[clampRadius+3,6],[clampRadius,6],[clampRadius,-6]]});
  const p=view.connectorProfile;
  if(p){const extension=view.connector==="straight"?p.straight_extension:p.right_angle_extension;
  const rr=Math.min(p.plug_width,side?p.side_address_plug_z_size:p.plug_height)/2;

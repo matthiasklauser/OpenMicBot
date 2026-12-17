@@ -37,7 +37,13 @@ with sync_playwright() as runtime:
     for mic in ["MD421","e906","SM57"]:
         page.locator("#mic-picks button", has_text=mic).click()
         expect(page.locator("#mic")).to_have_value(mic)
+        page.locator("[data-twin-focus]").evaluate("""el => {
+            el.value = "microphone-visual";
+            el.dispatchEvent(new Event("change"));
+        }""")
+        expect(page.locator("[data-twin-focus]")).to_have_value("microphone-visual")
         capture(mic)
+        page.click("#close-up")
     page.click("[data-look=orbit]")
     expect(page.locator("#canvas")).to_be_visible()
     page.click("[data-look=aim]")

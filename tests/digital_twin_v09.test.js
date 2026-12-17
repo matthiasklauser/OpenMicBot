@@ -123,3 +123,31 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
  assert.match(conflictDescription({id:"frame",size:[4,4,4]}),/No axis overlap/);
  assert.match(conflictDescription({id:"bad",overlap_mm:[NaN,1,2]}),/No axis overlap/);
 }
+
+// Decorative models must rotate about the same capsule without changing reference bounds.
+for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,46],["e906",134,55,34]]){
+ const side=micName==="e906";
+ const micProfile={length,width,height,address:side?"side":"end",capsule_front_offset:side?0:18};
+ for(const angle of [-55,0,90]){
+  const capsule=[12,13,87],a=angle*Math.PI/180;
+  const reference={microphone:{min:[0,0,0],max:[width,height,length]}};
+  const scene=build({enclosure:{width:500,height:640,depth:300},speakers:[]},reference,{angle,capsule,micName,micProfile});
+  const get=id=>scene.objects.find(o=>o.id===id);
+  assert.deepEqual(get("microphone").size,[width,height,length]);
+  const shell=get("microphone-visual");
+  assert.equal(shell.group,"decorative");
+  assert.equal(shell.yaw,a);
+  if(side){
+   assert.equal(shell.center[1]+shell.size[1]/2,capsule[1]+length/2);
+   assert.equal(get("mic-handle").center[1],capsule[1]-length/2);
+   assert.equal(shell.round,9);
+  }else{
+   const nose=get("mic-grille");
+   assert.ok(Math.abs(nose.center[0]-capsule[0]+18*Math.sin(a))<1e-8);
+   assert.ok(Math.abs(nose.center[2]-capsule[2]+18*Math.cos(a))<1e-8);
+   if(micName==="MD421")assert.equal(get("mic-tail").profile[2][1],215);
+   else assert.equal(scene.objects.filter(o=>o.id.startsWith("mic-vent-")).length,24);
+  }
+  assert.equal(scene.safe_motion_approved,false);
+ }
+}

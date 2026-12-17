@@ -373,3 +373,20 @@ with `python software/build_twin.py` after changing either twin module or the
 vendored Three.js source. Browsers without gzip stream support for local files
 or without WebGL use the Canvas preview. Test with `python tests/studio_render.py`
 and `python tests/studio_navigation.py` using Chrome and Playwright.
+
+#### Microphone appearance references
+
+The offline WebGL preview uses original procedural shells. The three visual
+profiles use the following references for external dimensions.
+
+- [Shure SM57 dimensional drawing, page 6](https://pubs.shure.com/view/guide/SM57/en-US.pdf) — length 157 mm, maximum diameter 32 mm.
+- [Sennheiser MD 421-II specifications](https://www.sennheiser.com.cn/globalassets/digizuite/47848-en-md-421-ii-product-specification-v1.1-en.pdf) — black version, length 215 mm, cross-section 46 by 49 mm. The existing rig axes use 49 mm horizontally.
+- [Sennheiser e 906 dimensional drawing, page 2](https://www.la-bs.com/objetsmultimedia/5827/FR/E906_SENNHEISER_dt.pdf) — 134 mm long, 55 mm wide, 34 mm deep. The drawing resolves conflicting depth figures in the older product sheet.
+
+The grille pitch, corner radii, surface finishes, switch details, lettering,
+clip and capsule location are illustrative. Markings use ordinary text.
+Neither the simplified Canvas fallback nor the detailed WebGL models are
+metrology references. Validate against the actual microphone and original
+holder before using their dimensions for mechanical design.
+
+With aiming on the preview disabled, click the microphone body or grille to focus the camera. Use **Whole rig** to restore the full inspection view.
