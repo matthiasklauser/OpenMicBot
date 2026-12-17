@@ -16,7 +16,13 @@ function snapshot(){return {config:clone(config),pose:clone(pose),capsuleOffset:
  mic:$("mic").value,connector:$("connector").value,profile:$("profile").value,
  target:$("target").value};}
 function updateHistoryButtons(){$("undo").disabled=!editHistory.canUndo();$("redo").disabled=!editHistory.canRedo();}
-function checkpoint(previous){editHistory.record(previous||snapshot());updateHistoryButtons();}
+let studioSession;
+function checkpoint(previous){
+ const state=previous||snapshot();
+ editHistory.record(state);
+ studioSession?.remember(state);
+ updateHistoryButtons();
+}
 function applyHistoryState(state){
  if(recordingLocked)return;
  config=clone(state.config);pose=clone(state.pose);capsuleOffset=clone(state.capsuleOffset);
@@ -26,7 +32,7 @@ function applyHistoryState(state){
  start=null;suggestion=null;$("sweep").disabled=true;$("apply").disabled=true;
  renderControls();if(state.target!==undefined)$("target").value=state.target;
  syncSpeakerTarget();
- draw();updateHistoryButtons();
+ draw();updateHistoryButtons();studioSession?.render();
 }
 const keysEnclosure=["width","height","depth","margin"];
 const keysStructure=["profile","side_inset","top_inset","gantry_z","bridge_depth","carriage_width","carriage_height","stage_width","stage_height","stage_length","cassette_width","cassette_height","cassette_depth"];
@@ -1083,6 +1089,7 @@ let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]"));}catch{}
 const slots={a:null,b:null};
 function previewSaved(p){
+ if(recordingLocked)return;
  const review=OMBPositionPresetsV09.review(p,positionContext(),config.travel);
  const status=$("position-status");
  let mic=$("mic").value;
@@ -1123,6 +1130,7 @@ function renderCards(){
  const cards=$("position-cards");
  cards.replaceChildren();
  const presets=[...positionLibrary.presets].reverse().sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id)));
+ studioSession?.favorites(presets.filter(p=>favorites.has(p.id)));
  for(const key of ["a","b"]){
   const button=$("compare-"+key);
   const preset=presets.find(p=>p.id===slots[key]);
@@ -1493,6 +1501,10 @@ refreshSaved();
 resetProfile("demo",false);
 restorePreview();
 restoreRecordingLock();
+studioSession=createStudioSession({tr,snapshot,locked:()=>recordingLocked,recall:previewSaved,
+ restore:state=>{checkpoint();applyHistoryState(state);}
+});
+studioSession.render();renderCards();
 showBom();
 updateHistoryButtons();
 })();

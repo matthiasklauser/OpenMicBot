@@ -43,6 +43,13 @@
 <section id="tour" hidden><span id="tour-step" role="status"></span><button id="tour-next">Next</button><button id="tour-stop">End guide</button></section>
 <div class="grid">
 <section class="panel console" aria-labelledby="position-title">
+<div class="session-bar">
+<button id="studio-mode" aria-pressed="false">Studio mode</button>
+<button id="fullscreen" hidden>Fullscreen</button>
+<button id="previous-pose" disabled>Previous position</button>
+</div>
+<div id="session-message" role="status"></div>
+<div id="pinned" hidden></div>
 <div class="control-title"><h2 id="position-title" tabindex="-1" class="screen-reader-only">Microphone</h2>
 </div>
 <div class="gear">
@@ -74,6 +81,12 @@
 <button id="redo" type="button" disabled title="Redo an offline design edit">Redo</button><button class="primary" id="quick-save">Save position</button></div>
 <div class="compact" id="comparison" hidden><button id="compare-a">Show A</button><button id="compare-b">Show B</button></div>
 <div id="quick-feedback" role="status"></div>
+<details id="recent" class="tool-group">
+<summary>Recent positions</summary>
+<p class="helper">Restore the microphone and equipment from your last 20 edits.</p>
+<div id="recent-list"></div>
+<button id="clear-recent">Clear history</button>
+</details>
 <details id="fine-adjustments" class="tool-group">
 <summary>Fine adjustments</summary><div class="compact"><button type="button" id="target-center">Center mic</button>
 <label><input id="snap" type="checkbox"> Snap to rings</label></div>
@@ -628,6 +641,7 @@ if (!Element.prototype.replaceChildren) {
 <script src="y_stop_envelope_v09.js"></script>
 <script src="y_stop_proxy_v09.js"></script>
 <script src="studio_workspace.js"></script>
+<script src="studio_session.js"></script>
 <script src="parametric_studio.js"></script>
 <script type="module" src="digital_twin_ui.mjs"></script>
 </body></html>
