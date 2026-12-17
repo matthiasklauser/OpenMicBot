@@ -78,12 +78,18 @@ function validatePose(){
  let valid=true;
  for(const axis of keys){
   const field=$("pose-"+axis);
-  const bad=!Number.isFinite(field.valueAsNumber);
+  const bad=!Number.isFinite(field.valueAsNumber)||(axis==="z"&&field.valueAsNumber<0);
   field.setAttribute("aria-invalid",String(bad));
   if(bad)valid=false;
  }
- $("input-error").textContent=valid?"":"Enter a number or press Escape. Preview shows the last valid position.";
- $("quick-save").disabled=$("position-save").disabled=!valid;
+ $("input-error").textContent=valid?"":"Use numbers and a non-negative distance. Escape restores the value. Preview shows the last valid position.";
+ const outside=keys.some(axis=>{
+  const [min,max]=config.travel[axis];
+  const value=$("pose-"+axis).valueAsNumber;
+  return value<min||value>max;
+ });
+ if(valid&&outside)$("input-error").textContent="Outside setup limits. Preview only. Return within range to save a position.";
+ $("quick-save").disabled=$("position-save").disabled=!valid||outside;
  return valid;
 }
 function changePose(next,record=true){
@@ -93,17 +99,77 @@ function changePose(next,record=true){
  syncPose();
  draw();
 }
-for(const axis of ["z","a"]){
- const slider=$("slide-"+axis);
- let original=null;
- slider.oninput=()=>{
-  if(!original)original=snapshot();
-  changePose({[axis]:Math.round(Number(slider.value)*10)/10},false);
- };
- slider.onchange=()=>{if(original)checkpoint(original);original=null;};
+function stepFor(axis){
+ const step=Number($("precision").value);
+ return axis==="a" && step===10?5:step;
 }
-$("straight").onclick=()=>changePose({a:0});
-$("angled").onclick=()=>changePose({a:30});
+const rounded=n=>Math.round(n*1000000)/1000000;
+const bounded=(axis,v)=>{
+ const [lo,hi]=config.travel[axis];
+ return Math.max(axis==="z"?0:-Infinity,Math.min(hi,Math.max(lo,v)));
+};
+function nudge(axis,direction){
+ let next=rounded(pose[axis]+direction*stepFor(axis));
+ if(axis==="z"||axis==="a")next=bounded(axis,next);
+ changePose({[axis]:next});
+}
+for(const button of $("arrows").children){
+ const [axis,sign]=button.dataset.move;
+ button.onclick=()=>nudge(axis,sign==="+"?1:-1);
+}
+const distance=$("slide-z");
+let sliderStart=null;
+distance.oninput=()=>{
+ if(!sliderStart)sliderStart=snapshot();
+ const unit=stepFor("z");
+ changePose({z:rounded(bounded("z",Math.round(distance.valueAsNumber/unit)*unit))},false);
+};
+distance.onchange=()=>{
+ if(sliderStart && sliderStart.pose.z!==pose.z)checkpoint(sliderStart);
+ sliderStart=null;
+};
+distance.onkeydown=e=>{
+ if(!e.key.startsWith("Arrow"))return;
+ e.preventDefault();
+ const sign=["ArrowRight","ArrowUp"].includes(e.key)?1:-1;
+ changePose({z:rounded(bounded("z",pose.z+sign*stepFor("z")))});
+};
+for(const button of $("angles").children)button.onclick=()=>changePose({a:Number(button.dataset.angle)});
+const silhouettes=[
+ "M1 6h8v8H1z M10 6l5 2h15v4H15l-5 2z",
+ "M1 5l4-3h10l10 4v8l-10 4H5l-4-3z M26 7h5v6h-5z",
+ "M5 2h18v12H5z M11 15h6v5h-6z"
+];
+for(const option of $("mic").options){
+ const button=document.createElement("button");
+ button.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 20"><path d="'+silhouettes[option.index]+'"/></svg>';
+ button.append(option.value);
+ button.onclick=()=>{
+  if($("mic").value===option.value)return;
+  $("mic").value=option.value;
+  $("mic").dispatchEvent(new Event("change"));
+ };
+ $("mic-picks").append(button);
+}
+function cabinetPicker(){
+ const box=$("cab-map"),{width,height}=config.enclosure;
+ box.replaceChildren();
+ const scale=58/Math.max(width,height,1);
+ config.speakers.forEach((s,i)=>{
+  const button=document.createElement("button");
+  button.textContent=i+1;
+  button.setAttribute("aria-label","Choose speaker "+(i+1));
+  button.style.left=32+s.x*scale+"px";
+  button.style.top=31-s.y*scale+"px";
+  button.style.width=button.style.height=Math.max(12,Math.min(56,s.diameter*scale))+"px";
+  button.onclick=()=>{
+   if($("target").value===String(i))return;
+   $("target").value=String(i);
+   $("target").dispatchEvent(new Event("change"));
+  };
+  box.append(button);
+ });
+}
 function aimAt(dx,dy,record=true){
  const g=aimGeometry;
  if(!g||g.hit===null)return;
@@ -127,26 +193,51 @@ for(const [i,id] of ["cap-percent","cone-percent","edge-percent"].entries()){
  };
 }
 const map=$("aim-map");
+$("snap").onchange=()=>draw();
 function point(e){
  const r=map.getBoundingClientRect();
- return [(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*135/r.height];
+ return [(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*180/r.height];
 }
 function moveMic(e){
  if(!drag||drag.id!==e.pointerId)return;
  const [x,y]=point(e);
  if(drag.front){
-  aimAt((Math.min(175,Math.max(5,x))-90)/drag.scale,
-        (78-Math.min(132,Math.max(23,y)))/drag.scale,false);
+  let dx=(Math.min(175,Math.max(5,x))-90)/drag.scale;
+  let dy=(96-Math.min(173,Math.max(23,y)))/drag.scale;
+  if($("snap").checked){
+   const radius=Math.hypot(dx,dy);
+   const rings=Array.from($("aim-points").children,b=>drag.radius*Number(b.dataset.radius));
+   const nearest=rings.sort((a,b)=>Math.abs(a-radius)-Math.abs(b-radius))[0];
+   if(radius && Math.abs(nearest-radius)*drag.scale<6){
+    dx*=nearest/radius;dy*=nearest/radius;
+   }
+  }
+  aimAt(dx,dy,false);
+ }else if(drag.angle){
+  if(Math.hypot(x-drag.x,y-drag.y)<2 && drag.grabbed)return;
+  const angle=Math.atan2(x-270,y-drag.cy)*180/Math.PI;
+  const step=stepFor("a");
+  changePose({a:rounded(bounded("a",Math.round(angle/step)*step))},false);
  }else{
-  const [min,max]=config.travel.z;
-  changePose({z:Math.max(min,Math.min(max,Math.round(drag.before.pose.z+(y-drag.y)/drag.depthScale)))},false);
+  const step=stepFor("z");
+  if(Math.abs(y-drag.y)<1)return;
+  const distance=drag.before.pose.z+(y-drag.y)/drag.depthScale;
+  changePose({z:rounded(bounded("z",Math.round(distance/step)*step))},false);
  }
 }
+map.onkeydown=e=>{
+ const move={ArrowLeft:["x",-1],ArrowRight:["x",1],ArrowUp:["y",1],ArrowDown:["y",-1]}[e.key];
+ if(move){e.preventDefault();nudge(...move);}
+};
+map.ondblclick=e=>{if(point(e)[0]>=180)changePose({a:0});};
 map.onpointerdown=e=>{
  if(drag||!aimGeometry||e.button!==0)return;
  const [x,y]=point(e),front=x<180;
  if(front&&aimGeometry.hit===null)return;
- drag={...aimGeometry,id:e.pointerId,front,y,before:snapshot()};
+ const angle=!front && Math.hypot(x-270,y-aimGeometry.cy)>21 && y>=aimGeometry.cy-4;
+ const rad=pose.a*Math.PI/180;
+ const grabbed=Math.hypot(x-270-53*Math.sin(rad),y-aimGeometry.cy-53*Math.cos(rad))<10;
+ drag={...aimGeometry,id:e.pointerId,front,angle,grabbed,x,y,before:snapshot()};
  map.setPointerCapture(e.pointerId);
  moveMic(e);
 };
@@ -197,73 +288,67 @@ for(const surface of [$("canvas"),$("twin-canvas")]){
   },true);
  }
 }
-function syncSliders(){
- for(const axis of ["z","a"]){
-  const el=$("slide-"+axis);
-  const [lo,hi]=config.travel[axis];
-  el.min=Math.min(lo,pose[axis]);el.max=Math.max(hi,pose[axis]);el.value=pose[axis];
- }
+function syncControlValues(){
+ validatePose();
+ const [lo,hi]=config.travel.z;
+ distance.min=Math.max(0,lo);distance.max=hi;distance.value=pose.z;
+ distance.setAttribute("aria-valuetext",distance.value+" mm");
+ for(const button of $("angles").children)button.setAttribute("aria-pressed",String(Number(button.dataset.angle)===pose.a));
+ for(const button of $("mic-picks").children)button.setAttribute("aria-pressed",String(button.textContent===$("mic").value));
+ for(const [i,button] of Array.from($("cab-map").children).entries())button.setAttribute("aria-pressed",String(String(i)===lastTarget));
 }
-
 function renderPose(){
  const el=$("pose");el.replaceChildren();
- const labels={x:"Left / right · mm",y:"Up / down · mm",z:"Distance · mm",a:"Angle · °"};
+ const labels={x:"X · mm",y:"Y · mm",z:"Z · mm",a:"Angle · °"};
  for(const axis of keys){
   const row=document.createElement("label");
-  row.append(document.createElement("span"),document.createElement("input"));
-  row.firstChild.textContent=labels[axis];
-  const input=row.querySelector("input");
-  input.type="number";input.value=pose[axis];
+  row.append(labels[axis]);
+  const input=document.createElement("input");
+  input.type="number";input.value=pose[axis];input.step="any";
   input.id="pose-"+axis;
   input.setAttribute("aria-describedby","input-error");
-  input.step="any";
-  input.oninput=validatePose;
-  input.onchange=()=>{
-   if(!Number.isFinite(input.valueAsNumber)){validatePose();return;}
-   if(input.valueAsNumber!==pose[axis])checkpoint();
+  let before=null;
+  input.oninput=()=>{
+   if(!validatePose())return;
+   if(!before)before=snapshot();
    pose[axis]=input.valueAsNumber;
-   validatePose();draw();
+   draw();
   };
-  input.onkeydown=e=>{
-   if(e.key==="Escape"){input.value=pose[axis];validatePose();}
-   if(e.key==="Enter")input.onchange();
-  };
-  const group=document.createElement("div");
-  group.className="axis-control";
-  row.htmlFor=input.id;
-  group.append(row);
-  for(const delta of [-1,1]){
-   const button=document.createElement("button");
-   button.type="button";
-   button.textContent=delta<0?"-":"+";
-   button.setAttribute("aria-label",(delta<0?"Decrease ":"Increase ")+labels[axis]);
-   button.onclick=()=>{
-    input.value=Number((pose[axis]+delta).toFixed(8));
-    input.dispatchEvent(new Event("change"));
-   };
-   group.append(button);
+  function commit(){
+   if(before && before.pose[axis]!==pose[axis])checkpoint(before);
+   before=null;
   }
-  el.append(group);
+  input.onblur=commit;
+  input.onkeydown=e=>{
+   if(e.key==="Escape"){
+    if(before)pose[axis]=before.pose[axis];
+    before=null;input.value=pose[axis];validatePose();draw();
+   }
+   if(e.key==="Enter"){commit();input.select();}
+   if(["ArrowDown","ArrowUp"].includes(e.key)){
+    e.preventDefault();commit();nudge(axis,e.key==="ArrowUp"?1:-1);
+   }
+  };
+  row.append(input);el.append(row);
  }
  validatePose();
 }
-
 // The nominal pickup axis is local -Z rotated about +Y. Project onto z=0.
 function drawAim([x,y,z]){
  const a=pose.a*Math.PI/180, sin=Math.sin(a),cos=Math.cos(a);
  const speaker=lastTarget===""?null:config.speakers[Number(lastTarget)];
  const hit=cos>1e-8 && z>=0 ? x-z*sin/cos : null;
- syncSliders();
+ syncControlValues();
  aimGeometry=null;
- const depthScale=66/Math.max(1,config.travel.z[1],z);
+ const depthScale=65/Math.max(1,config.travel.z[1],z);
  for(const button of $("aim-points").children)button.disabled=!speaker||hit===null;
  const ctx=$("aim-map").getContext("2d");
  ctx.save();
  ctx.scale(2,2);
- ctx.clearRect(0,0,360,135);
+ ctx.clearRect(0,0,360,180);
  ctx.font="bold 12px system-ui";ctx.textAlign="center";
  ctx.fillStyle="#e1edf2";
- ctx.fillText("Speaker front",90,17);ctx.fillText("Mic from above",270,17);
+ ctx.fillText("Drag to aim",90,17);ctx.fillText("Drag mic or rotate",270,17);
  const mint="#83efce",copper="#ffba80";
  function line(x1,y1,x2,y2,color,width=1){
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
@@ -274,15 +359,22 @@ function drawAim([x,y,z]){
  if(speaker){
   const dx=hit===null?0:hit-speaker.x,dy=y-speaker.y;
   const radius=speaker.diameter/2;
-  const scale=drag?.front?drag.scale:46/Math.max(radius,Math.abs(dx),Math.abs(dy),1);
+  const scale=drag?.front?drag.scale:65/Math.max(radius,Math.abs(dx),Math.abs(dy),1);
   aimGeometry={dx,dy,radius,scale,depthScale,hit};
   ctx.strokeStyle="#93b3c5";
   for(const r of [radius,radius*Number($("aim-points").children[1].dataset.radius)]){
-   ctx.beginPath();ctx.arc(90,78,r*scale,0,2*Math.PI);ctx.stroke();
+   ctx.beginPath();ctx.arc(90,96,r*scale,0,2*Math.PI);ctx.stroke();
   }
-  line(83,78,97,78,"#93b3c5");line(90,71,90,85,"#93b3c5");
+  if($("snap").checked){
+   ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle=mint;
+   for(const button of Array.from($("aim-points").children).slice(2)){
+    ctx.beginPath();ctx.arc(90,96,radius*scale*Number(button.dataset.radius),0,2*Math.PI);ctx.stroke();
+   }
+   ctx.restore();
+  }
+  line(83,96,97,96,"#93b3c5");line(90,89,90,103,"#93b3c5");
   if(hit!==null){
-   const u=90+dx*scale,v=78-dy*scale;
+   const u=90+dx*scale,v=96-dy*scale;
    ctx.fillStyle=Math.hypot(dx,dy)>radius?copper:mint;
    ctx.beginPath();ctx.arc(u,v,5,0,2*Math.PI);ctx.fill();
    message=(Math.hypot(dx,dy)>radius?"Outside speaker":"Aim from center")+" · X "+fmt(dx)+" mm · Y "+fmt(dy)+" mm";
@@ -290,10 +382,20 @@ function drawAim([x,y,z]){
  }
  line(191,29,349,29,"#93b3c5",3);
  const cy=29+Math.max(0,z)*depthScale;
+ if(aimGeometry)aimGeometry.cy=cy;
+ ctx.strokeStyle="#7191a4";ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.arc(270,cy,53,Math.PI/6,5*Math.PI/6);ctx.stroke();
+ for(let d=-60;d<=60;d+=15){
+  const t=d*Math.PI/180,u=Math.sin(t),v=Math.cos(t);
+  line(270+49*u,cy+49*v,270+56*u,cy+56*v,d===0?mint:"#93b3c5",2);
+ }
+ ctx.fillStyle="#e1edf2";ctx.fillText(fmt(z)+" mm",215,169);
+ ctx.fillStyle=copper;ctx.fillText(fmt(pose.a)+"°",321,169);
  const reach=hit===null?32:Math.min(76,(cy-29)/cos);
- ctx.fillStyle="#e1edf2";ctx.fillText(fmt(z)+" mm",325,121);
+
  ctx.translate(270,cy);ctx.rotate(-a);
- line(0,30,0,4,"#afc1d0",11);
+ line(0,50,0,4,"#afc1d0",10);
+ ctx.fillStyle=copper;ctx.beginPath();ctx.arc(0,53,8,0,Math.PI*2);ctx.fill();
  line(0,7,0,0,copper,16);
  line(0,0,0,-reach,mint,2);
  if(reach>8){
@@ -366,6 +468,11 @@ function draw(){refreshBomIfChanged();
  const canvas=$("canvas"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
  const e=config.enclosure,s=config.structure,mode=$("view").value;
  const valid=OMBConfig.validate(config);const status=$("status");
+ const layout=JSON.stringify([e.width,e.height,config.speakers]);
+ if($("cab-map").dataset.layout!==layout){
+  $("cab-map").dataset.layout=layout;
+  cabinetPicker();
+ }
  if(valid.length){window.OMBTwinHide?.();aimGeometry=null;$("near-warning").textContent=valid[0];$("aim-map").getContext("2d").clearRect(0,0,720,270);$("aim-readout").textContent="Check cabinet settings.";status.className="error";status.textContent="Profile needs attention:\n"+valid.join("\n");$("save").disabled=true;return}$("save").disabled=false;
  const W=e.width/2,H=e.height/2,D=e.depth;
  const maxW=(mode==="side"?D:mode==="top"?e.width:mode==="front"?e.width:e.width+.55*D);
@@ -537,14 +644,15 @@ $("mic").onchange=()=>{const before=snapshot();before.mic=lastMic;checkpoint(bef
  const value=$("target").value;
  const sp=value===""?null:config.speakers[Number(value)];
  if(!sp)return;
+ const previous=lastTarget!=="" && lastTarget!==value?config.speakers[Number(lastTarget)]:null;
  if(lastTarget!==value||pose.x!==sp.x||pose.y!==sp.y){
   const before=snapshot();
   before.target=lastTarget;
   checkpoint(before);
  }
  syncSpeakerTarget();
- pose.x=sp.x;
- pose.y=sp.y;
+ pose.x=previous?rounded(sp.x+pose.x-previous.x):sp.x;
+ pose.y=previous?rounded(sp.y+pose.y-previous.y):sp.y;
  renderPose();
  draw();
 }
@@ -937,7 +1045,7 @@ function renderCards(){
  }
 }
 $("quick-save").onclick=()=>{
- if(!validatePose())return;
+ if(!validatePose()||$("quick-save").disabled)return;
  const feedback=$("quick-feedback");
  try{
   const name=$("mic").value+" · "+new Date().toLocaleTimeString()+" · "+(positionLibrary.presets.length+1);

@@ -24,28 +24,33 @@
 </header>
 <div class="grid">
 <section class="panel console" aria-labelledby="position-title">
-<h2 id="position-title" tabindex="-1">Mic control</h2>
-<div class="aim-select"><label for="target">Speaker<select id="target" aria-describedby="target-info"></select></label>
+<div class="control-title"><h2 id="position-title" tabindex="-1">Mic control</h2>
+<label><input id="snap" type="checkbox"> Snap to rings</label></div>
+<div class="gear">
+<div id="cab-map" role="group" aria-label="Select speaker on cabinet"></div>
+<label>Speaker<select id="target" aria-describedby="target-info"></select></label>
 <button type="button" id="target-center">Center mic</button>
-<p class="helper" role="status" id="target-info"></p>
-<label for="mic">Microphone
-<select id="mic"><option>SM57</option><option>MD421</option><option>e906</option></select>
-</label>
+<p class="screen-reader-only" role="status" id="target-info"></p>
 </div>
-<p class="helper aim-help">Tap or drag to aim on the left. Drag up or down for distance on the right.</p>
-<canvas id="aim-map" width="720" height="270" role="img" aria-label="Front view of the selected speaker and top view of microphone direction" aria-describedby="aim-readout"></canvas>
+<select id="mic" aria-label="Microphone" hidden><option>SM57</option><option>MD421</option><option>e906</option></select>
+<div id="mic-picks" class="compact" role="group" aria-label="Microphone"></div>
+<canvas id="aim-map" width="720" height="360" tabindex="0" role="group" aria-label="Microphone aim. Arrow keys move the target. Drag the orange handle to rotate. Double-click the angle view to reset." aria-describedby="aim-readout"></canvas>
 <p id="aim-readout" role="status"></p>
 <div class="compact" id="aim-points">
 <button data-radius="0">Aim at center</button><button data-radius=".28">Cap edge</button><button data-radius=".6">Cone</button><button data-radius=".9">Edge</button>
 </div>
-<p id="input-error" role="alert"></p>
-<div id="pose" class="field-grid"></div>
-<a id="near-warning" href="#review-title"></a>
-<div class="sliders">
-<label>Distance (mm)<input type="range" id="slide-z" step="any"></label>
-<label>Angle (°)<input type="range" id="slide-a" step="any"></label>
+<div class="distance"><label for="slide-z">Distance</label><span>Near</span><input type="range" id="slide-z" step="any"><span>Far</span></div>
+<div id="angles" role="group" aria-label="Angle shortcuts">
+<button data-angle="-45">−45°</button><button data-angle="-30">−30°</button><button data-angle="-15">−15°</button><button id="straight" data-angle="0">0°</button><button data-angle="15">15°</button><button id="angled" data-angle="30">30°</button><button data-angle="45">45°</button>
 </div>
-<div class="compact"><button id="straight">On-axis · 0°</button><button id="angled">Off-axis · 30°</button></div>
+<div id="pose"></div>
+<p id="input-error" role="alert"></p>
+<div class="nudge">
+<label>Step<select id="precision"><option value="1">Normal · 1 mm / 1°</option><option value="0.1">Fine · 0.1 mm / 0.1°</option><option value="10">Coarse · 10 mm / 5°</option></select></label>
+<div id="arrows" role="group" aria-label="Move microphone">
+<button data-move="x-" aria-label="Move left">←</button><button data-move="x+" aria-label="Move right">→</button><button data-move="y+" aria-label="Move up">↑</button><button data-move="y-" aria-label="Move down">↓</button>
+</div></div>
+<a id="near-warning" href="#review-title"></a>
 <div class="compact history">
 <button id="undo" type="button" disabled title="Undo an offline design edit">Undo</button>
 <button id="redo" type="button" disabled title="Redo an offline design edit">Redo</button><button class="primary" id="quick-save">Save position</button></div>
