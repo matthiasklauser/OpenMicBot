@@ -32,6 +32,10 @@ export function createTwin(THREE,canvas,materials){
   return new THREE.MeshStandardMaterial({color,roughness,metalness,side:THREE.DoubleSide,...extra});
  }
  palette.mesh=finish(0xffffff,.45,.32,{map:cloth,bumpMap:cloth,bumpScale:.45});
+ palette.recess=finish(0x08090a,.94);
+ palette.nylon=finish(0x28292c,.59,.04);
+ palette.steel=finish(0x9a9c9d,.35,.64);
+ palette.brass=finish(0xcba365,.36,.57);
  palette.graphite=finish(0x28292b,.58,.14);
  palette.gunmetal=finish(0x535557,.5,.38);
  palette.darkMesh=finish(0xc8cccf,.58,.22,{map:cloth,bumpMap:cloth,bumpScale:.38});
@@ -51,7 +55,7 @@ export function createTwin(THREE,canvas,materials){
   palette[id]=finish(0xffffff,.64,.06,{map});
  }
  print("smPrint","SHURE   SM57");
- print("mdPrint","MD 421-II");
+ print("mdPrint","SENNHEISER",true);
  print("brandPrint","SENNHEISER",true);
  print("ePrint","e 906");
  print("frontPrint","FRONT");
@@ -161,14 +165,11 @@ export function createTwin(THREE,canvas,materials){
      block([9,9,13],[cx,y,z+d/2+46],"metal");
     }
    }
-   if(o.id==="xlr-visual"){
-    const side=o.axis===1,theta=o.yaw||0;
-    const axis=new THREE.Vector3(...(side?[0,-1,0]:[Math.sin(theta),0,Math.cos(theta)]));
-    const end=new THREE.Vector3(...o.center).addScaledVector(axis,o.profile[2][1]);
-    for(let i=0;i<5;i++){
-     const boot=detail("boot"+i,()=>new THREE.CylinderGeometry(8-i,8-i,3,24),"rubber",end.clone().addScaledVector(axis,i*4).toArray());
-     boot.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis);
-    }
+   if(o.outlet){
+    const theta=o.yaw||0;
+    const axis=new THREE.Vector3(...(o.axis===1?[0,-1,0]:o.axis===0?
+     [Math.cos(theta),0,-Math.sin(theta)]:[Math.sin(theta),0,Math.cos(theta)]));
+    const end=new THREE.Vector3(...o.center).addScaledVector(axis,o.outlet);
     if(!view.cable && (view.studio||view.aiming)){
      const floor=-enclosure.height/2+3.4;
      const pts=[end,end.clone().addScaledVector(axis,28),end.clone().addScaledVector(axis,65).add(new THREE.Vector3(0,-38,0)),
@@ -190,9 +191,28 @@ export function createTwin(THREE,canvas,materials){
     group.add(ring);
    }
    if(model.objects.some(v=>v.id===o.id+"-visual"))continue;
-   const geometryKey=JSON.stringify([o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
+   const geometryKey=JSON.stringify([o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
    const geometry=cached(geometryKey,()=>{let geometry;
-   if(o.round){
+   if(o.type==="clip"){
+    const [r,length,wall]=o.size;
+    const profile=new THREE.Shape(),gap=.83;
+    const a=Math.PI/2+gap,b=Math.PI*2.5-gap;
+    profile.absarc(0,0,r+wall,a,b,false);
+    profile.absarc(0,0,r,b,a,true);
+    profile.closePath();
+    geometry=new THREE.ExtrudeGeometry(profile,{depth:length-1.6,bevelThickness:.8,
+     bevelSize:.42,bevelSegments:4,curveSegments:36});
+    geometry.translate(0,0,.8-length/2);
+    const pos=geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+     const scale=1-o.taper*z/r;
+     // Round off the high shoulders of the spring opening.
+     const trim=Math.max(0,y/r)**2;
+     pos.setXYZ(i,x*scale,y*scale,z*(1-.38*trim));
+    }
+    geometry.computeVertexNormals();
+   }else if(o.round){
     const [w,h,d]=o.size,b=o.bevel,x=w/2-b,y=h/2-b,r=o.round-b;
     const shape=new THREE.Shape();
     shape.moveTo(-x+r,-y);shape.lineTo(x-r,-y);shape.absarc(x-r,-y+r,r,-Math.PI/2,0);
@@ -231,11 +251,11 @@ export function createTwin(THREE,canvas,materials){
     const uv=geometry.attributes.uv,pos=geometry.attributes.position;
     for(let i=0;i<uv.count;i++){
      const u=pos.getX(i)/o.size[0],v=o.labelAxis?-pos.getZ(i)/o.size[2]:pos.getY(i)/o.size[1];
-     uv.setXY(i,.5+(o.material==="frontPrint"||o.material==="ePrint"?-u:u),.5+v);
+     uv.setXY(i,.5+(o.material==="frontPrint"||o.material==="ePrint"||o.material==="brandPrint"?-u:u),.5+v);
     }
    }
    return geometry;});
-   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.userData.cached=true;mesh.position.set(...o.center);if(o.group==="speaker"||o.type==="baffle")mesh.scale.z=-1;if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;if(o.roll)mesh.rotateZ(o.roll);mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.userData.cached=true;mesh.position.set(...o.center);if(o.group==="speaker"||o.type==="baffle")mesh.scale.z=-1;if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;if(o.roll)mesh.rotateZ(o.roll);if(o.pitch)mesh.rotateX(o.pitch);mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   const measured=model.objects.find(o=>o.id===view.dimensionTarget&&o.size);
   if(measured){const [w,h,d]=measured.size,offset=Math.max(8,Math.min(w,h,d)*.15),points=[];for(const [a,b] of [[[ -w/2,-h/2-offset,-d/2],[w/2,-h/2-offset,-d/2]],[[w/2+offset,-h/2,-d/2],[w/2+offset,h/2,-d/2]],[[w/2+offset,-h/2-offset,-d/2],[w/2+offset,-h/2-offset,d/2]]]){points.push(new THREE.Vector3(...a),new THREE.Vector3(...b));}const lines=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),dimensionMaterial);lines.position.set(...measured.center);lines.rotation.y=measured.yaw||0;lines.renderOrder=12;group.add(lines);}

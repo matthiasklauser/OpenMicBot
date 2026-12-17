@@ -43,6 +43,12 @@ with sync_playwright() as runtime:
         }""")
         expect(page.locator("[data-twin-focus]")).to_have_value("microphone-visual")
         capture(mic)
+        page.locator("[data-twin-focus]").evaluate("""el => {
+            el.value = "mic-holder";
+            el.dispatchEvent(new Event("change"));
+        }""")
+        expect(page.locator("[data-twin-focus]")).to_have_value("mic-holder")
+        capture(mic+"-holder")
         page.click("#close-up")
     page.click("[data-look=orbit]")
     expect(page.locator("#canvas")).to_be_visible()

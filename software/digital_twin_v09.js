@@ -8,18 +8,23 @@ function microphoneShell(add,m,name){
   // e 906: two woven faces in a rounded frame, with a central switch strip.
   const plate=(id,x,y,z,w,h,d,r,material,bevel=.35)=>
    add(id,"box",[x,y,z],[w,h,d],material,{round:r,bevel});
-  plate("microphone-visual",0,25,0,m.width,84,m.height-4,9,"graphite",3);
+  plate("microphone-visual",0,25,0,m.width,84,m.height-4,11,"graphite",4);
   for(const sign of [-1,1]){
    const face=sign*(m.height/2-2);
-   plate("mic-rim-"+sign,0,25,face,52,81,1.3,8,"gunmetal");
-   plate("mic-weave-"+sign,0,25,face+sign*.94,49,78,1.4,7,"darkMesh");
-   plate("mic-strip-"+sign,0,25,face+sign*1.72,10,78,.52,1.2,"graphite",.12);
+   plate("mic-rim-"+sign,0,25,face,52,81,1.3,10,"gunmetal");
+   plate("mic-weave-"+sign,0,25,face+sign*.94,49,78,1.4,9,"darkMesh");
+   plate("mic-strip-"+sign,0,25,face+sign*1.72,12,78,.52,1.2,"graphite",.12);
   }
-  plate("mic-front",0,50,-17,8,3,.2,.3,"frontPrint",.04);
-  plate("mic-model",0,4,-17,8.5,4,.2,.3,"ePrint",.04);
-  plate("mic-switch",0,44,17,5,14,.4,1,"rubber",.1);
-  plate("mic-selector",0,44,17.4,4,4,.9,.5,"silver");
-  plate("mic-brand",0,12,17,7,37,.25,.5,"brandPrint",.05);
+  // The marked side faces the loudspeaker (local -Z).
+  plate("mic-front",0,-9,-17,10,3.8,.2,.3,"frontPrint",.04);
+  plate("mic-model",0,56,-17,9,4,.2,.3,"ePrint",.04);
+  plate("mic-brand",0,21,-17,8,47,.25,.5,"brandPrint",.05);
+  plate("mic-switch",0,12,17,5,13,.4,1,"rubber",.1);
+  plate("mic-selector",0,12,17.4,3.8,3.4,.9,.5,"gunmetal");
+  for(const yy of [-6,55])for(const x of [-3.6,0,3.6])
+   plate("mic-slot"+x+"-"+yy,x,yy,17,1.3,10,.2,.6,"recess",.08);
+  for(let i=0;i<3;i++)plate("mic-index"+i,4,8+i*4,17,1.7,.45,.2,.18,"silver",.05);
+  plate("mic-neck",0,-14,0,32,12,24,5,"graphite",2);
   add("mic-handle","lathe",[0,-L/2,0],null,"graphite",{axis:1,profile:[
    [0,0],[10,0],[11,1],[11,4],[10.7,5],[11,34],[12,39],[17,46],[18,51],[0,51]]});
   return;
@@ -36,23 +41,30 @@ function microphoneShell(add,m,name){
  if(md){
   // MD 421-II: softened rectangular basket, molded taper and bass selector.
   const section=[m.width/m.height,3.8];
-  shell("mic-grille",[[0,0],[11,.3],[17,1.6],[20,4],[22,8],[23,14],[23,59],[22.6,63],[0,63]],"darkMesh",section);
-  band("mic-trim",62,64,23,"gunmetal",section);
-  shell("microphone-visual",[[0,64],[22.9,64],[22.9,70],[22,82],[19.4,112],[16,151],[13.2,182],[12.5,194],[0,194]],"graphite",section);
+  shell("mic-grille",[[0,0],[12,.6],[18,2],[21,4.6],[22,8],[22.8,15],[23,73],[22.8,76],[0,76]],"darkMesh",section);
+  band("mic-trim",75,78,23,"gunmetal",section);
+  shell("microphone-visual",[[0,78],[22.9,78],[22.8,83],[21.5,101],[19.8,119],[17.4,146],[15.2,170],[14,185],[13,193],[0,194]],"graphite",section);
   for(const sign of [-1,1]){
-   add("mic-spine-"+sign,"box",[sign*24.1,0,front+38],[.8,2.4,48],"gunmetal");
+   add("mic-spine-"+sign,"box",[sign*24.2,0,front+45],[.8,1.6,60],"gunmetal");
   }
   add("mic-rail","box",[0,-19.2,front+118],[13,5,68],"rubber");
   add("mic-catch","box",[0,-22.4,front+135],[9,3,14],"gunmetal");
-  add("mic-mark","box",[0,23,front+73],[24,.45,6],"mdPrint",{labelAxis:1});
+  add("mic-nameplate","box",[0,22.9,front+50],[17,1.4,44],"graphite");
+  add("mic-mark","box",[0,23.7,front+50],[13,.35,39],"mdPrint",{labelAxis:1});
+  band("mic-seam",78,79.8,23,"rubber",section);
+  band("mic-base-seam",191,193,13.4,"rubber");
+  for(let i=0;i<5;i++){
+   const a=(i-2)*.49;
+   add("mic-scale-"+i,"box",[13.1*Math.sin(a),13.1*Math.cos(a),front+195],[.65,.3,2.8],"silver",{roll:-a});
+  }
   band("mic-base",193,198,13,"gunmetal");
   band("mic-selector",198,212,13.3,"selector");
-  band("mic-tail",212,L,12,"graphite");
+  band("mic-tail",212,L,12.7,"graphite");
  }else{
   // SM57: shallow end screen, vented cap, identification collar and tapered body.
   shell("mic-grille",[[0,0],[11,0],[13,.6],[14,2],[14,8],[0,8]],"darkMesh");
   shell("mic-cap",[[12.6,.4],[14.5,.4],[15.4,1.5],[15.4,7],[14,8],[12.6,8]],"graphite");
-  band("mic-neck",7,20,14.4,"darkMesh");
+  band("mic-neck",7,20,14.4,"recess");
   for(let i=0;i<24;i++){
    const a=i*Math.PI/12;
    add("mic-vent-"+i,"box",[14.85*Math.sin(a),14.85*Math.cos(a),front+13],[1.55,1.55,12],"graphite",{roll:-a});
@@ -60,11 +72,97 @@ function microphoneShell(add,m,name){
   band("mic-trim",18,20,15.7,"graphite");
   band("mic-id",20,29,16,"smPrint");
   band("mic-lip",29,31,15.6,"rubber");
-  band("mic-mesh",31,41,14.45,"mesh");
+  band("mic-mesh",31,41,13.85,"mesh");
   shell("microphone-visual",[[0,41],[15.1,41],[15.6,42],[15.6,47],[11.8,146],[11.8,155.8],[11.1,L],[0,L]],"gunmetal");
   band("mic-seam",41,42,15.4,"rubber");
+  band("mic-collar",30.6,31.5,15,"graphite");
+  band("mic-base-ring",155,156,11.8,"rubber");
+  add("mic-fastener","lathe",[12.05,0,front+145],null,"steel",{axis:0,profile:[[0,0],[1.25,0],[1.25,.25],[0,.25]]});
+  add("mic-fastener-slot","box",[12.33,0,front+145],[.1,.42,2.1],"recess");
   add("mic-screw","lathe",[11.9,0,front+145],null,"rubber",{axis:0,profile:[[0,-.2],[1.9,-.2],[1.9,.2],[0,.2]]});
  }
+}
+// Illustrative clip interfaces only. Work in microphone-local millimetres and
+// let the same capsule transform as the shell carry every part through yaw.
+function microphoneMount(add,m,name){
+ const side=m.address==="side",slide=name==="MD421";
+ const mount=side?"MZQ 100":slide?"MZA 421":"A25D";
+ const part=(suffix,type,offset,size,material,options={})=>
+  add("mic-holder"+suffix,type,offset,size,material,{mount,...options});
+ function pad(id,x,y,z,w,h,d,r,material="nylon",options={}){
+  part(id,"box",[x,y,z],[w,h,d],material,{round:r,bevel:Math.min(.7,r*.55,d*.25),...options});
+ }
+ function turned(id,x,y,z,axis,profile,material="nylon"){
+  part(id,"lathe",[x,y,z],null,material,{axis,profile});
+ }
+ const y=side?-48:slide?-43:-36,z=side?38:slide?106:86;
+ if(slide){
+  // The MZA shoe slides along the underside. No strap around the basket.
+  pad("",0,-25,z,21,9,55,2.4);
+  for(const s of [-1,1]){
+   pad("-runner"+s,s*8,-21,z,4,7,53,1.3);
+   pad("-lip"+s,s*6,-18.5,z,5,2,49,.8,"graphite");
+  }
+  pad("-release",0,-26,z+31,13,6,14,2,"graphite");
+  for(let i=0;i<4;i++)pad("-tab"+i,0,-29,z+28+2.6*i,11,1,1,.4,"rubber");
+  pad("-web",0,-34,z,13,19,25,4);
+ }else{
+  // Extruded open spring jaws. The e 906 socket sits behind the vertical
+  // handle, leaving the downward plug and lead free of the stand spigot.
+  const radius=side?11:13.35,length=side?27:42;
+  part("","clip",side?[0,y,0]:[0,0,z],[radius,length,side?3.5:4.2],"nylon",
+   {pitch:side?-Math.PI/2:0,taper:side?0:.038});
+  if(side){
+   pad("-web",0,y,23,15,20,25,4);
+   pad("-root",0,y,14,18,24,8,3);
+  }else{
+   pad("-root",0,-16,z,19,9,36,3);
+   pad("-web",0,-26,z,14,22,22,4);
+  }
+ }
+ // Fork, through bolt, slotted head and recessed threaded stand socket.
+ const R=slide?10:side?11:12;
+ turned("-hinge",0,y,z,0,[[0,-11],[R-1,-11],[R,-10],[R,10],[R-1,11],[0,11]]);
+ for(const s of [-1,1]){
+  turned("-washer"+s,s*11,y,z,0,[[0,-.55],[8,-.55],[8,.55],[0,.55]],"rubber");
+  turned("-bolt"+s,s*11.7,y,z,0,[[0,-.6],[5.3,-.6],[5.3,.6],[0,.6]],slide?"gunmetal":side?"graphite":"steel");
+  pad("-slot"+s,s*12.32,y,z,.24,1.2,8,.1,"rubber",{pitch:.65});
+  pad("-fork"+s,s*8.6,y-8,z,4.6,18,17,2);
+ }
+ const bottom=slide?-33:side?-36:-41;
+ turned("-socket",0,y,z,1,[[8,bottom],[11,bottom],[12,bottom+1],[side?10:12,-19],[11,-16],
+  [10,-13],[10,-9],[0,-9],[0,-20],[8,-20],[8,bottom]]);
+ turned("-insert",0,y,z,1,[[5,bottom],[8,bottom],[8,-26],[5,-26],[5,bottom]],"brass");
+ for(let i=0;i<(slide?1:side?2:3);i++)turned("-grip"+i,0,y+bottom+3+i*2.6,z,1,
+  [[11.9,-.55],[12.35,-.3],[12.35,.3],[11.9,.55]],"graphite");
+}
+function connectorShell(add,m,p,angled){
+ const side=m.address==="side",base=side?-m.length/2:m.length-m.capsule_front_offset;
+ const extension=angled?p.right_angle_extension:p.straight_extension;
+ const at=d=>side?[0,base-d,0]:[0,0,base+d];
+ const axis=side?1:2,dir=side?-1:1;
+ const r=Math.min(p.plug_width,side?p.side_address_plug_z_size:p.plug_height)/2;
+ const length=angled?extension:extension*.55;
+ const ring=(id,d,radius,h,material)=>add(id,"lathe",at(d),null,material,
+  {axis,profile:[[0,-h/2],[radius,-h/2],[radius,h/2],[0,h/2]]});
+ const profile=[[0,0],[r-.7,0],[r,.8],[r,length-2],[r-1,length],[0,length]];
+ add("xlr-visual","lathe",at(length/2),null,"steel",
+  {axis,profile:profile.map(([x,d])=>[x,dir*(d-length/2)])});
+ ring("xlr-collar",2,r+.25,2,"graphite");
+ ring("xlr-seam",length-4,r+.1,1,"gunmetal");
+ const latch=at(9);latch[side?2:1]=r;
+ add("xlr-latch","box",latch,side?[7,12,2]:[7,2,12],"gunmetal",{round:1,bevel:.4});
+ for(let i=0;i<3;i++){
+  const grip=at(10+i*1.6);grip[side?2:1]=r+1;
+  add("xlr-tab-"+i,"box",grip,[6,.6,.6],"steel");
+ }
+ const start=angled?0:length,len=angled?p.sideways_extension:extension-length;
+ const center=angled?at(side?20:15):at(start+len/2);
+ if(angled)center[0]=len/2;
+ const boot=[[0,0],[10,0],[10,.13],[9.4,.15],[9.4,.22],[10,.24],[10,.44],
+  [9,.5],[8,.58],[7,.63],[7,.72],[6,.76],[6,.84],[5,.88],[5,.98],[4,1],[0,1]];
+ add(angled?"xlr_elbow-visual":"xlr-boot","lathe",center,null,"nylon",{
+  axis:angled?0:axis,outlet:len/2,profile:boot.map(([x,d])=>[x,(d-.5)*len*(angled?1:dir)])});
 }
 function build(config,boxes,view={}){
  const e=config.enclosure, w=e.width,h=e.height,d=e.depth;
@@ -95,20 +193,13 @@ function build(config,boxes,view={}){
  }
 }
  if(view.micProfile&&view.capsule&&Number.isFinite(view.angle)){
- const m=view.micProfile,a=view.angle*Math.PI/180,side=m.address==="side";
+ const m=view.micProfile,a=view.angle*Math.PI/180;
  const center=(x,y,z)=>[view.capsule[0]+x*Math.cos(a)+z*Math.sin(a),view.capsule[1]+y,view.capsule[2]-x*Math.sin(a)+z*Math.cos(a)];
  for(const id of ["microphone","xlr"]){const i=objects.findIndex(o=>o.id===id+"-visual");if(i>=0)objects.splice(i,1);}
  const add=(id,type,offset,size,material,extra={})=>objects.push({id,type,center:center(...offset),size,material,group:"decorative",yaw:a,...extra});
- const L=m.length;
  microphoneShell(add,m,view.micName);
- // Decorative split-clamp reference; not a manufactured holder.
- const clampRadius=side?11:view.micName==="MD421"?17.5:13.6;
- const clampOffset=side?[0,-L*.38,0]:[0,0,L*.65-m.capsule_front_offset];
- add("mic-holder","lathe",clampOffset,null,"metal",{axis:side?1:2,section:view.micName==="MD421"?[m.width/m.height,3.8]:null,profile:[[clampRadius,-6],[clampRadius+3,-6],[clampRadius+3,6],[clampRadius,6],[clampRadius,-6]]});
- const p=view.connectorProfile;
- if(p){const extension=view.connector==="straight"?p.straight_extension:p.right_angle_extension;
- const rr=Math.min(p.plug_width,side?p.side_address_plug_z_size:p.plug_height)/2;
- add("xlr-visual","lathe",side?[0,-L/2-extension/2,0]:[0,0,L-m.capsule_front_offset+extension/2],null,"metal",{axis:side?1:2,profile:[[0,-extension/2],[rr,-extension/2],[rr,extension/2],[0,extension/2]]});}
+ microphoneMount(add,m,view.micName);
+ if(view.connectorProfile)connectorShell(add,m,view.connectorProfile,view.connector==="right-angle");
  }
  if(view.cable&&view.cable.points)for(let i=1;i<view.cable.points.length;i++){const a=view.cable.points[i-1],b=view.cable.points[i];if(Math.hypot(...b.map((v,j)=>v-a[j]))>0)objects.push({id:"cable-"+i,type:"segment",start:a,end:b,radius:view.cable.diameter/2,center:a.map((v,j)=>(v+b[j])/2),material:"tolex",group:"decorative"});}
  for(const p of view.plates||[])objects.push({id:p.id,type:"plate",center:p.display_center,size:[p.width,p.height,p.thickness],holes:p.holes.map(h=>({x:h[0],y:h[1],r:p.hole_diameter/2})),yaw:p.yaw*Math.PI/180,material:"metal",group:"mechanical"});
@@ -146,7 +237,7 @@ function conflicts(boxes,warnings=[]){
  return [...ids].map(id=>({id,center:boxes[id].min.map((v,i)=>(v+boxes[id].max[i])/2),size:boxes[id].min.map((v,i)=>boxes[id].max[i]-v)}));
 }
 function focusTargets(model,cutaway=false){
- return visibleObjects(model,cutaway).filter(o=>!o.id.startsWith("speaker-screw-")&&!o.id.startsWith("speaker-rim-")&&!model.objects.some(v=>v.id===o.id+"-visual")).map(o=>({id:o.id,center:o.center.slice()}));
+ return visibleObjects(model,cutaway).filter(o=>(!o.id.startsWith("mic-")||o.id==="mic-holder")&&!/^xlr-(latch|collar|seam|boot|tab-)/.test(o.id)&&!o.id.startsWith("speaker-screw-")&&!o.id.startsWith("speaker-rim-")&&!model.objects.some(v=>v.id===o.id+"-visual")).map(o=>({id:o.id,center:o.center.slice()}));
 }
 function conflictDescription(hit){
  const depth=hit.overlap_mm;
