@@ -8,38 +8,152 @@ export function createTwin(THREE,canvas,materials){
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,1,30000);
  const group=new THREE.Group();scene.add(group);
  scene.add(new THREE.HemisphereLight(0xe4efff,0x77604b,2));
- const key=new THREE.DirectionalLight(0xffe4c4,3);key.position.set(-900,1400,-1200);scene.add(key);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-0.0002;
+ const key=new THREE.DirectionalLight(0xffeddb,2.4);key.position.set(-900,1400,-1200);scene.add(key);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-0.00025;key.shadow.normalBias=.65;
  const fill=new THREE.DirectionalLight(0xb4d8ff,1.5);fill.position.set(900,600,500);scene.add(fill);
+ renderer.shadowMap.autoUpdate=false;
  const palette={};
  for(const name of Object.keys(materials.materials)){
   const data=materials.pixels(name,128);
   const texture=new THREE.DataTexture(new Uint8Array(data),128,128,THREE.RGBAFormat);
-  texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.needsUpdate=true;
+  texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.needsUpdate=true;
   palette[name]=new THREE.MeshStandardMaterial({map:texture,roughness:name==="metal"?.4:.85,metalness:name==="metal"?.6:0,side:THREE.DoubleSide});
  }
+ // Woven cloth and perforated metal. Repeated in physical units on the baffle.
+ const weave=new Uint8Array(128*128*4);
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+  const n=2*Math.PI/8,light=63+38*Math.cos(n*(x+y))+32*Math.sin(n*(x-y));
+  weave.set([light,light*.99,light*.93,255],4*(128*y+x));
+ }
+ const cloth=new THREE.DataTexture(weave,128,128);
+ cloth.wrapS=cloth.wrapT=THREE.RepeatWrapping;
+ cloth.colorSpace=THREE.SRGBColorSpace;
+ cloth.magFilter=THREE.LinearFilter;cloth.generateMipmaps=true;cloth.minFilter=THREE.LinearMipmapLinearFilter;cloth.needsUpdate=true;
+ function finish(color,roughness,metalness=0,extra={}){
+  return new THREE.MeshStandardMaterial({color,roughness,metalness,side:THREE.DoubleSide,...extra});
+ }
+ palette.mesh=finish(0xffffff,.45,.32,{map:cloth,bumpMap:cloth,bumpScale:.45});
+ palette.rubber=finish(0x282a2d,.72);
+ palette.silver=finish(0xd0d5da,.3,.62);
+ palette.grille=finish(0xffefd7,.87,0,{map:cloth,transparent:true,opacity:.65,depthWrite:false});
+ palette.tolex.bumpMap=palette.tolex.map;palette.tolex.bumpScale=.65;
+ palette.cone.map.repeat.set(10,4);
+ palette.cone.color.set(0xd8d7d2);
+ palette.wood.map.repeat.set(8,13);
+ palette.wood.color.set(0x937e76);
+ palette.fabric.map.repeat.set(36,18);
+ palette.metal.map.repeat.set(3,2);
+ const rim=new THREE.DirectionalLight(0xffce98,2.1);
+ rim.position.set(1,1,-1);scene.add(rim);
+ const reticle=new THREE.MeshBasicMaterial({color:0x84ffdb,transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
  const warningMaterial=new THREE.MeshBasicMaterial({color:0xff5544,wireframe:true,depthTest:false,transparent:true,opacity:.85});
  const pathMaterial=new THREE.MeshBasicMaterial({color:0x55ddbb}),hitMaterial=new THREE.MeshBasicMaterial({color:0xff5544}),envelopeMaterial=new THREE.MeshBasicMaterial({color:0x55aaff,wireframe:true,transparent:true,opacity:.35});
  const dimensionMaterial=new THREE.LineBasicMaterial({color:0x55ddbb,depthTest:false});
  const cache=new Map();let generation=0;
  function cached(key,make){let entry=cache.get(key);if(!entry){entry={geometry:make(),generation};cache.set(key,entry);}entry.generation=generation;return entry.geometry;}
- const aimMaterial=new THREE.LineBasicMaterial({color:0x83efce,depthTest:false});
+ const aimMaterial=new THREE.LineBasicMaterial({color:0x83efce,transparent:true,depthWrite:false,depthTest:false});
  function clear(){while(group.children.length){const m=group.children[0];group.remove(m);if(!m.userData.cached)m.geometry.dispose();}}
  function prune(){for(const [key,entry] of cache)if(entry.generation!==generation){entry.geometry.dispose();cache.delete(key);}}
  let previousKey=null;
+ let lastClose,frame=0;
+ const previousFocus=new THREE.Vector3();
  function renderCamera(enclosure,view){
+ cancelAnimationFrame(frame);
+ const from=camera.position.clone(),oldFocus=previousFocus.clone();
+ const animate=lastClose!==undefined && lastClose!==view.closeUp && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+ lastClose=view.closeUp;
  const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
  const yaw=(view.yaw??35)*Math.PI/180,pitch=(view.pitch??20)*Math.PI/180,r=span*2.6/(view.zoom??1);
  camera.position.set(r*Math.sin(yaw)*Math.cos(pitch),r*Math.sin(pitch),r*Math.cos(yaw)*Math.cos(pitch));
  const focus=view.focus||[0,0,0],target=new THREE.Vector3(focus[0]+(view.panX||0),focus[1]+(view.panY||0),focus[2]);camera.position.add(target);camera.lookAt(target);
- const w=canvas.clientWidth||900,h=canvas.clientHeight||660;if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);
+ const w=canvas.clientWidth||900,h=canvas.clientHeight||660;if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ const destination=camera.position.clone(),start=performance.now();
+ function paint(now){
+  const progress=animate?Math.min(1,Math.max(0,(now-start)/280)):1;
+  const t=progress*progress*(3-2*progress);
+  camera.position.lerpVectors(from,destination,t);
+  previousFocus.lerpVectors(oldFocus,target,t);
+  camera.lookAt(previousFocus);
+  // Hide furniture on the camera side of the rig.
+  for(const item of group.children)if(item.userData.room){
+   const {x,z}=item.position;
+   item.visible=x*camera.position.x+z*camera.position.z<=0;
+  }
+  renderer.render(scene,camera);
+  if(progress<1&&!canvas.hidden)frame=requestAnimationFrame(paint);
+ }
+ paint(start);
  }
  function render(model,enclosure,view={}){
-  const sceneKey=JSON.stringify([model,enclosure,view.aimEnd,view.closeUp,view.cutaway,view.studio,view.conflicts,view.motion,view.showEnvelopes,view.dimensionTarget,view.selectedConflict,view.speakerTarget,view.hideTargetRing]);
+  const sceneKey=JSON.stringify([model,enclosure,view.aimEnd,view.closeUp,view.cutaway,view.studio,view.aiming,view.cable,view.connector,view.conflicts,view.motion,view.showEnvelopes,view.dimensionTarget,view.selectedConflict,view.speakerTarget,view.hideTargetRing]);
   if(sceneKey===previousKey){renderCamera(enclosure,view);return;}
-  previousKey=null;generation++;clear();
+  previousKey=null;generation++;clear();renderer.shadowMap.needsUpdate=true;
+  function detail(id,make,material,position){
+   const part=new THREE.Mesh(cached("detail:"+id,make),palette[material]);
+   part.position.set(...position);part.userData.cached=true;
+   part.castShadow=part.receiveShadow=true;
+   group.add(part);return part;
+  }
+  function block(size,point,material){
+   return detail("block"+size,()=>new THREE.BoxGeometry(...size),material,point);
+  }
+  if(!view.cutaway){
+   const {width:w,height:h,depth:d}=enclosure,t=Math.min(w/12,h/12,d/6,21);
+   for(const sign of [-1,1]){
+    block([w,t*.38,t],[0,sign*(h/2-t*.5),t*.46],"rubber");
+    block([t*.38,h,t],[sign*(w/2-t*.5),0,t*.46],"rubber");
+    for(const sy of [-1,1])for(const z of [0,-d+t]){
+     const x=sign*(w/2-t*.65),y=sy*(h/2-t*.65);
+     block([t*1.5,t*1.5,t*1.5],[x,y,z],"metal");
+     block([t*.16,t*.16,t*.1],[x,y,z+t*.75],"silver");
+    }
+    block([t*.6,t*1.1,t*.84],[sign*2*t,h/2+t*.46,-d/2],"metal");
+   }
+   block([t*4.5,t*.52,t*.88],[0,h/2+t,-d/2],"rubber");
+   if(view.studio){
+    const face=detail("grille"+[w,h,t],()=>{
+     const g=new THREE.PlaneGeometry(w-t,h-t),uv=g.attributes.uv;
+     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/42,uv.getY(i)*h/42);
+     return g;
+    },"grille",[0,0,t*.46]);
+    face.castShadow=false;
+   }
+  }
   for(const o of globalThis.OMBDigitalTwinV09.visibleObjects(model,view.cutaway)){
    if(view.closeUp && o.group==="reference")continue;
-   if(!view.hideTargetRing && o.id==="speaker-"+view.speakerTarget){
+   if(/^speaker-\d+$/.test(o.id)){
+    const r=Math.max(...o.profile.map(p=>p[0])),[x,y]=o.center;
+    detail("roll"+r,()=>new THREE.TorusGeometry(.833*r,.052*r,16,96),"rubber",[x,y,1]);
+    const dome=detail("cap"+r,()=>new THREE.SphereGeometry(.276*r,48,20),"cone",[x,y,-.17*r]);
+    dome.scale.z=.53;
+    for(const k of [.66,.695,.73])detail("rib"+[r,k],()=>new THREE.TorusGeometry(k*r,.006*r,6,80),"cone",[x,y,-r*(.025+(.73-k)*.32)]);
+   }
+   if(o.group==="reference" && /^(frame_|bridge)/.test(o.id)){
+    const [x,y,z]=o.center,[w,h,d]=o.size;
+    for(const k of [-.32,0,.32])block(w>h?[w,2,1]:[2,h,1],[x+(h>w?k*w:0),y+(w>h?k*h:0),z+d/2],"rubber");
+    if(o.id==="bridge")for(const sign of [-1,1]){
+     const cx=x+sign*(w/2-22);
+     block([42,42,38],[cx,y,z+d/2+19],"rubber");
+     block([42,42,6],[cx,y,z+d/2+38],"silver");
+     block([9,9,13],[cx,y,z+d/2+46],"metal");
+    }
+   }
+   if(o.id==="xlr-visual"){
+    const side=o.axis===1,theta=o.yaw||0;
+    const axis=new THREE.Vector3(...(side?[0,-1,0]:[Math.sin(theta),0,Math.cos(theta)]));
+    const end=new THREE.Vector3(...o.center).addScaledVector(axis,o.profile[2][1]);
+    for(let i=0;i<5;i++){
+     const boot=detail("boot"+i,()=>new THREE.CylinderGeometry(8-i,8-i,3,24),"rubber",end.clone().addScaledVector(axis,i*4).toArray());
+     boot.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis);
+    }
+    if(!view.cable && (view.studio||view.aiming)){
+     const floor=-enclosure.height/2+3.4;
+     const pts=[end,end.clone().addScaledVector(axis,28),end.clone().addScaledVector(axis,65).add(new THREE.Vector3(0,-38,0)),
+      new THREE.Vector3(end.x+14,floor+65,end.z+85),new THREE.Vector3(end.x+36,floor+5,end.z+105),
+      new THREE.Vector3(end.x+125,floor,end.z+125),new THREE.Vector3(end.x+enclosure.width*1.5+155,floor,end.z+235)];
+     detail("lead"+JSON.stringify(pts),()=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),84,3.3,10,false),"rubber",[0,0,0]);
+    }
+   }
+   if(!view.hideTargetRing && !view.studio && o.id==="speaker-"+view.speakerTarget){
     const radius=Math.max(...o.profile.map(point=>point[0]))*.89;
     const points=Array.from({length:96},(_,i)=>{
      const angle=i*Math.PI/48;
@@ -52,10 +166,20 @@ export function createTwin(THREE,canvas,materials){
     group.add(ring);
    }
    if(model.objects.some(v=>v.id===o.id+"-visual"))continue;
-   const geometryKey=JSON.stringify([o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
+   const geometryKey=JSON.stringify([o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
    const geometry=cached(geometryKey,()=>{let geometry;
    if(o.type==="segment"){geometry=new THREE.CylinderGeometry(o.radius,o.radius,Math.hypot(...o.end.map((v,i)=>v-o.start[i])),12);geometry.rotateX(0);}else if(o.type==="baffle"||o.type==="plate"){const [w,h,t]=o.size;const shape=new THREE.Shape();shape.moveTo(-w/2,-h/2);shape.lineTo(w/2,-h/2);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();for(const hole of o.holes){const p=new THREE.Path();p.absarc(hole.x,hole.y,hole.r,0,Math.PI*2,true);shape.holes.push(p);}geometry=new THREE.ExtrudeGeometry(shape,{depth:t,bevelEnabled:false,curveSegments:48});if(o.type==="plate")geometry.translate(0,0,-t/2);}else geometry=o.type==="lathe"?new THREE.LatheGeometry(o.profile.map(p=>new THREE.Vector2(...p)),64):new THREE.BoxGeometry(...o.size);
    if(o.type==="lathe"){if(o.axis===0)geometry.rotateZ(-Math.PI/2);else if(o.axis!==1)geometry.rotateX(Math.PI/2);}
+   if(o.material==="mesh"&&o.type==="lathe"){
+    const uv=geometry.attributes.uv,pos=geometry.attributes.position;
+    const circumference=2*Math.PI*Math.max(...o.profile.map(v=>v[0]));
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*circumference/28,pos.getZ(i)/28);
+   }
+   if(o.type==="box"||o.type==="baffle"){
+    const uv=geometry.attributes.uv,pos=geometry.attributes.position,n=geometry.attributes.normal;
+    const period=o.material==="mesh"?28:58;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.5?pos.getZ(i):pos.getX(i))/period,(Math.abs(n.getY(i))>.5?pos.getZ(i):pos.getY(i))/period);
+   }
    return geometry;});
    const mesh=new THREE.Mesh(geometry,palette[o.material]);mesh.userData.cached=true;mesh.position.set(...o.center);if(o.group==="speaker"||o.type==="baffle")mesh.scale.z=-1;if(o.type==="segment")mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...o.end.map((v,i)=>v-o.start[i])).normalize());else if(o.yaw!==undefined)mesh.rotation.y=o.yaw;mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
@@ -73,19 +197,31 @@ export function createTwin(THREE,canvas,materials){
   const span=Math.max(enclosure.width,enclosure.height,enclosure.depth);
   key.position.set(-span*1.5,span*2.5,span*2);key.shadow.camera.left=-span*2;key.shadow.camera.right=span*2;key.shadow.camera.top=span*2;key.shadow.camera.bottom=-span*2;key.shadow.camera.far=span*10;key.shadow.camera.updateProjectionMatrix();
   if(view.studio){
+   // A planked floor and near wall with acoustic slats.
    const floor=new THREE.Mesh(new THREE.BoxGeometry(span*8,20,span*8),palette.wood);floor.position.set(0,-enclosure.height/2-10,0);floor.receiveShadow=true;group.add(floor);
+   const roomStart=group.children.length;
    const wall=new THREE.Mesh(new THREE.BoxGeometry(span*8,span*4,30),palette.fabric);wall.position.set(0,span*2-enclosure.height/2,-span*2);group.add(wall);
    function furnishing(size,position,material){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),palette[material]);mesh.position.set(...position);group.add(mesh);}
+   for(let i=-12;i<=12;i++)block([span*8,.6,1.8],[0,-enclosure.height/2,i*175],"rubber");
    for(let i=-8;i<=8;i++)furnishing([35,span*2,45],[i*span*.22,span-enclosure.height/2,-span*2+45],"wood");
-   furnishing([span*1.5,45,span*.65],[span*1.7,-enclosure.height/2+720,span],"wood");
-   for(const x of [1.1,2.3])furnishing([45,720,45],[span*x,-enclosure.height/2+360,span],"metal");
-   furnishing([span*.65,span*.4,65],[span*1.7,-enclosure.height/2+900,span],"metal");
-
+   // Keep the near half of the orbit clear. The console rests against the rear wall.
+   const deskX=-span*2.15,deskZ=-span*.72,base=-enclosure.height/2;
+   furnishing([span*1.22,38,span*.48],[deskX,base+720,deskZ],"wood");
+   for(const x of [-.5,.5])furnishing([45,720,45],[deskX+x*span,base+360,deskZ],"metal");
+   furnishing([span*.56,span*.34,38],[deskX,base+750+span*.17,deskZ],"rubber");
+   for(const sign of [-1,1]){
+    furnishing([145,235,150],[deskX+sign*span*.45,base+858,deskZ],"tolex");
+    furnishing([14,span*3,span*4],[sign*span*3,base+span*1.5,0],"fabric");
+   }
+   for(const item of group.children.slice(roomStart))item.userData.room=true;
   }
   if(view.aimEnd && view.capsule){
    const geometry=new THREE.BufferGeometry().setFromPoints([view.capsule,view.aimEnd].map(p=>new THREE.Vector3(...p)));
    const guide=new THREE.Line(geometry,aimMaterial);
    guide.renderOrder=20;group.add(guide);
+   const target=new THREE.Mesh(new THREE.RingGeometry(7,10,48),reticle);
+   target.position.set(...view.aimEnd);target.renderOrder=21;group.add(target);
+
   }
   scene.background=new THREE.Color(view.studio?0x343b40:0x171c22);
   prune();previousKey=sceneKey;renderCamera(enclosure,view);
@@ -103,5 +239,5 @@ export function createTwin(THREE,canvas,materials){
   const point=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
   return point && [point.x,point.y];
  }
- return {render,pick,grillePoint,dispose(){clear();for(const entry of cache.values())entry.geometry.dispose();cache.clear();for(const m of Object.values(palette)){m.map.dispose();m.dispose();}aimMaterial.dispose();warningMaterial.dispose();pathMaterial.dispose();hitMaterial.dispose();envelopeMaterial.dispose();dimensionMaterial.dispose();renderer.dispose();}};
+ return {render,pick,grillePoint,dispose(){cancelAnimationFrame(frame);clear();for(const entry of cache.values())entry.geometry.dispose();cache.clear();for(const m of Object.values(palette)){m.map?.dispose();m.dispose();}reticle.dispose();aimMaterial.dispose();warningMaterial.dispose();pathMaterial.dispose();hitMaterial.dispose();envelopeMaterial.dispose();dimensionMaterial.dispose();renderer.dispose();}};
 }

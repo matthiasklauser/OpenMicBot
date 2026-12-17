@@ -50,7 +50,7 @@ assert(js.includes("OMBCableRouteV09.suggest("));
 assert(js.includes("OMBStudioSceneV09.render("));
 
 assert(get("twin-canvas"));
-assert(html.includes('type="module" src="digital_twin_ui.mjs"'));
+assert(html.includes('entry.src="digital_twin_ui.mjs"'));
 assert(fs.existsSync(path.join(root,"vendor/three.module.min.js")));
 assert(fs.readFileSync(path.join(root,"digital_twin_ui.mjs"),"utf8").includes('import("./vendor/three.module.min.js")'));
 

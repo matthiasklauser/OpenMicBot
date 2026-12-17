@@ -350,3 +350,26 @@ or deleting a position leaves cached copies available for undo. To remove cached
 audio use **Positions → Manage and export positions → Clear local audio copies**.
 This removes all cached clips for this browser origin, including those for other
 songs. Browser storage may also be cleared by privacy settings or storage limits.
+
+### Three-dimensional microphone preview
+
+Select **3D**, then **Aim** for the exposed cone and the projected capsule axis,
+**Studio** for the cloth, cabinet, room and lighting, or **Technical** for the
+wireframe inspection view. The target is the intersection with the nominal
+grille plane, even when the decorative cone is recessed. Use **Aim on preview**
+to move the microphone instead of orbiting the camera. **Mic close-up** and
+**Whole rig** change framing. The recording lock still applies to aiming.
+
+The studio uses locally bundled Three.js (see software/vendor/THREE-LICENSE.txt).
+Mesh, cloth, leatherette, metal, cone, wood and room details are procedural,
+with no external downloads. Geometry is cached and shadows update on scene
+changes. Close-up hides reference envelopes. The simplified microphone shells,
+holder, motors and hanging lead are illustrations, excluded from clearance
+calculations. A reviewed cable path replaces the decorative lead. Use measured
+geometry and independent verification before considering physical operation.
+
+HTTP uses ES modules. For direct file opening, regenerate the offline package
+with `python software/build_twin.py` after changing either twin module or the
+vendored Three.js source. Browsers without gzip stream support for local files
+or without WebGL use the Canvas preview. Test with `python tests/studio_render.py`
+and `python tests/studio_navigation.py` using Chrome and Playwright.

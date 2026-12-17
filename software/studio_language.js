@@ -5,6 +5,7 @@ window.StudioLanguage=(()=>{
  try{sv=(localStorage.getItem("omb.lang")||(sv?"sv":"en"))==="sv";}catch{}
  const tr=(en,se)=>sv?se:en;
  const words={
+ "Aim":"Sikta","Technical":"Teknisk","Aiming view":"Siktvy",
   "Show A": "Visa A",
   "Show B": "Visa B",
   "Yaw (degrees)": "Vridning (grader)",

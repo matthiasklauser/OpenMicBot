@@ -310,3 +310,7 @@ html[lang=sv] #aim-points:has(.limited)::after{content:"* Välj närmaste möjli
   main input,main select,main textarea{font-size:16px}
   #aim-map{touch-action:none}
 }
+
+#looks{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px;background:#10171d;border-radius:12px;padding:4px}
+#looks button{min-width:0;min-height:44px;background:transparent;border:0;color:#d7e2e8;padding:4px}
+#looks button[aria-pressed=true]{background:#83efce;color:#102522}

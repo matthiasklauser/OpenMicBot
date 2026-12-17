@@ -202,7 +202,8 @@ def check(page):
 
 if __name__ == "__main__":
     with sync_playwright() as runtime:
-        browser = runtime.chromium.launch(channel="chrome")
+        # Exercise the offline Canvas fallback. studio_render.py exercises WebGL.
+        browser = runtime.chromium.launch(channel="chrome", args=["--disable-webgl"])
         for width in [390, 1280]:
             check(browser.new_page(locale="en-US", viewport={"width": width, "height": 844}))
             print("Passed", width)

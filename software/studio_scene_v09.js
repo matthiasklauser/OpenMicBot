@@ -39,7 +39,7 @@ function cabinet(e){
  {points:[[-w,h,0],[w,h,0],[w,h,d],[-w,h,d]],material:"tolex",shade:1.2}
  ];
 }
-function render(ctx,config,pose,project,studio,boxes={}){
+function render(ctx,config,pose,project,studio,boxes={},capsule,micName){
  const patterns={};for(const k of Object.keys(OMBStudioMaterialsV09.materials))patterns[k]=OMBStudioMaterialsV09.pattern(ctx,k);
  function face(f){ctx.beginPath();f.points.forEach((v,i)=>{const p=project(v);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);});ctx.closePath();ctx.fillStyle=patterns[f.material];ctx.fill();const shade=f.shade??1;if(shade!==1){ctx.fillStyle=shade<1?"rgba(0,0,0,"+(1-shade)+")":"rgba(255,255,255,"+Math.min(.2,shade-1)+")";ctx.fill();}}
  const e=config.enclosure;
@@ -50,7 +50,27 @@ function render(ctx,config,pose,project,studio,boxes={}){
  }
  const surfaces=cabinet(e);face(surfaces[1]);face(surfaces[2]);face(surfaces[0]);
  for(const sp of config.speakers){const mesh=speaker(sp);for(const f of mesh.faces)face(f);for(const v of mesh.screws){const p=project(v);ctx.beginPath();ctx.arc(...p,2.5,0,Math.PI*2);ctx.fillStyle="#a5a9aa";ctx.fill();ctx.strokeStyle="#303030";ctx.stroke();}}
- for(const name of ["microphone","xlr","xlr_elbow"]){
+ if(studio){
+  ctx.save();ctx.globalAlpha=.55;face({...surfaces[0],material:"fabric"});ctx.restore();
+ }
+ const mic=root.OMBGeometryContractV09?.mic_profiles?.[micName];
+ if(capsule&&mic){
+  const a=pose.a*Math.PI/180,side=mic.address==="side";
+  const along=t=>project([capsule[0]+(side?0:Math.sin(a)*t),capsule[1]-(side?t:0),capsule[2]+(side?0:Math.cos(a)*t)]);
+  const start=side?-mic.length/2:-mic.capsule_front_offset,end=start+mic.length;
+  const diameter=Math.max(5,Math.min(80,Math.hypot(...project([0,mic.width,0]).map((v,i)=>v-project([0,0,0])[i]))));
+  function stroke(u,v,width,color){
+   ctx.beginPath();ctx.moveTo(...along(u));ctx.lineTo(...along(v));ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  }
+  ctx.save();ctx.lineCap="round";
+  stroke(start,end,diameter*.68,"#161a1f");
+  stroke(start,end,diameter*.45,"#414549");
+  const head=start+mic.length*(side?.66:micName==="MD421"?.37:.2);
+  stroke(start,head,diameter,"#999c99");
+  stroke(start,head,diameter*.88,patterns.fabric);
+  stroke(end,end+40,diameter*.42,"#707477");
+  ctx.restore();
+ }else for(const name of ["microphone","xlr","xlr_elbow"]){
   const b=boxes[name];if(!b)continue;
   const a=project([(b.min[0]+b.max[0])/2,(b.min[1]+b.max[1])/2,b.min[2]]),z=project([(b.min[0]+b.max[0])/2,(b.min[1]+b.max[1])/2,b.max[2]]);
   const edge=project([b.max[0],b.max[1],b.min[2]]),width=Math.max(4,Math.min(35,Math.hypot(edge[0]-a[0],edge[1]-a[1])*1.5));

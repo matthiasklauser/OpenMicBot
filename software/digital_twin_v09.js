@@ -35,12 +35,33 @@ function build(config,boxes,view={}){
  const add=(id,type,offset,size,material,extra={})=>objects.push({id,type,center:center(...offset),size,material,group:"decorative",yaw:a,...extra});
  const r=Math.min(m.width,m.height)/2,L=m.length;
  if(side){
- add("microphone-visual","box",[0,L*.12,0],[m.width,L*.76,m.height],"fabric");
+ add("microphone-visual","box",[0,L*.12,0],[m.width,L*.76,m.height],"mesh");
+ for(const sign of [-1,1]){
+  add("mic-bezel-"+sign,"box",[sign*(m.width/2-2),L*.12,0],[4,L*.76,m.height+1],"rubber");
+  add("mic-band-"+sign,"box",[0,L*(.12+sign*.36),0],[m.width,5,m.height+1],"rubber");
+ }
+ for(const sign of [-1,1])add("mic-edge-"+sign,"box",[0,L*(.12+sign*.37),0],[m.width-2,3,m.height+1.5],"metal");
+ add("mic-badge","box",[0,-L*.15,m.height/2],[m.width*.42,4,1],"silver");
  add("mic-handle","box",[0,-L*.38,0],[m.width*.48,L*.24,m.height*.7],"metal");
  }else{
  const z=L/2-m.capsule_front_offset;
- add("microphone-visual","lathe",[0,0,z],null,"metal",{axis:2,profile:[[0,-L/2],[r,-L/2],[r,-L*.28],[r*.72,-L*.22],[r*.55,L/2],[0,L/2]]});
- add("mic-grille","lathe",[0,0,z-L*.39],null,"fabric",{axis:2,profile:[[0,-L*.11],[r,-L*.11],[r,L*.11],[0,L*.11]]});
+ const long=view.micName==="MD421",front=-m.capsule_front_offset,head=L*(long?.41:.23);
+ const barrel=(id,start,end,r1,r2,material)=>{
+  add(id,"lathe",[0,0,front],null,material,{axis:2,profile:[[0,start],[r1,start],[r2,end],[0,end]]});
+ };
+ add("microphone-visual","lathe",[0,0,z],null,"rubber",{axis:2,profile:[
+  [0,-L/2],[r*.75,-L/2],[r,head-L/2],[r*.84,head+3-L/2],[r*(long?.56:.69),L/2-5],[r*.58,L/2],[0,L/2]]});
+ add("mic-grille","lathe",[0,0,front],null,"mesh",{axis:2,profile:[
+  [0,0],[r*.70,0],[r*.94,2],[r,6],[r,head],[0,head]]});
+ barrel("mic-trim",head-1.6,head+1,r*1.02,r*1.02,"silver");
+ barrel("mic-neck",head+2,head+10,r*.89,r*.86,"rubber");
+ barrel("mic-tail",L-8,L-3,r*.72,r*.71,"metal");
+ if(long){
+  for(const x of [-1,1])add("mic-spine-"+x,"box",[x*r*.98,0,front+head/2],[2,4,head],"silver");
+ }else{
+  barrel("mic-cap",2,4,r*.99,r,"rubber");
+  for(let i=0;i<5;i++)barrel("mic-vent-"+i,head-16+3*i,head-15+3*i,r*1.01,r*1.01,"rubber");
+ }
  }
  // Decorative split-clamp reference; not a manufactured holder.
  const clampRadius=side?Math.min(m.width*.48,m.height*.7)/2:r*.60;
