@@ -198,11 +198,23 @@ export function createTwin(THREE,canvas,materials){
   key.position.set(-span*1.5,span*2.5,span*2);key.shadow.camera.left=-span*2;key.shadow.camera.right=span*2;key.shadow.camera.top=span*2;key.shadow.camera.bottom=-span*2;key.shadow.camera.far=span*10;key.shadow.camera.updateProjectionMatrix();
   if(view.studio){
    // A planked floor and near wall with acoustic slats.
-   const floor=new THREE.Mesh(new THREE.BoxGeometry(span*8,20,span*8),palette.wood);floor.position.set(0,-enclosure.height/2-10,0);floor.receiveShadow=true;group.add(floor);
+   if(!palette.oak){
+    const map=new THREE.CanvasTexture(materials.oakFloor());
+    map.wrapS=map.wrapT=THREE.RepeatWrapping;
+    map.colorSpace=THREE.SRGBColorSpace;
+    map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    palette.oak=finish(0xbcbab8,.74,0,{map,bumpMap:map,bumpScale:.38});
+   }
+   const side=span*8;
+   const floor=detail("oak"+side,()=>{
+    const plane=new THREE.PlaneGeometry(side,side),uv=plane.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)-.5)*side/4096+.4,(uv.getY(i)-.5)*side/2048+.28);
+    return plane;
+   },"oak",[0,-enclosure.height/2,0]);
+   floor.rotation.x=-Math.PI/2;floor.castShadow=false;
    const roomStart=group.children.length;
    const wall=new THREE.Mesh(new THREE.BoxGeometry(span*8,span*4,30),palette.fabric);wall.position.set(0,span*2-enclosure.height/2,-span*2);group.add(wall);
    function furnishing(size,position,material){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),palette[material]);mesh.position.set(...position);group.add(mesh);}
-   for(let i=-12;i<=12;i++)block([span*8,.6,1.8],[0,-enclosure.height/2,i*175],"rubber");
    for(let i=-8;i<=8;i++)furnishing([35,span*2,45],[i*span*.22,span-enclosure.height/2,-span*2+45],"wood");
    // Keep the near half of the orbit clear. The console rests against the rear wall.
    const deskX=-span*2.15,deskZ=-span*.72,base=-enclosure.height/2;

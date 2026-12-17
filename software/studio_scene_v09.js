@@ -45,7 +45,14 @@ function render(ctx,config,pose,project,studio,boxes={},capsule,micName){
  const e=config.enclosure;
  if(studio){
   const g=ctx.createLinearGradient(0,0,0,ctx.canvas.height);g.addColorStop(0,"#242b32");g.addColorStop(1,"#68513c");ctx.fillStyle=g;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
-  const surfaces=room(e);for(const f of surfaces.slice(1))face(f);face(surfaces[0]);for(const f of furniture(e))face(f);
+  const surfaces=room(e);for(const f of surfaces.slice(1))face(f);const oak=ctx.createPattern(OMBStudioMaterialsV09.oakFloor(),"repeat");
+  const [a,b,,d]=surfaces[0].points.map(project);
+  const width=surfaces[0].points[1][0]-surfaces[0].points[0][0];
+  const depth=surfaces[0].points[3][2]-surfaces[0].points[0][2];
+  oak.setTransform(new DOMMatrix([2*(b[0]-a[0])/width,2*(b[1]-a[1])/width,
+   2*(d[0]-a[0])/depth,2*(d[1]-a[1])/depth,a[0],a[1]]));
+  patterns.oak=oak;face({...surfaces[0],material:"oak"});
+  for(const f of furniture(e))face(f);
   const p=project([0,-e.height/2,0]);ctx.save();ctx.translate(...p);ctx.scale(1,.24);const shadow=ctx.createRadialGradient(0,0,0,0,0,ctx.canvas.width*.3);shadow.addColorStop(0,"#0009");shadow.addColorStop(1,"#0000");ctx.fillStyle=shadow;ctx.fillRect(-ctx.canvas.width,-ctx.canvas.width,2*ctx.canvas.width,2*ctx.canvas.width);ctx.restore();
  }
  const surfaces=cabinet(e);face(surfaces[1]);face(surfaces[2]);face(surfaces[0]);
