@@ -318,3 +318,35 @@ software source validation versus actual physical rig validation. The
 release requirements and **always** returns powered-motion and
 manufacturing approval as false. No source-only CI result can certify
 passive fall protection, original mic holders or emergency-stop behavior.
+
+
+## Studio sessions and Cubase
+
+Use **Studio mode** to keep aiming, distance and save controls in view.
+**Previous position** recalls the previous preview, including its equipment.
+History stores up to 20 recent edits in this browser. Star a saved position
+to pin it in the microphone view. **Lock position** prevents preview changes
+during a take. The lock only applies to this tab and cannot immobilize hardware.
+
+### Keep a take with the microphone position
+
+1. Save a position and expand **Project, song and audio**. Use the same project,
+   song and track names you use in Cubase. Give the position a distinct take name.
+2. Select a short audio file (up to 25 MB) to hear a reference. Use a format
+   your browser can play. No recording starts and no file is uploaded.
+3. To keep the clip after reloading, opt into a local copy. Otherwise the file
+   stays available only in the current page. Always retain your original files.
+4. In **Positions**, tap the take information below a card to listen or edit
+   notes without changing the saved microphone coordinates. Tap the card itself
+   to preview its position. Filter by project and song or search by tag.
+5. Export session notes for the filtered list and keep the JSON beside your
+   Cubase session. This is a human-readable reference for matching tracks and
+   filenames. It does not import a Cubase project, send MIDI or control the DAW.
+
+Use the separate position library export for a restorable backup. The library
+includes equipment context and notes. Audio bytes are excluded from both exports.
+When restoring on another device, reattach the original clips. Unlinking a file
+or deleting a position leaves cached copies available for undo. To remove cached
+audio use **Positions → Manage and export positions → Clear local audio copies**.
+This removes all cached clips for this browser origin, including those for other
+songs. Browser storage may also be cleared by privacy settings or storage limits.

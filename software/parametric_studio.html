@@ -97,13 +97,7 @@
 <button data-move="x-" aria-label="Move left">←</button><button data-move="x+" aria-label="Move right">→</button><button data-move="y+" aria-label="Move up">↑</button><button data-move="y-" aria-label="Move down">↓</button>
 </div></div>
 </details>
-<dialog id="save-dialog">
-<h2>Save position</h2><canvas width="720" height="360" id="save-image"></canvas>
-<label>Position name<input maxlength="120" id="save-name"></label>
-<label class="inline"><input type="checkbox" id="save-favorite"> Add to favorites</label>
-<p id="save-error" role="alert"></p>
-<div class="compact"><button id="cancel-save">Cancel</button><button class="primary" id="confirm-save">Save</button></div>
-</dialog>
+
 </section>
 <section class="preview" aria-labelledby="preview-title">
 <div class="preview-surface">
@@ -182,8 +176,18 @@
 
 
 <p id="compare-help" class="helper">Assign two saved positions below to compare their previews. No motion or audio.</p>
+<div id="library-filters" hidden>
+<div class="field-grid">
+<label>Project<select id="filter-project"></select></label>
+<label>Song<select id="filter-song"></select></label>
+</div>
+<label>Search positions and notes<input id="find-position" type="search"></label>
+<div class="compact"><span id="take-count" role="status"></span><button id="take-export">Export session notes (JSON)</button></div>
+<p class="helper">For use alongside Cubase. This file contains notes, not audio or a Cubase project.</p>
+</div>
 <p id="position-status" role="status"></p><div id="position-cards"></div>
-<details id="library-tools"><summary>Manage and export positions</summary><label for="position-name">Preset name</label><input id="position-name" maxlength="120">
+<details id="library-tools"><summary>Manage and export positions</summary>
+<button id="clear-clips" type="button">Clear local audio copies</button><label for="position-name">Preset name</label><input id="position-name" maxlength="120">
 <button id="position-save" type="button">Save current pose</button>
 <label for="position-select">Saved positions</label><select id="position-select"></select>
 
@@ -592,6 +596,30 @@
 </aside>
 </div>
 <footer hidden><p class="helper">Offline design tool · Motion control disabled · Approximate exterior checks only · Original microphone clips, cable bending and load cases require separate validation.</p></footer>
+<dialog id="save-dialog">
+<h2 id="save-heading">Save position</h2><canvas width="720" height="360" id="save-image"></canvas>
+<label>Position name<input maxlength="120" id="save-name"></label>
+<label class="inline"><input type="checkbox" id="save-favorite"> Add to favorites</label>
+<details id="save-extra"><summary>Project, song and audio</summary>
+<div class="field-grid">
+<label>Project<input id="take-project" list="projects-known" maxlength="100"></label>
+<label>Song<input id="take-song" list="songs-known" maxlength="100"></label>
+<label>Track<input id="take-track" maxlength="100"></label>
+<label>Rating<select id="take-rating"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+</div>
+<datalist id="projects-known"></datalist><datalist id="songs-known"></datalist>
+<label>Notes<textarea rows="3" maxlength="2000" id="take-notes"></textarea></label>
+<label>Tags<input id="take-tags" maxlength="200"></label>
+<label>Audio reference (max 25 MB)<input type="file" id="clip-file" accept="audio/*"></label>
+<div id="clip-name"></div>
+<audio id="clip-player" controls hidden></audio>
+<label class="inline"><input type="checkbox" id="keep-clip">Keep a copy of the selected file in this browser</label>
+<p class="helper">Otherwise reattach after reload. Exports contain the filename only.</p>
+<button type="button" id="unlink-clip" hidden>Unlink audio</button>
+</details>
+<p id="save-error" role="alert"></p>
+<div class="compact"><button id="cancel-save">Cancel</button><button class="primary" id="confirm-save">Save</button></div>
+</dialog>
 </main>
 <script>
 window.addEventListener("error", function(event) {
@@ -642,6 +670,7 @@ if (!Element.prototype.replaceChildren) {
 <script src="y_stop_proxy_v09.js"></script>
 <script src="studio_workspace.js"></script>
 <script src="studio_session.js"></script>
+<script src="take_library.js"></script>
 <script src="parametric_studio.js"></script>
 <script type="module" src="digital_twin_ui.mjs"></script>
 </body></html>
