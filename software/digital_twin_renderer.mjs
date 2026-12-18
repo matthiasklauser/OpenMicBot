@@ -40,23 +40,35 @@ export function createTwin(THREE,canvas,materials){
  palette.graphite=finish(0x28292b,.58,.14);
  palette.gunmetal=finish(0x535557,.5,.38);
  palette.darkMesh=finish(0xc8cccf,.58,.22,{map:cloth,bumpMap:cloth,bumpScale:.38});
- // Alternating over/under wire highlights, shared between both e 906 screens.
- const wirePixels=new Uint8Array(256*256*4);
- for(let y=0;y<256;y++)for(let x=0;x<256;x++){
-  const u=(x+y)/16,v=(x-y)/16;
-  const du=u-Math.round(u),dv=v-Math.round(v);
-  const over=(Math.round(u)+Math.round(v))&1;
-  const wire=d=>Math.sqrt(Math.max(0,1-(d/.27)**2));
-  const top=wire(over?du:dv),below=wire(over?dv:du);
-  const lum=Math.round(20+top*220+(1-top)*below*132);
-  wirePixels.set([lum,lum,lum,255],4*(256*y+x));
+ // One woven crossing every 1.94 mm. The rear emblem colours the wire only.
+ palette.ivory=finish(0xf6f2de,.4);
+ function basket(rear){
+  const c=document.createElement("canvas");c.width=c.height=1024;
+  const g=c.getContext("2d");
+  g.fillStyle="#090b11";g.fillRect(0,0,1024,1024);
+  if(rear){
+   g.fillStyle="white";g.beginPath();g.arc(512,512,212,0,Math.PI*2);g.fill();
+   g.fillStyle="black";g.font="bold 394px Arial";g.fillText("e",465,607);
+  }
+  const pixels=g.getImageData(0,0,1024,1024),data=pixels.data;
+  for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){
+   const i=(y*1024+x)*4,paint=data[i]>128;
+   const u=x/24,v=y/24,a=Math.abs(u-Math.round(u)),b=Math.abs(v-Math.round(v));
+   const cross=(Math.round(u)+Math.round(v))&1;
+   const top=cross?a:b,under=cross?b:a;
+   const along=cross?b:a;
+   const width=(paint?.205:.158)*(1-.32*along);
+   const sheen=Math.cos(along*Math.PI);
+   const level=top<width?(paint?255:72+sheen*70+110*Math.cos(top*10)):
+    under<width?(28+65*Math.cos(under*10)):10;
+   data[i]=level*.94;data[i+1]=level*.97;data[i+2]=level;
+  }
+  g.putImageData(pixels,0,0);
+  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
+  map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  return finish(rear?0xe6e9f1:0xb5cffb,.48,.28,{map,bumpMap:map,bumpScale:.18});
  }
- const wire=new THREE.DataTexture(wirePixels,256,256);
- wire.wrapS=wire.wrapT=THREE.RepeatWrapping;wire.colorSpace=THREE.SRGBColorSpace;
- wire.generateMipmaps=true;wire.minFilter=THREE.LinearMipmapLinearFilter;wire.magFilter=THREE.LinearFilter;
- wire.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());wire.needsUpdate=true;
- palette.basket=finish(0x888d94,.43,.36,{map:wire,bumpMap:wire,bumpScale:.21});
- palette.steelMesh=finish(0x979da5,.55,.3,{map:wire,bumpMap:wire,bumpScale:.17});
+ palette.basket=basket(false);palette.rearBasket=basket(true);
  function print(id,text,vertical=false){
   const c=document.createElement("canvas");
   c.width=vertical?128:768;c.height=vertical?768:160;
@@ -65,32 +77,37 @@ export function createTwin(THREE,canvas,materials){
   g.translate(c.width/2,c.height/2);
   if(vertical)g.rotate(-Math.PI/2);
   g.fillStyle="#f1f0e9";g.font="bold 84px Arial";g.textAlign="center";g.textBaseline="middle";
-  if(id==="ePrint"){
-   g.clearRect(-384,-80,768,160);g.scale(1.7,1);g.font="bold italic 128px Arial";g.fillText(text,0,0);
+  if(id==="brandPrint"){
+   g.strokeStyle="#eee";g.lineWidth=5;g.strokeRect(-349,-53,60,44);
+   g.lineWidth=12;g.beginPath();g.moveTo(-346,-12);g.bezierCurveTo(-309,-12,-329,-49,-292,-49);g.stroke();
+   g.font="bold 58px Arial";g.fillText("SENNHEISER", -65,-28,392);
+   g.beginPath();g.arc(199,-31,36,0,Math.PI*2);g.fill();
+   g.fillStyle="#151617";g.fillText("e",199,-29);
+   g.fillStyle="#eee";g.fillText("906",293,-29);
+   g.font="bold 36px Arial";g.fillText("MADE IN GERMANY",0,43);
   }else if(id==="frontPrint"){
-   g.scale(1.55,1);g.font="bold 132px Arial";g.fillText(text,0,0);
+   g.scale(1.55,1);g.font="96px Arial";g.fillText(text,0,0);
+   g.scale(1/1.55,1);g.strokeStyle="#555";g.lineWidth=5;g.strokeRect(-380,-78,760,156);
+  }else if(id==="cePrint"){
+   g.scale(3.5,1);g.font="125px Arial";g.fillText("CE",0,0);
   }else if(id==="filterPrint"){
-   g.strokeStyle="#ddd";g.lineWidth=5;
+   g.strokeStyle="#ddd";g.lineWidth=7;
    for(const k of [-1,0,1]){
-    const y=k*52;
-    g.beginPath();g.moveTo(-310,y);g.lineTo(-110,y);
-    g.bezierCurveTo(30,y,60,y+k*24,145,y+k*24);g.lineTo(310,y+k*24);g.stroke();
+    const y=k*46;
+    g.beginPath();g.moveTo(-355,y);g.lineTo(30,y);g.lineTo(345,y+k*25);g.stroke();
    }
-  }else if(id==="badgePrint"){
-   g.scale(3.2,1);g.strokeStyle="#ddd";g.lineWidth=9;g.strokeRect(-95,-63,190,126);
-   g.lineWidth=26;g.beginPath();g.moveTo(-90,48);g.bezierCurveTo(20,48,-20,-48,90,-48);g.stroke();
   }else g.fillText(text,0,0,690);
   const map=new THREE.CanvasTexture(c);
   map.colorSpace=THREE.SRGBColorSpace;map.wrapS=THREE.RepeatWrapping;
   map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   if(id==="smPrint"){map.repeat.x=2;map.offset.x=0;}
-  palette[id]=finish(0xffffff,.64,.06,{map,alphaTest:id==="ePrint"?.35:0});
+  palette[id]=finish(0xffffff,.64,.06,{map});
  }
  print("smPrint","SHURE   SM57");
  print("mdPrint","SENNHEISER",true);
- print("badgePrint","");
+ print("brandPrint","");
  print("filterPrint","");
- print("ePrint","e 906");
+ print("cePrint","");
  print("frontPrint","FRONT");
  print("selector","M   •   •   •   S");
  palette.rubber=finish(0x282a2d,.72);
@@ -224,26 +241,24 @@ export function createTwin(THREE,canvas,materials){
     group.add(ring);
    }
    if(model.objects.some(v=>v.id===o.id+"-visual"))continue;
-   const geometryKey=JSON.stringify([o.rings,o.gap,o.contour,o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
+   const geometryKey=JSON.stringify([o.bow,o.gap,o.contour,o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
    const geometry=cached(geometryKey,()=>{let geometry;
-   if(o.rings){
-    // Horizontal superellipse sections, with shared vertices around the seam.
-    const positions=[],indices=[],steps=96;
-    o.rings.forEach(([y,w,d,n],j)=>{
-     for(let i=0;i<steps;i++){
-      const a=i*2*Math.PI/steps,x=Math.sin(a),z=Math.cos(a);
-      const k=(Math.abs(x)**n+Math.abs(z)**n)**(-1/n);
-      positions.push(w*x*k,y,d*z*k);
-      if(j){
-       const p=(j-1)*steps+i,q=(j-1)*steps+(i+1)%steps;
-       indices.push(p,q,p+steps,q,q+steps,p+steps);
-      }
-     }
-    });
-    geometry=new THREE.BufferGeometry();
-    geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
-    geometry.setAttribute("uv",new THREE.Float32BufferAttribute(new Float32Array(positions.length/3*2),2));
-    geometry.setIndex(indices);geometry.computeVertexNormals();
+   if(o.bow){
+    const [w,h,d]=o.size;
+    geometry=new THREE.BoxGeometry(w,h,d,56,68,16);
+    const pos=geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+     const dx=Math.max(0,Math.abs(x)-w/2+o.round);
+     const dy=Math.max(0,Math.abs(y)-h/2+o.round);
+     const r=Math.hypot(dx,dy),dz=Math.max(0,Math.abs(z)-d/2+o.bevel);
+     const dr=Math.max(0,r-o.round+o.bevel);
+     const k=o.bevel/Math.max(o.bevel,Math.hypot(dr,dz));
+     const trim=(1-k)*dr/(r||1);
+     const X=x-Math.sign(x)*dx*trim,Y=y-Math.sign(y)*dy*trim;
+     pos.setXYZ(i,X*(1-2*o.bow/w*(Y/(h/2))**2),Y,z-Math.sign(z)*dz*(1-k));
+    }
+    geometry.computeVertexNormals();
    }else if(o.contour){
     const outline=new THREE.Shape(o.contour.map(([z,y])=>new THREE.Vector2(z,y)));
     outline.closePath();
@@ -301,13 +316,13 @@ export function createTwin(THREE,canvas,materials){
     const circumference=2*Math.PI*Math.max(...o.profile.map(v=>v[0]));
     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*circumference/28,pos.getZ(i)/28);
    }
-   if(o.material==="basket"||o.material==="steelMesh"){
+   if(o.material==="basket"||o.material==="rearBasket"){
     const uv=geometry.attributes.uv,pos=geometry.attributes.position;
-    const period=o.material==="basket"?19:18;
+    const period=1024*1.94/24;
     for(let i=0;i<uv.count;i++){
      const x=pos.getX(i),y=pos.getY(i),z=Math.abs(pos.getZ(i));
      const wrap=Math.max(0,o.size[2]/2-z);
-     uv.setXY(i,(x+wrap*x/28)/period,(y+wrap*(y/43)**7)/period);
+     uv.setXY(i,.5+(x+wrap*x/25)/period,.5+(y+wrap*(y/32)**5)/period);
     }
    }else if(o.type==="box"||o.type==="baffle"){
     const uv=geometry.attributes.uv,pos=geometry.attributes.position,n=geometry.attributes.normal;
@@ -318,7 +333,7 @@ export function createTwin(THREE,canvas,materials){
     const uv=geometry.attributes.uv,pos=geometry.attributes.position;
     for(let i=0;i<uv.count;i++){
      const u=pos.getX(i)/o.size[0],v=o.labelAxis?-pos.getZ(i)/o.size[2]:pos.getY(i)/o.size[1];
-     uv.setXY(i,.5+(o.material==="frontPrint"||o.material==="ePrint"||o.material==="badgePrint"?-u:u),.5+v);
+     uv.setXY(i,.5+(o.material==="frontPrint"?-u:u),.5+v);
     }
    }
    return geometry;});

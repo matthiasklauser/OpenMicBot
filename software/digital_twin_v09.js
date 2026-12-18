@@ -5,41 +5,35 @@
 function microphoneShell(add,m,name){
  const L=m.length;
  if(m.address==="side"){
-  // Photo-derived sections [height, half width, half depth, exponent].
-  // The head and barrel are visual only. Keep the XLR plane at -L/2.
-  const height=86,cy=(L-height)/2,face=m.height/2;
+  // The head occupies 51% of the 134 mm photo silhouette. Local -Z faces the speaker.
+  const cy=L/2-34;
   const plate=(id,x,y,z,w,h,d,r,material,bevel)=>
    add(id,"box",[x,y,z],[w,h,d],material,{round:r,bevel});
-  const shoulder=[[0,27.5,16.2,2.65],[27,27.5,16.2,2.65],[30,27.25,16,2.65],
-   [33,26.5,15.6,2.6],[36,25,14.7,2.55],[38,23.5,13.4,2.5],
-   [40,21.2,11.3,2.45],[41.4,18.7,8.8,2.4],[42.2,16,6.1,2.3],
-   [42.6,13,3,2.2],[42.7,0,0,2]];
-  add("microphone-visual","box",[0,cy,0],[m.width,height,m.height-1.6],"basket",
-   {rings:[...shoulder.slice(1).reverse().map(([y,...r])=>[-y,...r]),...shoulder]});
-  // One uninterrupted centre casting, from the cylindrical grip over the crown.
-  add("mic-front-frame","box",[0,cy,0],[21.4,height+12,33.6],"graphite",{rings:[
-   [-55,0,0,2],[-55,10.7,10.7,2],[-52,10.8,11,2.3],[-49,10.9,12.4,2.8],
-   [-46,11,14.8,3.8],[-44,11,16,5],[-41,10.7,16.7,8],[-37,10.6,16.48,12],
-   [36,10.6,16.48,12],[39,10.5,16.5,9],[41,10.3,15.4,7],[42.4,10,12.6,5],
-   [43,9.3,9,4],[43,0,0,2]]});
-  plate("mic-inset",0,cy+5,-face+.46,17.1,57.4,.36,4.1,"recess",.14);
-  plate("mic-front-screen",0,cy+5,-face+.2,15.8,56,.24,3.6,"steelMesh",.06);
-  plate("mic-model",0,cy+26,-face+.015,13.7,4.5,.03,.2,"ePrint",.01);
-  plate("mic-front",0,cy-26,-face+.05,12.2,3.3,.1,.25,"frontPrint",.03);
-  plate("mic-brand",0,cy-33,-face+.05,6.2,4.5,.1,.2,"badgePrint",.03);
+  // Narrow central band and two uninterrupted wire baskets.
+  for(const [id,z,w,h,d,r,b,material] of [
+   ["microphone-visual",0,m.width,68,8,8,1.3,"graphite"],
+   ["mic-front-screen",-10,49.6,60.5,14,6,5,"basket"],
+   ["mic-rear-screen",10,49.6,60.5,14,6,5,"rearBasket"]])
+   add(id,"box",[0,z?cy-1.2:cy,z],[w,h,d],material,{round:r,bevel:b,bow:1.9});
+  plate("mic-collar",0,-4,0,37,12,25,3,"graphite",2.4);
+  plate("mic-front",0,-5,-12.63,25,8,.35,.55,"frontPrint",.14);
+  plate("mic-brand",0,-5,12.63,29,8,.35,.55,"brandPrint",.14);
   for(const sign of [-1,1]){
-   const yy=cy+sign*21.5;
-   plate("mic-rim"+sign,0,yy,face-.48,16.8,28.5,.34,4,"recess",.12);
-   plate("mic-screen"+sign,0,yy,face-.23,15.5,27.2,.22,3.6,"steelMesh",.05);
-   for(let i=-3;i<=3;i++)
-    plate("mic-slot"+i+"-"+sign,i*1.52,yy,face-.02,.5,17,.04,.24,"recess",.012);
+   const x=sign*14.8;
+   add("mic-well"+sign,"lathe",[x,-10.03,0],null,"recess",{axis:1,profile:[[0,0],[2.5,0],[2.5,.4]]});
+   add("mic-screw"+sign,"lathe",[x,-10.1,0],null,"gunmetal",{axis:1,profile:[[0,0],[1.45,0],[1.6,.1]]});
+   for(const k of [0,1])add("mic-drive"+sign+"-"+k,"box",[x,-10.14,0],k?[.4,.1,2]:[2,.1,.4],"recess");
   }
-  plate("mic-switch",-2,cy,face-.36,6,12,.46,1,"recess",.09);
-  plate("mic-selector",-2,cy,face-.09,4,3.4,.18,.35,"gunmetal",.04);
-  plate("mic-index",4,cy,face-.28,4.4,11,.56,.3,"filterPrint",.03);
+  // Tapered open XLR barrel, viewed from below when disconnected.
   add("mic-handle","lathe",[0,-L/2,0],null,"graphite",{axis:1,profile:[
-   [0,0],[10,0],[10.6,.4],[10.75,1],[10.75,36],[10.68,38],[0,38]]});
-  add("mic-base-seam","lathe",[0,-L/2+1.5,0],null,"recess",{axis:1,profile:[[10.76,0],[10.76,.35]]});
+   [8.4,11],[8.4,0],[9.3,0],[9.7,.4],[10.6,54],[10.9,56],[12,57],[14,58],[0,58]]});
+  add("mic-insulator","lathe",[0,-L/2+11,0],null,"recess",{axis:1,profile:[[0,0],[8.5,0],[8.5,1]]});
+  for(const [i,x,z] of [[1,-3.9,0],[2,3.9,0],[3,0,3.9]])
+   add("mic-pin"+i,"lathe",[x,-L/2+2,z],null,"brass",{axis:1,profile:[[0,0],[.7,.3],[.75,9.1]]});
+  plate("mic-switch",0,-18,10.48,2.6,9,.5,1.2,"recess",.2);
+  plate("mic-selector",0,-18,10.86,1.9,2.2,.65,.25,"ivory",.18);
+  plate("mic-index",-3,-18,10.14,3.4,6.6,.18,.15,"filterPrint",.07);
+  plate("mic-ce",0,-57,9.9,7.4,5.4,.1,.15,"cePrint",.04);
   return;
  }
  const front=-m.capsule_front_offset,md=name==="MD421";

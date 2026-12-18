@@ -210,22 +210,19 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
   if(side){
    assert.equal(shell.center[1]+shell.size[1]/2,capsule[1]+length/2);
    assert.equal(get("mic-handle").center[1],capsule[1]-length/2);
-   assert.equal(Math.max(...shell.rings.map(r=>r[1])),27.5);
-   assert.equal(Math.max(...shell.rings.map(r=>r[2])),16.2);
-   assert.ok(shell.rings.every(([y,w,d])=>Math.abs(y)<=43 && w>=0 && d>=0));
-   const spine=get("mic-front-frame");
-   assert.equal(spine.rings.at(-1)[0],shell.size[1]/2);
-   assert.ok(spine.rings[0][0]<-shell.size[1]/2);
-   assert.ok(get("mic-holder-web").contour.length>=6);
-   assert.equal(get("mic-selector").center[1],shell.center[1]);
-   assert.equal(scene.objects.filter(o=>o.material==="steelMesh").length,3);
-   assert.deepEqual(shell.size,[55,86,32.4]);
+   assert.deepEqual(shell.size,[55,68,8]);
    const depth=o=>(o.center[0]-capsule[0])*Math.sin(a)+(o.center[2]-capsule[2])*Math.cos(a);
-   assert.equal(get("mic-front-screen").material,"steelMesh");
-   assert.ok(depth(get("mic-front-screen")) < -16);
-   assert.ok(Math.abs(depth(get("mic-front"))-get("mic-front").size[2]/2+17)<1e-8);
-   assert.ok(Math.abs(depth(get("mic-selector"))+get("mic-selector").size[2]/2-17)<1e-8);
-   assert.equal(scene.objects.filter(o=>o.id.startsWith("mic-slot")).length,14);
+   for(const [id,sign] of [["mic-front-screen",-1],["mic-rear-screen",1]]){
+    const panel=get(id);
+    assert.ok(Math.abs(depth(panel)*sign+panel.size[2]/2-17)<1e-8);
+    assert.ok(panel.size[0]>shell.size[0]*.9);
+    assert.ok(Math.abs(panel.center[1]-shell.center[1]+1.2)<1e-8);
+   }
+   assert.ok(depth(get("mic-front"))<0 && depth(get("mic-brand"))>0);
+   assert.ok(get("mic-front").center[1]<shell.center[1]-34);
+   assert.ok(get("mic-selector").center[1]<get("mic-collar").center[1]-6);
+   assert.ok(depth(get("mic-selector"))>0);
+   assert.equal(scene.objects.filter(o=>o.id.startsWith("mic-pin")).length,3);
   }else{
    const nose=get("mic-grille");
    assert.ok(Math.abs(nose.center[0]-capsule[0]+18*Math.sin(a))<1e-8);
