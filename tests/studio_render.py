@@ -43,6 +43,14 @@ with sync_playwright() as runtime:
         }""")
         expect(page.locator("[data-twin-focus]")).to_have_value("microphone-visual")
         capture(mic)
+        if mic == "e906":
+            yaw = page.locator("#twin-camera-yaw")
+            original = yaw.input_value()
+            for angle in ["165", original]:
+                yaw.evaluate("(el,v)=>{el.value=v; el.dispatchEvent(new Event('change'))}", angle)
+                expect(yaw).to_have_value(angle)
+                if angle == "165":
+                    capture("e906-front")
         page.locator("[data-twin-focus]").evaluate("""el => {
             el.value = "mic-holder";
             el.dispatchEvent(new Event("change"));

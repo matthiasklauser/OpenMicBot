@@ -210,7 +210,14 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
   if(side){
    assert.equal(shell.center[1]+shell.size[1]/2,capsule[1]+length/2);
    assert.equal(get("mic-handle").center[1],capsule[1]-length/2);
-   assert.equal(shell.round,11);
+   assert.equal(shell.round,14.5);
+   assert.deepEqual(shell.size,[55,86,32.4]);
+   const depth=o=>(o.center[0]-capsule[0])*Math.sin(a)+(o.center[2]-capsule[2])*Math.cos(a);
+   assert.equal(get("mic-gold").material,"goldMesh");
+   assert.ok(depth(get("mic-gold")) < -16);
+   assert.ok(Math.abs(depth(get("mic-front"))-get("mic-front").size[2]/2+17)<1e-8);
+   assert.ok(Math.abs(depth(get("mic-selector"))+get("mic-selector").size[2]/2-17)<1e-8);
+   assert.equal(scene.objects.filter(o=>o.id.startsWith("mic-slot")).length,6);
   }else{
    const nose=get("mic-grille");
    assert.ok(Math.abs(nose.center[0]-capsule[0]+18*Math.sin(a))<1e-8);

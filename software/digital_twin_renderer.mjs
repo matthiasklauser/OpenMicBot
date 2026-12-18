@@ -40,6 +40,23 @@ export function createTwin(THREE,canvas,materials){
  palette.graphite=finish(0x28292b,.58,.14);
  palette.gunmetal=finish(0x535557,.5,.38);
  palette.darkMesh=finish(0xc8cccf,.58,.22,{map:cloth,bumpMap:cloth,bumpScale:.38});
+ // Alternating over/under wire highlights, shared between both e 906 screens.
+ const wirePixels=new Uint8Array(256*256*4);
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+  const u=(x+y)/16,v=(x-y)/16;
+  const du=u-Math.round(u),dv=v-Math.round(v);
+  const over=(Math.round(u)+Math.round(v))&1;
+  const wire=d=>Math.sqrt(Math.max(0,1-(d/.27)**2));
+  const top=wire(over?du:dv),below=wire(over?dv:du);
+  const lum=Math.round(20+top*220+(1-top)*below*132);
+  wirePixels.set([lum,lum,lum,255],4*(256*y+x));
+ }
+ const wire=new THREE.DataTexture(wirePixels,256,256);
+ wire.wrapS=wire.wrapT=THREE.RepeatWrapping;wire.colorSpace=THREE.SRGBColorSpace;
+ wire.generateMipmaps=true;wire.minFilter=THREE.LinearMipmapLinearFilter;wire.magFilter=THREE.LinearFilter;
+ wire.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());wire.needsUpdate=true;
+ palette.basket=finish(0xa2a2a7,.53,.26,{map:wire,bumpMap:wire,bumpScale:.21});
+ palette.goldMesh=finish(0xffc463,.44,.28,{map:wire,bumpMap:wire,bumpScale:.17});
  function print(id,text,vertical=false){
   const c=document.createElement("canvas");
   c.width=vertical?128:768;c.height=vertical?768:160;
@@ -48,16 +65,29 @@ export function createTwin(THREE,canvas,materials){
   g.translate(c.width/2,c.height/2);
   if(vertical)g.rotate(-Math.PI/2);
   g.fillStyle="#f1f0e9";g.font="bold 84px Arial";g.textAlign="center";g.textBaseline="middle";
-  g.fillText(text,0,0,690);
+  if(id==="ePrint"){
+   g.clearRect(-384,-80,768,160);g.font="bold italic 130px Arial";g.fillText(text,0,0);
+  }else if(id==="filterPrint"){
+   g.strokeStyle="#ddd";g.lineWidth=7;
+   for(const k of [-1,0,1]){
+    const y=k*52;
+    g.beginPath();g.moveTo(-310,y);g.lineTo(-110,y);
+    g.bezierCurveTo(30,y,60,y+k*24,145,y+k*24);g.lineTo(310,y+k*24);g.stroke();
+   }
+  }else if(id==="badgePrint"){
+   g.scale(3.2,1);g.strokeStyle="#ddd";g.lineWidth=9;g.strokeRect(-95,-63,190,126);
+   g.lineWidth=26;g.beginPath();g.moveTo(-90,48);g.bezierCurveTo(20,48,-20,-48,90,-48);g.stroke();
+  }else g.fillText(text,0,0,690);
   const map=new THREE.CanvasTexture(c);
   map.colorSpace=THREE.SRGBColorSpace;map.wrapS=THREE.RepeatWrapping;
   map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   if(id==="smPrint"){map.repeat.x=2;map.offset.x=0;}
-  palette[id]=finish(0xffffff,.64,.06,{map});
+  palette[id]=finish(0xffffff,.64,.06,{map,alphaTest:id==="ePrint"?.35:0});
  }
  print("smPrint","SHURE   SM57");
  print("mdPrint","SENNHEISER",true);
- print("brandPrint","SENNHEISER",true);
+ print("badgePrint","");
+ print("filterPrint","");
  print("ePrint","e 906");
  print("frontPrint","FRONT");
  print("selector","M   •   •   •   S");
@@ -192,7 +222,7 @@ export function createTwin(THREE,canvas,materials){
     group.add(ring);
    }
    if(model.objects.some(v=>v.id===o.id+"-visual"))continue;
-   const geometryKey=JSON.stringify([o.contour,o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
+   const geometryKey=JSON.stringify([o.gap,o.contour,o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
    const geometry=cached(geometryKey,()=>{let geometry;
    if(o.contour){
     const outline=new THREE.Shape(o.contour.map(([z,y])=>new THREE.Vector2(z,y)));
@@ -203,7 +233,7 @@ export function createTwin(THREE,canvas,materials){
     geometry.rotateY(-Math.PI/2);
    }else if(o.type==="clip"){
     const [r,length,wall]=o.size;
-    const profile=new THREE.Shape(),gap=.83;
+    const profile=new THREE.Shape(),gap=o.gap??.83;
     const a=Math.PI/2+gap,b=Math.PI*2.5-gap;
     profile.absarc(0,0,r+wall,a,b,false);
     profile.absarc(0,0,r,b,a,true);
@@ -227,7 +257,7 @@ export function createTwin(THREE,canvas,materials){
     shape.lineTo(x,y-r);shape.absarc(x-r,y-r,r,0,Math.PI/2);
     shape.lineTo(-x+r,y);shape.absarc(-x+r,y-r,r,Math.PI/2,Math.PI);
     shape.lineTo(-x,-y+r);shape.absarc(-x+r,-y+r,r,Math.PI,1.5*Math.PI);
-    geometry=new THREE.ExtrudeGeometry(shape,{depth:d-2*b,bevelSegments:4,bevelSize:b,bevelThickness:b,curveSegments:8});
+    geometry=new THREE.ExtrudeGeometry(shape,{depth:d-2*b,bevelSegments:b>5?12:4,bevelSize:b,bevelThickness:b,curveSegments:8});
     geometry.translate(0,0,b-d/2);
    }else if(o.type==="segment"){geometry=new THREE.CylinderGeometry(o.radius,o.radius,Math.hypot(...o.end.map((v,i)=>v-o.start[i])),12);geometry.rotateX(0);}else if(o.type==="baffle"||o.type==="plate"){const [w,h,t]=o.size;const shape=new THREE.Shape();shape.moveTo(-w/2,-h/2);shape.lineTo(w/2,-h/2);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);shape.closePath();for(const hole of o.holes){const p=new THREE.Path();p.absarc(hole.x,hole.y,hole.r,0,Math.PI*2,true);shape.holes.push(p);}geometry=new THREE.ExtrudeGeometry(shape,{depth:t,bevelEnabled:false,curveSegments:48});if(o.type==="plate")geometry.translate(0,0,-t/2);}else geometry=o.type==="lathe"?new THREE.LatheGeometry(o.profile.map(p=>new THREE.Vector2(...p)),64):new THREE.BoxGeometry(...o.size);
    if(o.type==="lathe"){if(o.axis===0)geometry.rotateZ(-Math.PI/2);else if(o.axis!==1)geometry.rotateX(Math.PI/2);}
@@ -251,7 +281,15 @@ export function createTwin(THREE,canvas,materials){
     const circumference=2*Math.PI*Math.max(...o.profile.map(v=>v[0]));
     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*circumference/28,pos.getZ(i)/28);
    }
-   if(o.type==="box"||o.type==="baffle"){
+   if(o.material==="basket"||o.material==="goldMesh"){
+    const uv=geometry.attributes.uv,pos=geometry.attributes.position;
+    const period=o.material==="basket"?19:18;
+    for(let i=0;i<uv.count;i++){
+     const x=pos.getX(i),y=pos.getY(i),z=Math.abs(pos.getZ(i));
+     uv.setXY(i,(x+Math.sign(x)*Math.max(0,o.size[2]/2-z)*.85)/period,
+      (y+Math.sign(y)*Math.max(0,o.size[2]/2-z)*.85)/period);
+    }
+   }else if(o.type==="box"||o.type==="baffle"){
     const uv=geometry.attributes.uv,pos=geometry.attributes.position,n=geometry.attributes.normal;
     const period=o.material==="mesh"||o.material==="darkMesh"?28:58;
     for(let i=0;i<uv.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.5?pos.getZ(i):pos.getX(i))/period,(Math.abs(n.getY(i))>.5?pos.getZ(i):pos.getY(i))/period);
@@ -260,7 +298,7 @@ export function createTwin(THREE,canvas,materials){
     const uv=geometry.attributes.uv,pos=geometry.attributes.position;
     for(let i=0;i<uv.count;i++){
      const u=pos.getX(i)/o.size[0],v=o.labelAxis?-pos.getZ(i)/o.size[2]:pos.getY(i)/o.size[1];
-     uv.setXY(i,.5+(o.material==="frontPrint"||o.material==="ePrint"||o.material==="brandPrint"?-u:u),.5+v);
+     uv.setXY(i,.5+(o.material==="frontPrint"||o.material==="ePrint"||o.material==="badgePrint"?-u:u),.5+v);
     }
    }
    return geometry;});
@@ -269,7 +307,7 @@ export function createTwin(THREE,canvas,materials){
      new THREE.Vector3(...o.direction).normalize());
     mesh.quaternion.multiply(local);
    }
-   if(o.roll)mesh.rotateZ(o.roll);if(o.pitch)mesh.rotateX(o.pitch);mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   if(o.roll)mesh.rotateZ(o.roll);if(o.pitch)mesh.rotateX(o.pitch);if(o.yawOffset)mesh.rotateY(o.yawOffset);mesh.userData.target=o.id;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   const measured=model.objects.find(o=>o.id===view.dimensionTarget&&o.size);
   if(measured){const [w,h,d]=measured.size,offset=Math.max(8,Math.min(w,h,d)*.15),points=[];for(const [a,b] of [[[ -w/2,-h/2-offset,-d/2],[w/2,-h/2-offset,-d/2]],[[w/2+offset,-h/2,-d/2],[w/2+offset,h/2,-d/2]],[[w/2+offset,-h/2-offset,-d/2],[w/2+offset,-h/2-offset,d/2]]]){points.push(new THREE.Vector3(...a),new THREE.Vector3(...b));}const lines=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),dimensionMaterial);lines.position.set(...measured.center);lines.rotation.y=measured.yaw||0;lines.renderOrder=12;group.add(lines);}

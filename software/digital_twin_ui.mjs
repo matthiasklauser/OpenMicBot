@@ -135,6 +135,11 @@ try{
  const inspectMic=["microphone-visual","mic-holder","xlr-visual"].includes(focus.value) && !view.cutaway;
  view.closeUp=inspectMic || (!!view.closeUp && !focus.value && !view.cutaway);
  if(view.closeUp){
+  // In a focused rear orbit the cabinet would obscure the marked face.
+  if(inspectMic&&view.micProfile?.address==="side"&&Math.cos(view.yaw*Math.PI/180)<0){
+   view.cutaway=true;
+   view.aimEnd=null;
+  }
   if(!inspectMic)view.focus=speaker?.center||view.capsule;
   else if(focus.value==="microphone-visual"){
    // Frame the body and its joint without moving the model or the aim plane.
