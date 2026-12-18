@@ -45,9 +45,10 @@ def rotate_center(x,y,angle):
 
 def mic_boxes(mic,connector,slide,z_capsule=144):
     if mic=="e906":
-        # e906 has body height 134 mm centered on capsule datum.
-        bottom=z_capsule-67
-        boxes={"mic_body":(0,slide,55,34,bottom,z_capsule+67)}
+        # e906 has body height 134.1 mm centered on capsule datum.
+        half_height=134.1/2
+        bottom=z_capsule-half_height
+        boxes={"mic_body":(0,slide,55.1,34,bottom,z_capsule+half_height)}
         if connector=="straight":
             boxes["xlr_proxy"]=(0,slide,20,24,bottom-55,bottom)
         else:

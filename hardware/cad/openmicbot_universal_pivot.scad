@@ -32,8 +32,8 @@ mic="MD421"; // "SM57", "MD421", "e906"
 xlr="angle"; // "straight" or "angle"; illustrative proxies
 angle=0;
 manual_slide=18; // capsule proxy offset from yaw axis; zero aligns nominal centers
-function miclen(m)=m=="SM57"?157:m=="MD421"?215:134;
-function micwidth(m)=m=="SM57"?32:m=="MD421"?49:55;
+function miclen(m)=m=="SM57"?157:m=="MD421"?215:134.1;
+function micwidth(m)=m=="SM57"?32:m=="MD421"?49:55.1;
 function micdepth(m)=m=="SM57"?32:m=="MD421"?46:34;
 function is_side(m)=m=="e906";
 module rounded_plate(w,l,h,r){

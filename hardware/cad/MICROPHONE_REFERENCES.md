@@ -8,7 +8,7 @@ XLR cable-bend radius.
 |---|---|---|---|
 | Shure SM57 | 157 mm long; 32 mm maximum head diameter; approx. 23 mm rear diameter | Conservative 32 mm-wide rectangular proxy | [Shure SM57 user guide](https://www.shure.com/en-US/docs/guide/SM57) |
 | Sennheiser MD 421 II | 215 × 46 × 49 mm | Conservative max-width body box; proprietary clip not modeled | [Sennheiser product specification](https://assets.sennheiser.com/global-downloads/file/19511/SP_1314_v1.0_MD_421-II_Product_Specification_EN.pdf) |
-| Sennheiser e906 | 55 × 34 × 134 mm | Long axis vertical with downward XLR | [Sennheiser e906 product specification](https://assets.sennheiser.com/global-downloads/file/10886/SP_1215_v1.0_e_906_Product_Specification_EN.pdf) |
+| Sennheiser e906 | 55.1 × 34 × 134.1 mm | Long axis vertical with downward XLR | [Sennheiser e906 product specification](https://www.la-bs.com/objetsmultimedia/5827/FR/E906_SENNHEISER_dt.pdf#page=2) |
 
 The Sennheiser e906 includes an MZQ 100 microphone clamp according to its
 manufacturer specification. The actual original SM57 and MD 421 clip envelopes

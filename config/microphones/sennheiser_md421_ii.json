@@ -10,5 +10,5 @@
   "capsule_offset_mm": null,
   "holder_offset_mm": null,
   "calibrated": false,
-  "source_status": "manufacturer nominal values from project discussion; verification pending"
+  "source_status": "External dimensions only, physical calibration pending. https://assets.sennheiser.com/downloads/c7b0cef324e2c70ca6e0cefdec7ae731.pdf"
 }

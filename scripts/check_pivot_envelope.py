@@ -14,7 +14,7 @@ MICROPHONES = {
     # (horizontal width, length or vertical height, depth)
     "sm57": (32, 157, 32, False),
     "md421": (49, 215, 46, False),
-    "e906": (55, 134, 34, True),
+    "e906": (55.1, 134.1, 34, True),
 }
 
 def rectangle(x0, x1, d0, d1, h0, h1):

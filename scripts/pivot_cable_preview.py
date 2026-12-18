@@ -38,7 +38,7 @@ def route_at_angle(angle_deg, mic="md421", connector="angle",
     # Approximate connector-port positions relative to capsule datum;
     # neither manufacturer's real mating/strain-relief envelope nor actual
     # holder orientation is represented.
-    if mic=="e906": exit=(0,0,-134/2-65); tangent=(0,0,-1)
+    if mic=="e906": exit=(0,0,-134.1/2-65); tangent=(0,0,-1)
     else:
         rear=(157 if mic=="sm57" else 215)-18
         exit=((75 if connector=="angle" else 0),rear+(16 if connector=="angle" else 80),0)

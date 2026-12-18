@@ -9,7 +9,7 @@ const cfg={
   travel:{x:[-120,120],y:[-240,240],z:[30,96],a:[-60,60]},
   mics:{SM57:{length:157,width:32,height:32,side:false},
         MD421:{length:215,width:49,height:46,side:false},
-        e906:{length:134,width:55,height:34,side:true}},
+        e906:{length:134.1,width:55.1,height:34,side:true}},
   straightExtension:80,angleExtension:28,sideExtension:75
 };
 function rotate(x,z,a){

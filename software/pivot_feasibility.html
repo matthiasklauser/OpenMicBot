@@ -28,7 +28,7 @@ output{float:right}#notice{border:1px solid #b6a17f;padding:10px;border-radius:6
 const $=id=>document.getElementById(id);
 const defs={legacy:{bearing:75,pulley:42,yb:0,yp:0},two:{bearing:24,pulley:28,yb:-90,yp:-65},
 three:{bearing:24,pulley:42,yb:-90,yp:-65}};
-const mics={sm57:{len:157,width:32},md421:{len:215,width:49},e906:{len:134,width:55}};
+const mics={sm57:{len:157,width:32},md421:{len:215,width:49},e906:{len:134.1,width:55.1}};
 const canvas=$("view"),c=canvas.getContext("2d");
 const zscale=1.65,yscale=1.35,x0=165,y0=215;
 function at(y,z){return [x0+z*zscale,y0-y*yscale]}
@@ -45,8 +45,8 @@ function draw(){
  text("Grille",grille+5,23);text("10 mm margin",margin+5,43);text("Example rear wall",wall-116,23);
  // Mic physical direction: end-address depth behind capsule; e906 vertical
  if($("mic").value==="e906"){
-   rect(-67,67,d-17,d+17,"#72869b88");
-   rect(-122,-67,d-12,d+12,"#e3b46d77");
+   rect(-m.len/2,m.len/2,d-17,d+17,"#72869b88");
+   rect(-m.len/2-55,-m.len/2,d-12,d+12,"#e3b46d77");
    text("Downward XLR proxy",at(-116,d+27)[0],at(-116,d+27)[1]);
  }else{
    rect(-m.width/2,m.width/2,d-18,d+m.len-18,"#72869b77");
