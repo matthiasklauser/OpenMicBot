@@ -55,8 +55,8 @@ export function createTwin(THREE,canvas,materials){
  wire.wrapS=wire.wrapT=THREE.RepeatWrapping;wire.colorSpace=THREE.SRGBColorSpace;
  wire.generateMipmaps=true;wire.minFilter=THREE.LinearMipmapLinearFilter;wire.magFilter=THREE.LinearFilter;
  wire.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());wire.needsUpdate=true;
- palette.basket=finish(0xa2a2a7,.53,.26,{map:wire,bumpMap:wire,bumpScale:.21});
- palette.goldMesh=finish(0xffc463,.44,.28,{map:wire,bumpMap:wire,bumpScale:.17});
+ palette.basket=finish(0x77797e,.53,.26,{map:wire,bumpMap:wire,bumpScale:.21});
+ palette.goldMesh=finish(0xffd883,.48,.18,{emissive:0x5b4017,emissiveMap:wire,map:wire,bumpMap:wire,bumpScale:.17});
  function print(id,text,vertical=false){
   const c=document.createElement("canvas");
   c.width=vertical?128:768;c.height=vertical?768:160;
@@ -66,9 +66,11 @@ export function createTwin(THREE,canvas,materials){
   if(vertical)g.rotate(-Math.PI/2);
   g.fillStyle="#f1f0e9";g.font="bold 84px Arial";g.textAlign="center";g.textBaseline="middle";
   if(id==="ePrint"){
-   g.clearRect(-384,-80,768,160);g.font="bold italic 130px Arial";g.fillText(text,0,0);
+   g.clearRect(-384,-80,768,160);g.scale(1.7,1);g.font="bold italic 128px Arial";g.fillText(text,0,0);
+  }else if(id==="frontPrint"){
+   g.scale(1.55,1);g.font="bold 132px Arial";g.fillText(text,0,0);
   }else if(id==="filterPrint"){
-   g.strokeStyle="#ddd";g.lineWidth=7;
+   g.strokeStyle="#ddd";g.lineWidth=5;
    for(const k of [-1,0,1]){
     const y=k*52;
     g.beginPath();g.moveTo(-310,y);g.lineTo(-110,y);
