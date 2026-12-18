@@ -403,7 +403,7 @@ The visual references are the [Shure A25D](https://help.shure.com/en-US/products
 for the SM57, the [Sennheiser MZA 421](https://spares.sennheiser.com/catalog/product/000984-md-421-ii)
 sliding adapter for the MD 421-II, and the [MZQ 100](https://www.sennheiser.com/en-us/catalog/products/microphones/e-906-500202)
 for the e 906. The e 906 face marked FRONT points toward the speaker.
-In the e 906 microphone close-up, orbit to the speaker side to inspect the gold grille and FRONT marking. The cabinet clears automatically in this view. The rear filter switch and MZQ 100 clip are visual details only. Do not use the rendered clip to verify physical clearance.
+In the e 906 microphone close-up, orbit to the speaker side to inspect the wire grille and FRONT marking. The cabinet clears automatically in this view. The basket, frame and MZQ 100 clip are visual estimates based on the [product gallery](https://www.gear4music.se/sv/PA-DJ-and-belysning/Sennheiser-e906-Dynamisk-Instrumentmikrofon/8J03). The rear switch is decorative. Do not use the rendered clip to verify physical clearance.
 The clips, threads, latch, cable exit and pivot offsets are visual estimates.
 They do not change the collision model, validate clearance or define a mounting
 interface. See issues #6 and #22 for physical verification.
