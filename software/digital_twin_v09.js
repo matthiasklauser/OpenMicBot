@@ -95,39 +95,40 @@ function microphoneMount(add,m,name){
  function turned(id,x,y,z,axis,profile,material="nylon"){
   part(id,"lathe",[x,y,z],null,material,{axis,profile});
  }
- const y=side?-48:slide?-49:-36,z=side?38:slide?45:86;
+ const railZ=106;
+ const y=side?-48:slide?-49:-36,z=side?38:slide?railZ+61:86;
  if(slide){
   // The MZA 421 has a narrow rail and a swept, recessed arm. Its swivel
   // is at the far end of that arm, not directly under the release key.
-  const railZ=106,railY=-22;
+  const railY=-22;
   const contour=(id,x,width,points,material="nylon",bevel=.35)=>
    part(id,"box",[x,railY,railZ],[width,12,52],material,{contour:points,bevel});
-  contour("",0,10,[[-25,3],[-25,-1],[-20,-3],[18,-3],[23,-2],[23,3],[21,4],[-22,4]]);
+  contour("",0,10,[[25,3],[25,-1],[20,-3],[-18,-3],[-23,-2],[-23,3],[-21,4],[22,4]]);
   for(const s of [-1,1]){
    pad("-guide"+s,4.8*s,-18.7,railZ,2,3.8,45,.55);
    pad("-lip"+s,5.7*s,-17,railZ,2.4,1.4,44,.4,"graphite");
   }
   // Coordinates in the side plane (rearward, up), relative to the rail.
-  const arm=[[-24,0],[-32,-3],[-42,-7],[-52,-12],[-61,-17],[-67,-21],
-   [-69,-26],[-66,-33],[-59,-35],[-53,-31],[-42,-25],[-31,-20],
-   [-20,-16],[-8,-12],[4,-9],[11,-6],[13,-1],[0,1]];
+  const arm=[[24,0],[32,-3],[42,-7],[52,-12],[61,-17],[67,-21],
+   [69,-26],[66,-33],[59,-35],[53,-31],[42,-25],[31,-20],
+   [20,-16],[8,-12],[-4,-9],[-11,-6],[-13,-1],[0,1]];
   contour("-arm",0,6.6,arm,"graphite",.55);
-  const rim=[[-23,-.5],[-33,-4],[-43,-8],[-53,-13],[-64,-19.7],[-64,-22.3],
-   [-52,-15.3],[-42,-10.4],[-32,-6.2],[-23,-3],[-9,-2.8],[-8,-.5]];
+  const rim=[[23,-.5],[33,-4],[43,-8],[53,-13],[64,-19.7],[64,-22.3],
+   [52,-15.3],[42,-10.4],[32,-6.2],[23,-3],[9,-2.8],[8,-.5]];
   for(const s of [-1,1]){
    contour("-rib"+s,3.55*s,1.05,rim,"nylon",.18);
-   contour("-edge"+s,3.55*s,1.05,[[-55,-30],[-43,-23],[-31,-17.8],[-20,-13.7],
-    [-7,-9.6],[-6,-11.2],[-20,-15.5],[-31,-19.5],[-43,-24.8],[-54,-31]],"nylon",.18);
-   turned("-pin"+s,5.9*s,railY+1,railZ+20,0,[[0,-.3],[1.55,-.3],[1.55,.3],[0,.3]],"gunmetal");
+   contour("-edge"+s,3.55*s,1.05,[[55,-30],[43,-23],[31,-17.8],[20,-13.7],
+    [7,-9.6],[6,-11.2],[20,-15.5],[31,-19.5],[43,-24.8],[54,-31]],"nylon",.18);
+   turned("-pin"+s,5.9*s,railY+1,railZ-20,0,[[0,-.3],[1.55,-.3],[1.55,.3],[0,.3]],"gunmetal");
   }
   // Raised release paddle and parallel transverse serrations.
-  pad("-release",0,-29,railZ+7,13,9,13,1.2,"graphite");
-  pad("-recess",0,-29,railZ+13.55,10,6,.35,.5,"recess");
-  for(let i=0;i<8;i++)pad("-tab"+i,0,-33.5,railZ+1.5+i*1.55,12.6,1,1,.35);
+  pad("-release",0,-29,railZ-7,13,9,13,1.2,"graphite");
+  pad("-recess",0,-29,railZ-13.55,10,6,.35,.5,"recess");
+  for(let i=0;i<8;i++)pad("-tab"+i,0,-33.5,railZ-1.5-i*1.55,12.6,1,1,.35);
   turned("-hinge",0,y,z,0,[[0,-4],[8.6,-4],[9,-3.6],[9,3.6],[8.6,4],[0,4]]);
-  // The two fork ears and the tapered stem swivel together. Positive pitch
-  // brings the socket toward the basket when the microphone is horizontal.
-  const pitch=40*Math.PI/180;
+  // The two fork ears and the tapered stem swivel together. Negative pitch
+  // brings the socket toward the XLR end when the microphone is horizontal.
+  const pitch=-40*Math.PI/180;
   const pivot=(id,x,type,size,extra,material="nylon")=>
    part(id,type,[x,y,z],size,material,{pitch,...extra});
   for(const s of [-1,1]){
