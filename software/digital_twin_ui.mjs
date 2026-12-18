@@ -144,7 +144,7 @@ try{
   else if(focus.value==="microphone-visual"){
    // Frame the body and its joint without moving the model or the aim plane.
    view.focus=view.focus.slice();
-   view.focus[1]-=view.micProfile?.address==="side"?37:14;
+   view.focus[1]-=view.micProfile?.address==="side"?40:14;
   }
   if(inspectPart){
    view.focus=view.focus.slice();
