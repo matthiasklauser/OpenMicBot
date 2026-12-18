@@ -46,7 +46,7 @@ assert.ok(Math.abs(mic.center[2]-30)<1e-8);
 assert.equal(mic.yaw,Math.PI/2);
 assert.equal(model.objects.find(o=>o.id==="cable-1").radius,2);
 assert.deepEqual(model.objects.find(o=>o.id==="microphone").size,[32,32,157]);
-const side=build(cfg,boxes,{...v,micProfile:{address:"side",length:134,width:55,height:34}});
+const side=build(cfg,boxes,{...v,micProfile:{address:"side",length:134.1,width:55.1,height:34}});
 assert.equal(side.objects.find(o=>o.id==="microphone-visual").type,"box");
 assert.ok(side.objects.some(o=>o.id==="mic-handle"));
 
@@ -125,7 +125,7 @@ assert.ok(model.objects.some(o=>o.group==="cabinet"));
 }
 
 // Decorative models must rotate about the same capsule without changing reference bounds.
-for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,46],["e906",134,55,34]]){
+for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,46],["e906",134.1,55.1,34]]){
  const side=micName==="e906";
  const micProfile={length,width,height,address:side?"side":"end",capsule_front_offset:side?0:18};
  for(const angle of [-55,0,90]){
@@ -210,7 +210,7 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
   if(side){
    assert.equal(shell.center[1]+shell.size[1]/2,capsule[1]+length/2);
    assert.equal(get("mic-handle").center[1],capsule[1]-length/2);
-   assert.deepEqual(shell.size,[55,68,8]);
+   assert.deepEqual(shell.size,[55.1,66.1,8]);
    const depth=o=>(o.center[0]-capsule[0])*Math.sin(a)+(o.center[2]-capsule[2])*Math.cos(a);
    for(const [id,sign] of [["mic-front-screen",-1],["mic-rear-screen",1]]){
     const panel=get(id);
@@ -227,8 +227,16 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
    const nose=get("mic-grille");
    assert.ok(Math.abs(nose.center[0]-capsule[0]+18*Math.sin(a))<1e-8);
    assert.ok(Math.abs(nose.center[2]-capsule[2]+18*Math.cos(a))<1e-8);
-   if(micName==="MD421")assert.equal(get("mic-tail").profile[2][1],215);
-   else assert.equal(scene.objects.filter(o=>o.id.startsWith("mic-vent-")).length,24);
+   if(micName==="MD421"){
+    assert.equal(get("mic-tail").profile[2][1],215);
+    for(const id of ["mic-spine-1","mic-spine--1","mic-mark","mic-nameplate","mic-catch"]){
+     const {center,size}=get(id);
+     const x=(center[0]-capsule[0])*Math.cos(a)-(center[2]-capsule[2])*Math.sin(a);
+     assert.ok(Math.abs(x)+size[0]/2<=width/2+1e-8);
+     assert.ok(Math.abs(center[1]-capsule[1])+size[1]/2<=height/2+1e-8);
+    }
+   }else assert.equal(shell.profile.at(-2)[0]*2,23);
+   if(micName==="SM57")assert.equal(scene.objects.filter(o=>o.id.startsWith("mic-vent-")).length,24);
   }
   assert.equal(scene.safe_motion_approved,false);
  }

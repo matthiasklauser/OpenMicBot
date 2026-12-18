@@ -23,6 +23,20 @@ def js_check(scene,pose):
 
 
 class UnifiedGeometryTests(unittest.TestCase):
+    def test_e906_drawing_and_pivot_clearance(self):
+        from scripts.check_pivot_envelope import MICROPHONES
+        from scripts.pivot_internal_interference import mic_boxes
+        dims = [134.1, 55.1, 34]
+        profile = CONTRACT["mic_profiles"]["e906"]
+        self.assertEqual([profile[k] for k in ("length", "width", "height")], dims)
+        spec = json.loads((ROOT/"config/microphones/sennheiser_e906.json").read_text())
+        self.assertEqual(spec["dimensions_mm"], dims)
+        self.assertEqual(MICROPHONES["e906"], (55.1, 134.1, 34, True))
+        for connector in ("straight", "angle"):
+            parts = mic_boxes("e906", connector, 0, 0)
+            self.assertEqual(parts["mic_body"][2:], (55.1, 34, -67.05, 67.05))
+            self.assertEqual(parts["xlr_proxy"][-1], -67.05)
+
     def test_selected_cross_runtime_samples(self):
         for rig in ("compact_1x12","vertical_2x12","horizontal_2x12","quad_4x12"):
             for mic,connector in (("SM57","straight"),("MD421","right-angle"),

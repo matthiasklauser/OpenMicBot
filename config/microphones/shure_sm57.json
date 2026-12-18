@@ -10,5 +10,5 @@
   "capsule_offset_mm": null,
   "holder_offset_mm": null,
   "calibrated": false,
-  "source_status": "manufacturer nominal values from project discussion; verification pending"
+  "source_status": "External dimensions only, physical calibration pending. https://pubs.shure.com/view/guide/SM57/en-US.pdf#page=6"
 }

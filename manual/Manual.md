@@ -379,9 +379,9 @@ and `python tests/studio_navigation.py` using Chrome and Playwright.
 The offline WebGL preview uses original procedural shells. The three visual
 profiles use the following references for external dimensions.
 
-- [Shure SM57 dimensional drawing, page 6](https://pubs.shure.com/view/guide/SM57/en-US.pdf) — length 157 mm, maximum diameter 32 mm.
+- [Shure SM57 dimensional drawing, page 6](https://pubs.shure.com/view/guide/SM57/en-US.pdf) — length 157 mm, maximum diameter 32 mm, connector end diameter 23 mm.
 - [Sennheiser MD 421-II specifications](https://www.sennheiser.com.cn/globalassets/digizuite/47848-en-md-421-ii-product-specification-v1.1-en.pdf) — black version, length 215 mm, cross-section 46 by 49 mm. The existing rig axes use 49 mm horizontally.
-- [Sennheiser e 906 dimensional drawing, page 2](https://www.la-bs.com/objetsmultimedia/5827/FR/E906_SENNHEISER_dt.pdf) — 134 mm long, 55 mm wide, 34 mm deep. The drawing resolves conflicting depth figures in the older product sheet.
+- [Sennheiser e 906 dimensional drawing, page 2](https://www.la-bs.com/objetsmultimedia/5827/FR/E906_SENNHEISER_dt.pdf) — 134.1 mm long, 55.1 mm wide, 34 mm deep. The visual model interprets the 66.1 mm dimension as the head length. The collision envelope uses the full outer dimensions. The midpoint is a simulation datum, not a measured diaphragm position.
 
 The grille pitch, corner radii, surface finishes, switch details, lettering,
 clip and capsule location are illustrative. Markings use ordinary text.

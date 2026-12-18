@@ -1,8 +1,8 @@
 {
   "model": "sennheiser_e906",
   "dimensions_mm": [
-    134,
-    55,
+    134.1,
+    55.1,
     34
   ],
   "weight_g": 140,
@@ -10,5 +10,5 @@
   "capsule_offset_mm": null,
   "holder_offset_mm": null,
   "calibrated": false,
-  "source_status": "manufacturer nominal values from project discussion; verification pending"
+  "source_status": "External dimensions only, physical calibration pending. https://www.la-bs.com/objetsmultimedia/5827/FR/E906_SENNHEISER_dt.pdf#page=2"
 }

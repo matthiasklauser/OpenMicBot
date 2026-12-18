@@ -5,35 +5,37 @@
 function microphoneShell(add,m,name){
  const L=m.length;
  if(m.address==="side"){
-  // The head occupies 51% of the 134 mm photo silhouette. Local -Z faces the speaker.
-  const cy=L/2-34;
+  // Drawing, p. 2: 66.1 mm head. Anchor the collar to its lower edge
+  // and the XLR to the barrel end. The acoustic datum remains unmeasured.
+  const head=66.1,cy=(L-head)/2,shoulder=L/2-head,shaft=L-head-9;
+  const screenDepth=(m.height-6)/2,screenZ=(m.height-screenDepth)/2;
   const plate=(id,x,y,z,w,h,d,r,material,bevel)=>
    add(id,"box",[x,y,z],[w,h,d],material,{round:r,bevel});
   // Narrow central band and two uninterrupted wire baskets.
   for(const [id,z,w,h,d,r,b,material] of [
-   ["microphone-visual",0,m.width,68,8,8,1.3,"graphite"],
-   ["mic-front-screen",-10,49.6,60.5,14,6,5,"basket"],
-   ["mic-rear-screen",10,49.6,60.5,14,6,5,"rearBasket"]])
+   ["microphone-visual",0,m.width,head,8,8,1.3,"graphite"],
+   ["mic-front-screen",-screenZ,m.width-5.4,head-7.5,screenDepth,6,5,"basket"],
+   ["mic-rear-screen",screenZ,m.width-5.4,head-7.5,screenDepth,6,5,"rearBasket"]])
    add(id,"box",[0,z?cy-1.2:cy,z],[w,h,d],material,{round:r,bevel:b,bow:1.9});
-  plate("mic-collar",0,-4,0,37,12,25,3,"graphite",2.4);
-  plate("mic-front",0,-5,-12.63,25,8,.35,.55,"frontPrint",.14);
-  plate("mic-brand",0,-5,12.63,29,8,.35,.55,"brandPrint",.14);
+  plate("mic-collar",0,shoulder-3,0,37,12,25,3,"graphite",2.4);
+  plate("mic-front",0,shoulder-4,-12.63,25,8,.35,.55,"frontPrint",.14);
+  plate("mic-brand",0,shoulder-4,12.63,29,8,.35,.55,"brandPrint",.14);
   for(const sign of [-1,1]){
    const x=sign*14.8;
-   add("mic-well"+sign,"lathe",[x,-10.03,0],null,"recess",{axis:1,profile:[[0,0],[2.5,0],[2.5,.4]]});
-   add("mic-screw"+sign,"lathe",[x,-10.1,0],null,"gunmetal",{axis:1,profile:[[0,0],[1.45,0],[1.6,.1]]});
-   for(const k of [0,1])add("mic-drive"+sign+"-"+k,"box",[x,-10.14,0],k?[.4,.1,2]:[2,.1,.4],"recess");
+   add("mic-well"+sign,"lathe",[x,shoulder-9.03,0],null,"recess",{axis:1,profile:[[0,0],[2.5,0],[2.5,.4]]});
+   add("mic-screw"+sign,"lathe",[x,shoulder-9.1,0],null,"gunmetal",{axis:1,profile:[[0,0],[1.45,0],[1.6,.1]]});
+   for(const k of [0,1])add("mic-drive"+sign+"-"+k,"box",[x,shoulder-9.14,0],k?[.4,.1,2]:[2,.1,.4],"recess");
   }
   // Tapered open XLR barrel, viewed from below when disconnected.
   add("mic-handle","lathe",[0,-L/2,0],null,"graphite",{axis:1,profile:[
-   [8.4,11],[8.4,0],[9.3,0],[9.7,.4],[10.6,54],[10.9,56],[12,57],[14,58],[0,58]]});
+   [8.4,11],[8.4,0],[9.3,0],[9.7,.4],[10.6,shaft-3],[10.9,shaft-1],[12,shaft],[14,shaft+1],[0,shaft+1]]});
   add("mic-insulator","lathe",[0,-L/2+11,0],null,"recess",{axis:1,profile:[[0,0],[8.5,0],[8.5,1]]});
   for(const [i,x,z] of [[1,-3.9,0],[2,3.9,0],[3,0,3.9]])
    add("mic-pin"+i,"lathe",[x,-L/2+2,z],null,"brass",{axis:1,profile:[[0,0],[.7,.3],[.75,9.1]]});
-  plate("mic-switch",0,-18,10.48,2.6,9,.5,1.2,"recess",.2);
-  plate("mic-selector",0,-18,10.86,1.9,2.2,.65,.25,"ivory",.18);
-  plate("mic-index",-3,-18,10.14,3.4,6.6,.18,.15,"filterPrint",.07);
-  plate("mic-ce",0,-57,9.9,7.4,5.4,.1,.15,"cePrint",.04);
+  plate("mic-switch",0,shoulder-17,10.48,2.6,9,.5,1.2,"recess",.2);
+  plate("mic-selector",0,shoulder-17,10.86,1.9,2.2,.65,.25,"ivory",.18);
+  plate("mic-index",-3,shoulder-17,10.14,3.4,6.6,.18,.15,"filterPrint",.07);
+  plate("mic-ce",0,-L/2+10,9.9,7.4,5.4,.1,.15,"cePrint",.04);
   return;
  }
  const front=-m.capsule_front_offset,md=name==="MD421";
@@ -48,16 +50,16 @@ function microphoneShell(add,m,name){
  if(md){
   // MD 421-II: softened rectangular basket, molded taper and bass selector.
   const section=[m.width/m.height,3.8];
-  shell("mic-grille",[[0,0],[12,.6],[18,2],[21,4.6],[22,8],[22.8,15],[23,73],[22.8,76],[0,76]],"darkMesh",section);
+  shell("mic-grille",[[0,0],[12,.6],[18,2],[21,4.6],[22,8],[22.65,15],[22.65,73],[22.8,76],[0,76]],"darkMesh",section);
   band("mic-trim",75,78,23,"gunmetal",section);
   shell("microphone-visual",[[0,78],[22.9,78],[22.8,83],[21.5,101],[19.8,119],[17.4,146],[15.2,170],[14,185],[13,193],[0,194]],"graphite",section);
   for(const sign of [-1,1]){
-   add("mic-spine-"+sign,"box",[sign*24.2,0,front+45],[.8,1.6,60],"gunmetal");
+   add("mic-spine-"+sign,"box",[sign*24.1,0,front+45],[.8,1.6,60],"gunmetal");
   }
   add("mic-rail","box",[0,-19.2,front+118],[13,5,68],"rubber");
-  add("mic-catch","box",[0,-22.4,front+135],[9,3,14],"gunmetal");
-  add("mic-nameplate","box",[0,22.9,front+50],[17,1.4,44],"graphite");
-  add("mic-mark","box",[0,23.7,front+50],[13,.35,39],"mdPrint",{labelAxis:1});
+  add("mic-catch","box",[0,-21.5,front+135],[9,3,14],"gunmetal");
+  add("mic-nameplate","box",[0,22.4,front+50],[17,.9,44],"graphite");
+  add("mic-mark","box",[0,22.92,front+50],[13,.16,39],"mdPrint",{labelAxis:1});
   band("mic-seam",78,79.8,23,"rubber",section);
   band("mic-base-seam",191,193,13.4,"rubber");
   for(let i=0;i<5;i++){
@@ -80,13 +82,13 @@ function microphoneShell(add,m,name){
   band("mic-id",20,29,16,"smPrint");
   band("mic-lip",29,31,15.6,"rubber");
   band("mic-mesh",31,41,13.85,"mesh");
-  shell("microphone-visual",[[0,41],[15.1,41],[15.6,42],[15.6,47],[11.8,146],[11.8,155.8],[11.1,L],[0,L]],"gunmetal");
+  shell("microphone-visual",[[0,41],[15.1,41],[15.6,42],[15.6,47],[11.5,146],[11.5,L-1.2],[11.5,L],[0,L]],"gunmetal");
   band("mic-seam",41,42,15.4,"rubber");
   band("mic-collar",30.6,31.5,15,"graphite");
-  band("mic-base-ring",155,156,11.8,"rubber");
-  add("mic-fastener","lathe",[12.05,0,front+145],null,"steel",{axis:0,profile:[[0,0],[1.25,0],[1.25,.25],[0,.25]]});
-  add("mic-fastener-slot","box",[12.33,0,front+145],[.1,.42,2.1],"recess");
-  add("mic-screw","lathe",[11.9,0,front+145],null,"rubber",{axis:0,profile:[[0,-.2],[1.9,-.2],[1.9,.2],[0,.2]]});
+  band("mic-base-ring",155,156,11.5,"rubber");
+  add("mic-fastener","lathe",[11.75,0,front+145],null,"steel",{axis:0,profile:[[0,0],[1.25,0],[1.25,.25],[0,.25]]});
+  add("mic-fastener-slot","box",[12.03,0,front+145],[.1,.42,2.1],"recess");
+  add("mic-screw","lathe",[11.6,0,front+145],null,"rubber",{axis:0,profile:[[0,-.2],[1.9,-.2],[1.9,.2],[0,.2]]});
  }
 }
 // Illustrative clip interfaces only. Work in microphone-local millimetres and

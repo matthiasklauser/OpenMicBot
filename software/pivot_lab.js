@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const canvas=$("scene"),ctx=canvas.getContext("2d");
 const micData={SM57:{length:157,width:32,thickness:32,side:false},
   MD421:{length:215,width:49,thickness:46,side:false},
-  e906:{length:134,width:55,thickness:34,side:true}};
+  e906:{length:134.1,width:55.1,thickness:34,side:true}};
 const inputs=["mic","xlr","yaw","slide","lift","enclosureDepth"];
 function state(){const s={};for(const id of inputs)s[id]=["yaw","slide","lift","enclosureDepth"].includes(id)?Number($(id).value):$(id).value;return s}
 function line(a,b,color,width=2,dash=[]){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.restore()}
@@ -46,8 +46,8 @@ function draw(){
  rect(bx-26,base-126*zy,52,9*zy,"#429685");
  const center=base-(144+s.lift)*zy;
  if(m.side){
-   rect(bx-m.width/2,center-67*zy,m.width,134*zy,"#8c6576");
-   const lower=center+67*zy;
+   rect(bx-m.width/2,center-m.length/2*zy,m.width,m.length*zy,"#8c6576");
+   const lower=center+m.length/2*zy;
    rect(bx-11,lower,22,(s.xlr==="Straight"?55:28)*zy,"#d4ad72");
    if(s.xlr==="Right-angle")rect(bx,lower+18*zy,73,18,"#d4ad72");
    line([bx+80,lower+20*zy],[bx+115,lower+45*zy],"#d4ad72",3,[6,3]);
