@@ -12,25 +12,28 @@ function microphoneShell(add,m,name){
   const height=86,cy=(L-height)/2,face=m.height/2;
   plate("microphone-visual",0,cy,0,m.width,height,m.height-1.6,14.5,"basket",9);
   plate("mic-seam",0,cy,0,m.width,height,1.3,14.5,"graphite",.28);
-  // Raised surround, gold-coloured centre grille and lower FRONT marking.
-  plate("mic-front-frame",0,cy,-face+.68,19,66,1.22,5.2,"rubber",.5);
-  plate("mic-inset",0,cy,-face+.3,16.3,62,.45,4.2,"recess",.18);
-  plate("mic-gold",0,cy+4,-face+.19,15.2,46,.3,3.8,"goldMesh",.12);
-  plate("mic-model",0,cy+21,-face+.04,12,4,.08,.2,"ePrint",.025);
-  plate("mic-front",0,cy-24,-face+.05,11,3.6,.1,.25,"frontPrint",.03);
-  plate("mic-brand",0,cy-29,-face+.05,5,3.4,.1,.2,"badgePrint",.03);
-  // Recessed rear selector, three response symbols and six vent slots.
-  plate("mic-strip",0,cy,face-.66,15.5,72,1.2,4.2,"graphite",.55);
-  plate("mic-switch",-.8,12,face-.25,5,11,.4,.8,"recess",.16);
-  plate("mic-selector",-.8,12,face-.05,3.7,3.3,.1,.35,"gunmetal",.04);
-  plate("mic-index",4,12,face-.05,3.8,11,.1,.3,"filterPrint",.03);
-  for(const yy of [-5,53])for(const x of [-3.6,0,3.6])
-   plate("mic-slot"+x+"-"+yy,x,yy,face-.06,1.65,11,.12,.8,"recess",.05);
+  // Continuous die-cast centre spine wraps over the top and into the barrel.
+  plate("mic-front-frame",0,cy,0,21,height,33.6,3,"graphite",2.4);
+  plate("mic-inset",0,cy+6,-face+.23,17,58,.38,4,"recess",.13);
+  plate("mic-gold",0,cy+6,-face+.12,15.7,56,.16,3.5,"goldMesh",.055);
+  plate("mic-model",0,cy+27,-face+.02,14,4.2,.04,.2,"ePrint",.012);
+  plate("mic-front",0,cy-26,-face+.05,13,3.6,.1,.25,"frontPrint",.03);
+  plate("mic-brand",0,cy-33,-face+.05,6,4.4,.1,.2,"badgePrint",.03);
+  // Two gold screens flank the recessed three-position filter.
+  plate("mic-strip",0,cy,face-.2,16.8,73,.16,4,"recess",.05);
+  for(const yy of [cy-22,cy+22]){
+   plate("mic-screen"+yy,0,yy,face-.11,14.8,26,.15,3.4,"goldMesh",.05);
+   for(let i=-3;i<=3;i++)
+    plate("mic-slot"+i+"-"+yy,i*1.52,yy,face-.02,.42,17,.04,.35,"recess",.012);
+  }
+  plate("mic-switch",-2,cy,face-.13,6,13,.22,1,"graphite",.08);
+  plate("mic-selector",-2,cy,face-.05,4,3.8,.1,.35,"gunmetal",.04);
+  plate("mic-index",4,cy,face-.05,5,12,.1,.3,"filterPrint",.03);
   // Flared die-cast shoulder blending the round barrel into the flat basket.
-  add("mic-neck","lathe",[0,-32,0],null,"graphite",{axis:1,section:[1.32,3.1],profile:[
-   [0,0],[8.2,0],[8.7,4],[10,8],[12.4,11],[14.5,13],[15.2,14],[15.2,18],[0,18]]});
+  add("mic-neck","lathe",[0,-32,0],null,"graphite",{axis:1,section:[.76,3.1],profile:[
+   [0,0],[11,0],[11.3,4],[12,8],[14,11],[16,13],[16.4,14],[16.4,18],[0,18]]});
   add("mic-handle","lathe",[0,-L/2,0],null,"graphite",{axis:1,profile:[
-   [0,0],[10,0],[10.9,.9],[10.9,32],[11,35],[11.3,38],[12.8,43],[0,43]]});
+   [0,0],[10,0],[10.9,.9],[10.9,32],[11,35],[11,38],[0,38]]});
   add("mic-base-seam","lathe",[0,-L/2+2,0],null,"recess",{axis:1,profile:[[10.8,0],[11,0],[11,.6],[10.8,.6]]});
   return;
  }
@@ -151,9 +154,9 @@ function microphoneMount(add,m,name){
  }
  if(side){
   // MZQ 100: front-opening spring jaws, webbed spine and a split swivel.
-  part("","clip",[0,y,0],[11,30,3.1],"nylon",{pitch:-Math.PI/2,taper:0,gap:.7});
+  part("","clip",[0,y,0],[11,30,3.1],"nylon",{pitch:-Math.PI/2,taper:0,gap:.63});
   for(const s of [-1,1]){
-   pad("-lip"+s,s*10.4,y,-10.9,3.1,26,6,1.4,"nylon",{yawOffset:-s*.49});
+   pad("-lip"+s,s*11.4,y,-10.9,4.2,30,8,2,"nylon",{yawOffset:-s*.49});
    pad("-liner"+s,s*10.8,y,0,1.1,26,4,.5,"rubber");
    pad("-ridge"+s,s*4.4,y,18,2,28,12,.85);
   }
