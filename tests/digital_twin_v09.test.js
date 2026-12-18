@@ -152,9 +152,13 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
    assert.ok(get("mic-holder-release").size[0]>mount.size[0]);
    assert.equal(get("mic-holder-fork1"),undefined);
    const hinge=get("mic-holder-hinge"),socket=get("mic-holder-socket");
-   assert.ok(Math.abs(socket.pitch-40*Math.PI/180)<1e-8);
-   const sweep=[0,2].reduce((d,i)=>d+(mount.center[i]-hinge.center[i])*(i===0?Math.sin(a):Math.cos(a)),0);
+   assert.ok(Math.abs(socket.pitch+40*Math.PI/180)<1e-8);
+   const sweep=[0,2].reduce((d,i)=>d+(hinge.center[i]-mount.center[i])*(i===0?Math.sin(a):Math.cos(a)),0);
    assert.ok(sweep>50 && sweep<70);
+   // Positive local Z points away from the capsule for every yaw.
+   assert.ok(arm.contour.some(([z])=>z>=sweep));
+   const socketTip=Math.min(...socket.profile.map(([,h])=>h))*Math.sin(socket.pitch);
+   assert.ok(socketTip>0);
    assert.ok(mount.center[1]-hinge.center[1]>20);
    for(const sign of [-1,1]){
     const ear=get("mic-holder-ear"+sign);
@@ -170,7 +174,7 @@ for(const [micName,length,width,height] of [["SM57",157,32,32],["MD421",215,49,4
    assert.equal(mount.pitch,undefined);
   }
   const pivot=get("mic-holder-hinge");
-  const dz=side?38:micName==="MD421"?45:86;
+  const dz=side?38:micName==="MD421"?167:86;
   assert.ok(Math.abs(pivot.center[0]-capsule[0]-dz*Math.sin(a))<1e-8);
   assert.ok(Math.abs(pivot.center[2]-capsule[2]-dz*Math.cos(a))<1e-8);
   assert.equal(get("mic-holder-socket").axis,1);

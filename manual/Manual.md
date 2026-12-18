@@ -419,6 +419,6 @@ rather than the decorative mesh, continue to drive engineering checks.
 The MD 421-II adapter follows the [Sweetwater MZA 421 photo gallery](https://www.sweetwater.com/store/detail/MZA421--sennheiser-md-421-mic-stand-adapter).
 Click the holder to inspect the narrow sliding rail, ribbed release, curved
 arm and split stand socket. The pivot sits at the end of the arm toward
-the microphone grille. The 40-degree socket tilt is an illustrative setting.
+the XLR connector, away from the capsule. The 40-degree socket tilt is an illustrative setting.
 The arm length, pivot, thread and contact surfaces are estimated from photos.
 This visual model does not change aiming, collision checks or calibration.
