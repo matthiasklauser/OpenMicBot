@@ -55,8 +55,8 @@ export function createTwin(THREE,canvas,materials){
  wire.wrapS=wire.wrapT=THREE.RepeatWrapping;wire.colorSpace=THREE.SRGBColorSpace;
  wire.generateMipmaps=true;wire.minFilter=THREE.LinearMipmapLinearFilter;wire.magFilter=THREE.LinearFilter;
  wire.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());wire.needsUpdate=true;
- palette.basket=finish(0x77797e,.53,.26,{map:wire,bumpMap:wire,bumpScale:.21});
- palette.goldMesh=finish(0xffd883,.48,.18,{emissive:0x5b4017,emissiveMap:wire,map:wire,bumpMap:wire,bumpScale:.17});
+ palette.basket=finish(0x888d94,.43,.36,{map:wire,bumpMap:wire,bumpScale:.21});
+ palette.steelMesh=finish(0x979da5,.55,.3,{map:wire,bumpMap:wire,bumpScale:.17});
  function print(id,text,vertical=false){
   const c=document.createElement("canvas");
   c.width=vertical?128:768;c.height=vertical?768:160;
@@ -224,9 +224,27 @@ export function createTwin(THREE,canvas,materials){
     group.add(ring);
    }
    if(model.objects.some(v=>v.id===o.id+"-visual"))continue;
-   const geometryKey=JSON.stringify([o.gap,o.contour,o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
+   const geometryKey=JSON.stringify([o.rings,o.gap,o.contour,o.taper,o.section,o.round,o.bevel,o.labelAxis,o.material,o.type,o.size,o.profile,o.axis,o.holes,o.radius,o.type==="segment"?Math.hypot(...o.end.map((v,i)=>v-o.start[i])):null]);
    const geometry=cached(geometryKey,()=>{let geometry;
-   if(o.contour){
+   if(o.rings){
+    // Horizontal superellipse sections, with shared vertices around the seam.
+    const positions=[],indices=[],steps=96;
+    o.rings.forEach(([y,w,d,n],j)=>{
+     for(let i=0;i<steps;i++){
+      const a=i*2*Math.PI/steps,x=Math.sin(a),z=Math.cos(a);
+      const k=(Math.abs(x)**n+Math.abs(z)**n)**(-1/n);
+      positions.push(w*x*k,y,d*z*k);
+      if(j){
+       const p=(j-1)*steps+i,q=(j-1)*steps+(i+1)%steps;
+       indices.push(p,q,p+steps,q,q+steps,p+steps);
+      }
+     }
+    });
+    geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    geometry.setAttribute("uv",new THREE.Float32BufferAttribute(new Float32Array(positions.length/3*2),2));
+    geometry.setIndex(indices);geometry.computeVertexNormals();
+   }else if(o.contour){
     const outline=new THREE.Shape(o.contour.map(([z,y])=>new THREE.Vector2(z,y)));
     outline.closePath();
     geometry=new THREE.ExtrudeGeometry(outline,{depth:o.size[0]-2*o.bevel,
@@ -283,13 +301,13 @@ export function createTwin(THREE,canvas,materials){
     const circumference=2*Math.PI*Math.max(...o.profile.map(v=>v[0]));
     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*circumference/28,pos.getZ(i)/28);
    }
-   if(o.material==="basket"||o.material==="goldMesh"){
+   if(o.material==="basket"||o.material==="steelMesh"){
     const uv=geometry.attributes.uv,pos=geometry.attributes.position;
     const period=o.material==="basket"?19:18;
     for(let i=0;i<uv.count;i++){
      const x=pos.getX(i),y=pos.getY(i),z=Math.abs(pos.getZ(i));
-     uv.setXY(i,(x+Math.sign(x)*Math.max(0,o.size[2]/2-z)*.85)/period,
-      (y+Math.sign(y)*Math.max(0,o.size[2]/2-z)*.85)/period);
+     const wrap=Math.max(0,o.size[2]/2-z);
+     uv.setXY(i,(x+wrap*x/28)/period,(y+wrap*(y/43)**7)/period);
     }
    }else if(o.type==="box"||o.type==="baffle"){
     const uv=geometry.attributes.uv,pos=geometry.attributes.position,n=geometry.attributes.normal;
